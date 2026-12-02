@@ -4,8 +4,10 @@ Source of truth for the index:
   * tools/pages.json      ordered list of pages (legacy pages and html passthrough pages live here)
   * <name>.md front matter  (optional) overrides the pages.json entry; a .md with front matter and
                             no pages.json entry is still listed automatically
-  * tools/groups.json     ordered group names for the index (groups used by a page but missing here
+  * tools/groups.json     ordered group names for the index (groups used by a listed page but missing here
                             are appended automatically)
+  * unlisted: true         (front matter or pages.json) omits the page from the index;
+                            a group with only unlisted pages is also omitted
 """
 import json, re
 from pathlib import Path
@@ -19,7 +21,7 @@ LAYOUTS = {
     'brief': ('單頁摘要', '一螢幕摘要：主視覺、數字卡、短段落'),
     'html': ('獨立頁面', '其他 bot 做好的完整 HTML'),
 }
-FM_KEYS = ('title', 'description', 'group', 'icon', 'date', 'layout', 'start', 'toc', 'recommend')
+FM_KEYS = ('title', 'description', 'group', 'icon', 'date', 'layout', 'start', 'toc', 'recommend', 'unlisted')
 _FM = re.compile(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)', re.S)
 
 
@@ -75,7 +77,7 @@ def load_json(name, default):
 
 
 def load_pages():
-    """Merged registry, ordered. Each entry: file, title, desc, group, icon, date, start, layout, toc, recommend."""
+    """Merged registry, ordered. Each entry: file, title, desc, group, icon, date, start, layout, toc, recommend, unlisted."""
     entries = {}
     for p in load_json('pages.json', []):
         e = dict(p)
@@ -97,12 +99,25 @@ def load_pages():
         e.setdefault('date', '')
         e.setdefault('group', '未分類')
         e.setdefault('start', False)
+        e.setdefault('unlisted', False)
     return list(entries.values())
 
 
-def groups_in_order(pages):
+def is_listed(page):
+    """True unless the page has unlisted: true (front matter or pages.json)."""
+    return not page.get('unlisted')
+
+
+def listed_pages(pages=None):
+    pages = pages if pages is not None else load_pages()
+    return [p for p in pages if is_listed(p)]
+
+
+def groups_in_order(pages, *, listed_only=True):
+    """Group names that have at least one (listed) page, in groups.json order."""
     names = list(load_json('groups.json', []))
-    for p in pages:
+    use = listed_pages(pages) if listed_only else pages
+    for p in use:
         if p['group'] not in names:
             names.append(p['group'])
-    return [g for g in names if any(p['group'] == g for p in pages)] or names
+    return [g for g in names if any(p['group'] == g for p in use)]

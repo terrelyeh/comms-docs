@@ -178,7 +178,8 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "doc"
+    "layout": "doc",
+    "unlisted": true
   },
   {
     "file": "layout-article.html",
@@ -188,7 +189,8 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "article"
+    "layout": "article",
+    "unlisted": true
   },
   {
     "file": "layout-guide.html",
@@ -198,7 +200,8 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "guide"
+    "layout": "guide",
+    "unlisted": true
   },
   {
     "file": "layout-compare.html",
@@ -208,7 +211,8 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "compare"
+    "layout": "compare",
+    "unlisted": true
   },
   {
     "file": "layout-brief.html",
@@ -218,7 +222,8 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "brief"
+    "layout": "brief",
+    "unlisted": true
   },
   {
     "file": "layout-html.html",
@@ -228,6 +233,7 @@
     "date": "2026-12-02",
     "start": false,
     "group": "版型範例",
-    "layout": "html"
+    "layout": "html",
+    "unlisted": true
   }
 ]

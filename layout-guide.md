@@ -5,6 +5,7 @@ group: 版型範例
 icon: list-check
 date: 2026-12-02
 layout: guide
+unlisted: true
 ---
 
 # 版型範例：步驟指南（guide）

@@ -5,6 +5,7 @@ group: 版型範例
 icon: bolt
 date: 2026-12-02
 layout: brief
+unlisted: true
 ---
 
 # 版型範例：單頁摘要（brief）

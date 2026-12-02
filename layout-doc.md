@@ -5,6 +5,7 @@ group: 版型範例
 icon: book
 date: 2026-12-02
 layout: doc
+unlisted: true
 ---
 
 # 版型範例：長文件（doc）

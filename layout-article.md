@@ -5,6 +5,7 @@ group: 版型範例
 icon: newspaper
 date: 2026-12-02
 layout: article
+unlisted: true
 ---
 
 # 版型範例：文章（article）

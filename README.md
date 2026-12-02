@@ -31,11 +31,12 @@
 | `brief` | 1100 | 一個螢幕看完的摘要、週報、決策結論 | 大標題、`::: stats` 數字卡、每個 `##` 變成兩欄面板；建議最多 6 段、約 2400 字 |
 | `html` | 原樣 | 別的 bot／工具做好的完整 HTML（例如 claude.ai artifact） | 頁面原封不動，左下角加「回到 Comms Docs」小標籤；`--normalize-fonts` 可統一成站台字體 |
 
-每個版型都有範例頁（分類「版型範例」）：`layout-doc`、`layout-article`、`layout-guide`、`layout-compare`、`layout-brief`、`layout-html`。它們的 `.md` 原稿可以直接複製來改。
+每個版型都有範例頁，網址是 `/layout-doc.html`、`/layout-article.html`、`/layout-guide.html`、`/layout-compare.html`、`/layout-brief.html`、`/layout-html.html`。它們標了 `unlisted: true`，**不會出現在首頁**，但網址可以直接開。`.md` 原稿可以直接複製來改。
 
 ### Markdown 寫法
 
-- front matter（發布工具會幫你寫，手寫也可以）：`title`、`description`、`group`、`icon`、`date`、`layout`，可選 `start: true`、`toc`、`recommend`。沒寫 `layout` 就是 `doc`。
+- front matter（發布工具會幫你寫，手寫也可以）：`title`、`description`、`group`、`icon`、`date`、`layout`，可選 `start: true`、`toc`、`recommend`、`unlisted: true`。沒寫 `layout` 就是 `doc`。
+- `unlisted: true`：這一頁**不列入首頁**，網址仍可直接開啟。整個分類的頁面如果都是 unlisted，該分類也不會出現在首頁。要再列出來，刪掉這個欄位後重新建置。
 - 提示框、狀態短碼 `:ok:` `:no:` `:wait:`、勾選清單、mermaid 圖：所有版型通用，寫法見上面「圖示與 emoji」。
 - 卡片（所有版型）：
   ```
@@ -64,7 +65,7 @@ python3 tools/publish.py --list-icons         # 已內建的圖示
 
 python3 tools/publish.py --src <檔案.md|檔案.html> --group "<分類>" --name <slug> --layout <doc|article|guide|compare|brief|html> \
     [--new-group "新分類名"] [--title "..."] [--description "..."] [--icon <fa名稱>] [--date YYYY-MM-DD] \
-    [--protect] [--strip-emoji] [--normalize-fonts] [--no-bar] [--asset 圖片檔 ...] [--overwrite] [--check]
+    [--protect] [--unlisted] [--strip-emoji] [--normalize-fonts] [--no-bar] [--asset 圖片檔 ...] [--overwrite] [--check]
 ```
 
 - `--group` 一定要用現有分類，要新分類用 `--new-group`。**先問使用者要放哪個分類**，不要自己猜。
@@ -73,6 +74,7 @@ python3 tools/publish.py --src <檔案.md|檔案.html> --group "<分類>" --name
 - `--check` 只檢查（emoji、圖示、分類、檔名），不寫任何檔案。
 - 來源有 emoji 會直接失敗；加 `--strip-emoji` 才會自動移除。圖示用 `--icon`（Font Awesome Free solid 的名稱，例如 `book`、`list-check`）；不在 `tools/icons.py` 的 Free 圖示會自動補進去，不是 Free 的會失敗。
 - `--protect` 把這一頁加進 `middleware.js` 的 `PROTECTED`（要有密碼才能看）。
+- `--unlisted` 把這一頁標成 `unlisted: true`：不列入首頁，網址仍可直接開。覆蓋已是 unlisted 的頁面時，即使沒加這個旗標也會維持不列出。
 - 工具會：寫入 `<name>.md`（加 front matter）或 `<name>.html`、更新 `tools/pages.json`／`tools/groups.json`、重建該頁與 `index.html`、印出上線後的網址。出錯會還原設定檔。
 - **不會 commit 也不會 push。** 發布後自己 `git add -A && git commit`，推到分支會有預覽網址，合併到 `main` 才是正式站。
 - 圖片：外部網址直接用；本機圖片用 `--asset`，會放進 `assets/pages/<name>/`，原稿裡的連結寫成 `assets/pages/<name>/檔名.png`。

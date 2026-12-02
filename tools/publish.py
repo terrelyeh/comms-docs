@@ -187,8 +187,16 @@ def list_groups():
             names.append(p['group'])
     print('目前的分類（--group 要用其中一個，或用 --new-group 新增）：')
     for g in names:
-        n = sum(1 for p in pages if p['group'] == g)
-        print(f'  - {g}  （{n} 頁）')
+        n = [p for p in pages if p['group'] == g]
+        listed = sum(1 for p in n if not p.get('unlisted'))
+        hidden = len(n) - listed
+        if hidden and listed:
+            label = f'{listed} 頁列在首頁，{hidden} 頁不列出'
+        elif hidden:
+            label = f'{hidden} 頁，不列入首頁'
+        else:
+            label = f'{listed} 頁'
+        print(f'  - {g}  （{label}）')
     print('\n版型（--layout）：')
     for k, (label, desc) in LAYOUTS.items():
         print(f'  - {k:8s} {label}：{desc}')
@@ -204,6 +212,7 @@ def main():
     ap.add_argument('--title'); ap.add_argument('--description'); ap.add_argument('--icon', help='Font Awesome Free solid 名稱，例如 book')
     ap.add_argument('--date', help='YYYY-MM-DD（預設今天，台北時間）')
     ap.add_argument('--protect', action='store_true', help='這一頁要密碼（加進 middleware.js 的 PROTECTED）')
+    ap.add_argument('--unlisted', action='store_true', help='不列入首頁（網址仍可直接開；front matter / pages.json 寫 unlisted: true）')
     ap.add_argument('--strip-emoji', action='store_true', help='自動移除 emoji（沒加就遇到 emoji 直接失敗）')
     ap.add_argument('--normalize-fonts', action='store_true', help='（html）把頁面字體統一成站台字體')
     ap.add_argument('--no-bar', action='store_true', help='（html）不要加「回到 Comms Docs」小標籤')
@@ -294,9 +303,16 @@ def main():
             if not re.match(r'(https?:|data:|/|#)', img) and not (ROOT / img).exists() and not any(Path(x).name == Path(img).name for x in a.asset):
                 print(f'  ! 圖片 {img} 在 repo 裡找不到；用 --asset 帶進來（會放在 assets/pages/{slug}/，然後原稿連結要寫成 assets/pages/{slug}/檔名）')
 
+    if a.unlisted:
+        unlisted = True
+    elif existing:
+        unlisted = bool(existing.get('unlisted') or fm.get('unlisted'))
+    else:
+        unlisted = bool(fm.get('unlisted'))
+
     url = f'{BASE_URL}/{slug}.html'
     print(f'{"[檢查]" if a.check else "[發布]"} {src.name} → {slug}.html   版型={layout}（{LAYOUTS[layout][0]}）  分類={group}{"（新）" if new_group else ""}')
-    print(f'  標題：{title}\n  說明：{desc or "(空)"}\n  圖示：{icon}{"（從 Font Awesome Free 補進 icons.py）" if icon_fetch else ""}\n  日期：{date}  密碼保護：{"是" if a.protect else "否"}')
+    print(f'  標題：{title}\n  說明：{desc or "(空)"}\n  圖示：{icon}{"（從 Font Awesome Free 補進 icons.py）" if icon_fetch else ""}\n  日期：{date}  密碼保護：{"是" if a.protect else "否"}  首頁：{"不列出（unlisted）" if unlisted else "列出"}')
     if a.check:
         print('檢查通過，沒有寫入任何檔案。')
         return
@@ -324,6 +340,8 @@ def main():
             for k in ('start', 'toc', 'recommend'):
                 if k in fm:
                     front[k] = fm[k]
+            if unlisted:
+                front['unlisted'] = True
             if not re.search(r'^# ', body, re.M):
                 body = f'# {title}\n\n{body}'
             out = ROOT / f'{slug}.md'
@@ -333,6 +351,8 @@ def main():
         reg = load_json('pages.json', [])
         entry = {'file': f'{slug}.html', 'icon': icon, 'title': title, 'desc': desc, 'date': date,
                  'start': bool(fm.get('start', False)), 'group': group, 'layout': layout}
+        if unlisted:
+            entry['unlisted'] = True
         idx = next((i for i, e in enumerate(reg) if e['file'] == entry['file']), None)
         if idx is None:
             reg.append(entry)

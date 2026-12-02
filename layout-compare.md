@@ -5,6 +5,7 @@ group: 版型範例
 icon: table-columns
 date: 2026-12-02
 layout: compare
+unlisted: true
 recommend: 3
 ---
 

@@ -21,7 +21,7 @@ from mdit_py_plugins.container import container_plugin
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools.icons import svg, SHORTCODES
-from tools.meta import LAYOUTS, load_pages, groups_in_order, parse_front_matter
+from tools.meta import LAYOUTS, load_pages, groups_in_order, listed_pages, parse_front_matter
 from tools.emoji import find_emoji
 
 SITE = 'Comms Docs'
@@ -438,10 +438,11 @@ def render_page(path: Path):
 
 
 def render_index():
+    shown = listed_pages(PAGES)
     sections = []
     for g in groups_in_order(PAGES):
         cards = []
-        for p in [x for x in PAGES if x['group'] == g]:
+        for p in [x for x in shown if x['group'] == g]:
             star = ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
                     + ' 從這開始</span>') if p['start'] else ''
             lay = p.get('layout', 'doc')
@@ -475,7 +476,7 @@ def render_index():
 <header>
   <span class="eyebrow">文件列表</span>
   <h1>{SITE}</h1>
-  <p class="lead">工作溝通文件彙整，共 {len(PAGES)} 份。</p>
+  <p class="lead">工作溝通文件彙整，共 {len(shown)} 份。</p>
 </header>
 {chr(10).join(sections)}
 </div>
