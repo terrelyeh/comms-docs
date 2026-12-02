@@ -300,3 +300,29 @@ html.icons-duotone .star .icon {
   .gallery-lb-info { grid-template-columns: 1fr; }
   .gallery-lb-actions { grid-column: 1; grid-row: auto; }
 }
+
+.gallery-card .thumb { position: relative; }
+.gallery-badge {
+  position: absolute; top: .5em; left: .5em; z-index: 1;
+  font-family: var(--f-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: .08em;
+  padding: .15em .45em;
+  border-radius: 3px;
+  background: var(--brand); color: var(--surface);
+}
+.gallery-lb-stage iframe {
+  display: none;
+  width: 100%;
+  height: min(70vh, 800px);
+  border: 0;
+  background: var(--sunk);
+}
+.gallery-lb.is-pdf .gallery-lb-stage {
+  min-height: 0;
+  max-height: none;
+  align-items: stretch;
+}
+.gallery-lb.is-pdf .gallery-lb-stage img { display: none; }
+.gallery-lb.is-pdf .gallery-lb-stage iframe { display: block; }
+.gallery-open-tab { display: none !important; }
+.gallery-lb.is-pdf .gallery-open-tab { display: inline-flex !important; }

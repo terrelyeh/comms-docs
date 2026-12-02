@@ -17,6 +17,8 @@
   const elNote = dialog.querySelector('[data-lb="note"]');
   const elTags = dialog.querySelector('[data-lb="tags"]');
   const elDl = dialog.querySelector('[data-lb="download"]');
+  const elOpen = dialog.querySelector('[data-lb="open-tab"]');
+  const frame = dialog.querySelector('[data-lb="frame"]');
   const btnPrev = dialog.querySelector('[data-lb="prev"]');
   const btnNext = dialog.querySelector('[data-lb="next"]');
   const btnClose = dialog.querySelector('[data-lb="close"]');
@@ -61,8 +63,26 @@
     const c = vis[index];
     const src = c.getAttribute('data-src');
     const title = c.getAttribute('data-title') || '';
-    img.src = src;
-    img.alt = title;
+    const kind = c.getAttribute('data-kind') || 'image';
+    const isPdf = kind === 'pdf';
+    dialog.classList.toggle('is-pdf', isPdf);
+    if (isPdf) {
+      img.removeAttribute('src');
+      img.alt = '';
+      img.hidden = true;
+      if (frame) {
+        frame.hidden = false;
+        frame.src = src;
+      }
+    } else {
+      if (frame) {
+        frame.hidden = true;
+        frame.src = 'about:blank';
+      }
+      img.hidden = false;
+      img.src = src;
+      img.alt = title;
+    }
     elId.textContent = c.getAttribute('data-id') || '';
     elTitle.textContent = title;
     elDate.textContent = c.getAttribute('data-date') || '';
@@ -73,6 +93,13 @@
     elTags.textContent = tags.join(' · ');
     elDl.href = src;
     elDl.setAttribute('download', c.getAttribute('data-filename') || '');
+    elDl.lastChild && elDl.lastChild.nodeType === 3
+      ? (elDl.lastChild.textContent = isPdf ? ' 下載 PDF' : ' 下載原檔')
+      : null;
+    if (elOpen) {
+      elOpen.href = src;
+      elOpen.hidden = !isPdf;
+    }
     btnPrev.disabled = index <= 0;
     btnNext.disabled = index >= vis.length - 1;
     if (typeof dialog.showModal === 'function') {
@@ -88,6 +115,8 @@
   function closeLb() {
     if (dialog.open && dialog.close) dialog.close();
     else dialog.removeAttribute('open');
+    if (frame) frame.src = 'about:blank';
+    dialog.classList.remove('is-pdf');
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
 

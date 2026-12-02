@@ -27,7 +27,7 @@ from tools.meta import (
     load_projects, project_by_id, href, posix, ROOT as META_ROOT,
 )
 from tools.emoji import find_emoji
-from tools.gallery import items_for_project, all_tags, group_by_month, month_label, check_manifest
+from tools.gallery import items_for_project, all_tags, group_by_month, month_label, check_manifest, item_kind
 
 SITE = 'Comms Docs'
 PAGES = load_pages()
@@ -539,13 +539,23 @@ def _gallery_card(page_file, it):
     tags_attr = '|'.join(it.get('tags') or [])
     note = it.get('note') or ''
     note_html = f'<p class="n">{html.escape(note)}</p>' if note else ''
+    kind = item_kind(it)
+    badge = '<span class="gallery-badge">PDF</span>' if kind == 'pdf' else ''
+    # PDFs fall back to a new tab if JS is off.
+    if kind == 'pdf':
+        href_attr = html.escape(src, quote=True)
+        extra = ' target="_blank" rel="noopener"'
+    else:
+        href_attr = '#' + html.escape(it['id'])
+        extra = ''
     return (
-        f'<a class="gallery-card" href="#{html.escape(it["id"])}" id="{html.escape(it["id"])}" '
+        f'<a class="gallery-card" href="{href_attr}"{extra} id="{html.escape(it["id"])}" '
         f'data-id="{html.escape(it["id"])}" data-src="{html.escape(src, quote=True)}" '
+        f'data-kind="{html.escape(kind)}" '
         f'data-title="{html.escape(it["title"])}" data-date="{html.escape(it.get("date") or "")}" '
         f'data-note="{html.escape(note)}" data-tags="{html.escape(tags_attr, quote=True)}" '
         f'data-filename="{html.escape(fn, quote=True)}">'
-        f'<span class="thumb"><img src="{html.escape(thumb, quote=True)}" alt=""></span>'
+        f'<span class="thumb">{badge}<img src="{html.escape(thumb, quote=True)}" alt=""></span>'
         f'<div class="meta">'
         f'<span class="id">{html.escape(it["id"])}</span>'
         f'<h3 class="t">{html.escape(it["title"])}</h3>'
@@ -565,6 +575,7 @@ def _gallery_lightbox(js):
         '<div class="gallery-lb-stage">'
         '<button type="button" class="gallery-lb-nav gallery-lb-prev" data-lb="prev" aria-label="上一張">&#8592;</button>'
         '<img src="" alt="">'
+        '<iframe data-lb="frame" title="PDF" hidden></iframe>'
         '<button type="button" class="gallery-lb-nav gallery-lb-next" data-lb="next" aria-label="下一張">&#8594;</button>'
         '</div>'
         '<div class="gallery-lb-info">'
@@ -574,7 +585,8 @@ def _gallery_lightbox(js):
         '<p class="tags" data-lb="tags"></p>'
         '<p class="n" data-lb="note"></p>'
         '<div class="gallery-lb-actions">'
-        f'<a data-lb="download" href="#">{dl} 下載原圖</a>'
+        f'<a data-lb="open-tab" class="gallery-open-tab" href="#" target="_blank" rel="noopener">{svg("link")} 新分頁開啟</a>'
+        f'<a data-lb="download" href="#">{dl} 下載原檔</a>'
         '</div></div></div></dialog>\n'
         f'<script src="{html.escape(js, quote=True)}" defer></script>\n'
     )

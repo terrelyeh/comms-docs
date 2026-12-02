@@ -4,13 +4,15 @@
   python3 tools/gallery.py add --project engenius --file photo.jpg \\
       --title "標題" --tag 素材 --note "一句說明" --date 2026-12-02
   python3 tools/gallery.py remove EG-001
+  python3 tools/gallery.py add --project engenius --file brief.pdf \
+      --title "說明書" --tag 素材
   python3 tools/gallery.py list [--project engenius]
 
-add 會自動編號（EG-001、WL-001…），複製原圖、用 Pillow 做縮圖，並寫入
-tools/gallery.json。刪除的編號會列入 retired，之後不會重用。
+add 會自動編號（EG-001、WL-001…），複製原檔、做縮圖，並寫入
+tools/gallery.json。圖片用 Pillow；PDF 用 pdftoppm（poppler）轉第 1 頁，並自動加上「PDF」標籤。刪除的編號會列入 retired，之後不會重用。
 沒有管理頁：刪圖就是告訴 bot 編號，bot 跑 remove 再重新建置。
 
-Needs: pip install Pillow   (Python 3.9+)
+Needs: pip install Pillow；PDF 縮圖需要 poppler 的 pdftoppm（Python 3.9+）
 See README「圖庫」。
 """
 from __future__ import annotations
@@ -36,11 +38,11 @@ PREFIXES = {
     'notes': 'NT',
 }
 ID_RE = re.compile(r'^(' + '|'.join(PREFIXES.values()) + r')-(\d+)$')
-ALLOWED_EXT = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+ALLOWED_EXT = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf'}
 THUMB_EDGE = 720
 
 # Preferred chip order; any other tag is appended after these.
-TAG_ORDER = ['圖表', '示意圖', '截圖', '素材', '產品圖']
+TAG_ORDER = ['圖表', '示意圖', '截圖', '素材', '產品圖', 'PDF']
 
 
 def die(msg, code=2):
@@ -132,6 +134,14 @@ def sort_tags(tags):
             seen.add(t)
             out.append(t)
     return out
+
+
+def item_kind(item):
+    """'pdf' or 'image', from kind field or file extension."""
+    if str(item.get('kind') or '').lower() == 'pdf':
+        return 'pdf'
+    ext = Path(item.get('file') or '').suffix.lower()
+    return 'pdf' if ext == '.pdf' else 'image'
 
 
 def all_tags(items):
@@ -229,7 +239,7 @@ def flatten(im):
     return im
 
 
-def make_thumb(src: Path, dest: Path):
+def make_image_thumb(src: Path, dest: Path):
     from PIL import Image
     with Image.open(src) as im:
         if getattr(im, 'n_frames', 1) > 1:
@@ -240,12 +250,47 @@ def make_thumb(src: Path, dest: Path):
         im.save(dest, 'JPEG', quality=85, optimize=True, progressive=True)
 
 
+def make_pdf_thumb(src: Path, dest: Path):
+    """Render page 1 with pdftoppm (poppler), then shrink with Pillow."""
+    import tempfile
+    exe = shutil.which('pdftoppm')
+    if not exe:
+        die('做 PDF 縮圖需要 poppler 的 pdftoppm（Debian/Ubuntu：sudo apt install poppler-utils）')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        prefix = Path(td) / 'page'
+        try:
+            subprocess.run(
+                [exe, '-f', '1', '-l', '1', '-singlefile', '-jpeg', '-r', '144',
+                 str(src), str(prefix)],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            )
+        except subprocess.CalledProcessError as e:
+            err = (e.stderr or b'').decode('utf-8', 'replace').strip()
+            die(f'pdftoppm 無法轉第 1 頁：{err or e}')
+        produced = Path(td) / 'page.jpg'
+        if not produced.is_file():
+            alt = Path(td) / 'page.jpeg'
+            if alt.is_file():
+                produced = alt
+            else:
+                die('pdftoppm 沒有產出縮圖')
+        make_image_thumb(produced, dest)
+
+
+def make_thumb(src: Path, dest: Path):
+    if src.suffix.lower() == '.pdf':
+        make_pdf_thumb(src, dest)
+    else:
+        make_image_thumb(src, dest)
+
+
 def ext_of(path: Path):
     ext = path.suffix.lower()
     if ext == '.jpeg':
         ext = '.jpg'
     if ext not in ALLOWED_EXT:
-        die(f'不支援的圖片格式 {path.suffix}（可用：jpg、png、webp、gif）')
+        die(f'不支援的檔案格式 {path.suffix}（可用：jpg、png、webp、gif、pdf）')
     return ext
 
 
@@ -266,8 +311,11 @@ def cmd_add(args):
     if not title:
         die('請提供 --title')
     tags = [t.strip() for t in (args.tag or []) if t.strip()]
+    kind = 'pdf' if ext == '.pdf' else 'image'
+    if kind == 'pdf' and 'PDF' not in tags:
+        tags.append('PDF')
     if not tags:
-        die('請至少提供一個 --tag（例如 圖表、示意圖、截圖、素材、產品圖）')
+        die('請至少提供一個 --tag（例如 圖表、示意圖、截圖、素材、產品圖）。PDF 會自動加上 PDF 標籤。')
     date = (args.date or today()).strip()
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):
         die(f'日期應為 YYYY-MM-DD（目前：{date}）')
@@ -307,6 +355,7 @@ def cmd_add(args):
         'source': source,
         'file': posix(dest.relative_to(ROOT)),
         'thumb': posix(thumb.relative_to(ROOT)),
+        'kind': kind,
     }
     data['items'].append(item)
     _, n = parse_id(gid)
@@ -396,9 +445,9 @@ def main(argv=None):
 
     add = sub.add_parser('add', help='加入一張圖，自動編號')
     add.add_argument('--project', required=True, help='專案 id（engenius、wanderland、aikyo、mingchu、misc、notes）')
-    add.add_argument('--file', required=True, help='圖片檔案路徑')
+    add.add_argument('--file', required=True, help='圖片或 PDF 檔案路徑')
     add.add_argument('--title', required=True, help='標題')
-    add.add_argument('--tag', action='append', default=[], help='標籤，可重複（圖表／示意圖／截圖／素材／產品圖）')
+    add.add_argument('--tag', action='append', default=[], help='標籤，可重複（圖表／示意圖／截圖／素材／產品圖；PDF 會自動加上 PDF）')
     add.add_argument('--note', default='', help='一行說明，顯示在卡片上')
     add.add_argument('--date', default=None, help='YYYY-MM-DD，預設今天（台北）')
     add.add_argument('--source', default='', help='來源說明（檔名或出處）')
