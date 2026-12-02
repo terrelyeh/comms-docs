@@ -1,309 +1,147 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-font="serif">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Comms Docs — EnGenius Internal</title>
-  <style>
-    :root {
-      --text-primary: #1a1a2e;
-      --text-secondary: #4a4a68;
-      --text-muted: #7a7a96;
-      --bg-page: #f5f6fa;
-      --bg-card: #ffffff;
-      --border: #e2e4ea;
-      --accent: #2563eb;
-      --accent-light: #eff4ff;
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg-page);
-      color: var(--text-primary);
-      font-size: 17px;
-      line-height: 1.8;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 80px 24px;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 48px;
-    }
-    .header .badge {
-      display: inline-block;
-      background: var(--accent-light);
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 5px 16px;
-      border-radius: 100px;
-      margin-bottom: 16px;
-    }
-    .header h1 {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    .header p {
-      font-size: 17px;
-      color: var(--text-muted);
-    }
-    .doc-list {
-      list-style: none;
-    }
-    .doc-list li {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 12px;
-      transition: box-shadow 0.15s;
-    }
-    .doc-list li:hover {
-      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    }
-    .doc-list a {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 20px 24px;
-      text-decoration: none;
-      color: var(--text-primary);
-    }
-    .doc-list .icon {
-      font-size: 24px;
-      flex-shrink: 0;
-    }
-    .doc-list .info { flex: 1; }
-    .doc-list .title {
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .doc-list .meta {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .doc-list .arrow {
-      color: var(--text-muted);
-      font-size: 20px;
-    }
-    .footer {
-      text-align: center;
-      padding: 48px 0 0;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comms Docs — 工作溝通文件彙整</title>
+<meta name="description" content="工作溝通文件彙整：AI 顧問與 Agent、行銷工具操作指南、工具開發與部署。">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/doc/doc.css">
+<link rel="stylesheet" href="assets/doc/site.css">
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <span class="badge">Internal</span>
-      <h1>Comms Docs</h1>
-      <p>工作溝通文件彙整</p>
-    </div>
-
-    <ul class="doc-list">
-      <li>
-        <a href="ai-consulting-playbook.html">
-          <span class="icon">📘</span>
-          <div class="info">
-            <div class="title">AI 顧問服務 Playbook(總覽)★ 從這開始</div>
-            <div class="meta">端到端方法論:賣什麼 × 流程 × 工具地圖 × 客戶分層 × 建置/部署/營運 × 紅線 × Starter Kit 索引 — 2026-06-08</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="fde-toolbox-core-vs-specialist.html">
-          <span class="icon">🧰</span>
-          <div class="info">
-            <div class="title">FDE 工具箱:核心 vs 專用</div>
-            <div class="meta">核心(Paperclip+Claude Code+Obsidian)vs 專用(Hermes/CWS)× 觸發訊號 × agent adapter 混編 × 台灣 SMB 建議 — 2026-06-07</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="paperclip-deployment-sop.html">
-          <span class="icon">📎</span>
-          <div class="info">
-            <div class="title">Paperclip 部署 SOP(FDE 用)</div>
-            <div class="meta">安裝(corepack 免 sudo)× onboard/doctor × 建 company/agent/task × 匯入客製 skill × 實戰踩坑 × per-client 模型 — 2026-06-07</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="multi-agent-coordination-spec.html">
-          <span class="icon">🧩</span>
-          <div class="info">
-            <div class="title">多 Agent 協調規格 — Blackboard + RACI</div>
-            <div class="meta">marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證 — 2026-06-07</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="virtual-marketing-department-blueprint.html">
-          <span class="icon">🧑‍💼</span>
-          <div class="info">
-            <div class="title">虛擬行銷部門 — AI Agent 參考架構藍圖</div>
-            <div class="meta">修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製 — 2026-06-03</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="package-managers-skill-mcp-guide.html">
-          <span class="icon">📦</span>
-          <div class="info">
-            <div class="title">套件安裝方式 &amp; Skill/MCP 安裝避坑指南</div>
-            <div class="meta">uv tool install / uv pip install / uvx / npm / npx 對照、為何 skill/MCP 用不同管理器、知識型 skill 其實不裝套件 — 2026-06-03</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="april-dunford-message-guide-pipeline.html">
-          <span class="icon">🎯</span>
-          <div class="info">
-            <div class="title">April Dunford 定位方法論 × Message Guide Skill Pipeline</div>
-            <div class="meta">5(+1) 構件 × 3 商業角色 × 四階段 AI 工作流 × V/A/P 紀律 × Multi-tab 對外輸出 — 2026-05-14</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="apps-script-deployment-forms.html">
-          <span class="icon">⚙️</span>
-          <div class="info">
-            <div class="title">Google Apps Script 七種發布形式</div>
-            <div class="meta">Menu / Sidebar / Modal / Web App / Add-on / API Executable / Library — 差別、適用情境、決策樹 — 2026-05-14</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="vcci-tool-deployment-options.html">
-          <span class="icon">🖥️</span>
-          <div class="info">
-            <div class="title">VCCI 工具網頁化部署方案評估</div>
-            <div class="meta">三方案比較、Mac mini 自架決定、7 個設計決策、同事使用流程 — 2026-04-24</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="multi-account-supabase-setup.html">
-          <span class="icon">🔀</span>
-          <div class="info">
-            <div class="title">多個 Supabase 帳號共存的開發環境設定</div>
-            <div class="meta">PAT × shell function × chpwd auto-switch × terminal title × supabase link — 2026-04-23</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="vcci-automation.html">
-          <span class="icon">🤖</span>
-          <div class="info">
-            <div class="title">VCCI 日本認證登錄自動化</div>
-            <div class="meta">送件 × 狀態同步 × 線上 Dashboard 的完整生命週期工具 — 2026-04-19（更新）</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="shortlink-tool-guide.html">
-          <span class="icon">🔗</span>
-          <div class="info">
-            <div class="title">EnGenius ShortLink 操作指南</div>
-            <div class="meta">工具操作手冊：5 分鐘上手、連結管理、QR、社群分享預覽、垃圾桶、活動啟動器與批次建立、Campaign 駕駛艙、分析與分享報告、常見 FAQ — 2026-11-18 更新</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="utm-parameters-guide.html">
-          <span class="icon">🎯</span>
-          <div class="info">
-            <div class="title">UTM 參數使用指南</div>
-            <div class="meta">五大欄位意義、Medium × Source 對照、命名規範、常見錯誤與 Best Practice — 2026-04-18</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="revenue-dashboard-guide.html">
-          <span class="icon">📊</span>
-          <div class="info">
-            <div class="title">MINGCHU 營收儀表板使用指南</div>
-            <div class="meta">KPI 計算邏輯、專案階段 Pipeline、收入類型對應、填寫 Best Practice — 2026-04-05</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="google-auth-sheets-setup.html">
-          <span class="icon">🔐</span>
-          <div class="info">
-            <div class="title">Google 登入 + Sheets API 設定指南</div>
-            <div class="meta">OAuth Client ID 與 Service Account 的關係、GCP 設定、Vercel 環境變數 — 2026-04-05</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="frontend-tool-architecture-guide.html">
-          <span class="icon">🏗️</span>
-          <div class="info">
-            <div class="title">小工具架構選型指南</div>
-            <div class="meta">資料來源、框架、部署平台與資料庫的選擇邏輯 — 2026-04-01</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="download-monitor-setup-guide.html">
-          <span class="icon">📥</span>
-          <div class="info">
-            <div class="title">檔案下載追蹤方案</div>
-            <div class="meta">官網架構現況、GTM/GA4 盤點、追蹤方案比較與建議 — 2026-03-25</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="wp-cli-setup-guide.html">
-          <span class="icon">🔧</span>
-          <div class="info">
-            <div class="title">用 AI 編程工具管理 WordPress 網站</div>
-            <div class="meta">WP-CLI + SSH 前置設定指南 — 2026-03-26</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-      <li>
-        <a href="access-control-options.html">
-          <span class="icon">🔐</span>
-          <div class="info">
-            <div class="title">內部工具的存取控制方案評估</div>
-            <div class="meta">靜態密碼、Google 登入、Supabase 使用者管理等多種方案比較 — 2026-03-28</div>
-          </div>
-          <span class="arrow">→</span>
-        </a>
-      </li>
-    </ul>
-
-    <div class="footer">
-      EnGenius Technologies — Internal Documents
-    </div>
-  </div>
+<div class="doc index">
+<header>
+  <span class="eyebrow">文件列表</span>
+  <h1>Comms Docs</h1>
+  <p class="lead">工作溝通文件彙整，共 19 份。</p>
+</header>
+<h2 class="group-title">AI 顧問與 Agent</h2>
+<div class="cards">
+<a class="card-link" href="ai-consulting-playbook.html">
+  <span class="ico" aria-hidden="true">📘</span><span class="star">★ 從這開始</span>
+  <h3 class="t">AI 顧問服務 Playbook(總覽)</h3>
+  <p class="d">端到端方法論:賣什麼 × 流程 × 工具地圖 × 客戶分層 × 建置/部署/營運 × 紅線 × Starter Kit 索引</p>
+  <p class="m">2026-06-08</p>
+</a>
+<a class="card-link" href="fde-toolbox-core-vs-specialist.html">
+  <span class="ico" aria-hidden="true">🧰</span>
+  <h3 class="t">FDE 工具箱:核心 vs 專用</h3>
+  <p class="d">核心(Paperclip+Claude Code+Obsidian)vs 專用(Hermes/CWS)× 觸發訊號 × agent adapter 混編 × 台灣 SMB 建議</p>
+  <p class="m">2026-06-07</p>
+</a>
+<a class="card-link" href="paperclip-deployment-sop.html">
+  <span class="ico" aria-hidden="true">📎</span>
+  <h3 class="t">Paperclip 部署 SOP(FDE 用)</h3>
+  <p class="d">安裝(corepack 免 sudo)× onboard/doctor × 建 company/agent/task × 匯入客製 skill × 實戰踩坑 × per-client 模型</p>
+  <p class="m">2026-06-07</p>
+</a>
+<a class="card-link" href="multi-agent-coordination-spec.html">
+  <span class="ico" aria-hidden="true">🧩</span>
+  <h3 class="t">多 Agent 協調規格 — Blackboard + RACI</h3>
+  <p class="d">marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證</p>
+  <p class="m">2026-06-07</p>
+</a>
+<a class="card-link" href="virtual-marketing-department-blueprint.html">
+  <span class="ico" aria-hidden="true">🧑‍💼</span>
+  <h3 class="t">虛擬行銷部門 — AI Agent 參考架構藍圖</h3>
+  <p class="d">修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製</p>
+  <p class="m">2026-06-03</p>
+</a>
+<a class="card-link" href="package-managers-skill-mcp-guide.html">
+  <span class="ico" aria-hidden="true">📦</span>
+  <h3 class="t">套件安裝方式 &amp; Skill/MCP 安裝避坑指南</h3>
+  <p class="d">uv tool install / uv pip install / uvx / npm / npx 對照、為何 skill/MCP 用不同管理器、知識型 skill 其實不裝套件</p>
+  <p class="m">2026-06-03</p>
+</a>
+<a class="card-link" href="april-dunford-message-guide-pipeline.html">
+  <span class="ico" aria-hidden="true">🎯</span>
+  <h3 class="t">April Dunford 定位方法論 × Message Guide Skill Pipeline</h3>
+  <p class="d">5(+1) 構件 × 3 商業角色 × 四階段 AI 工作流 × V/A/P 紀律 × Multi-tab 對外輸出</p>
+  <p class="m">2026-05-14</p>
+</a>
+</div>
+<h2 class="group-title">行銷工具操作指南</h2>
+<div class="cards">
+<a class="card-link" href="shortlink-tool-guide.html">
+  <span class="ico" aria-hidden="true">🔗</span>
+  <h3 class="t">EnGenius ShortLink 操作指南</h3>
+  <p class="d">工具操作手冊：5 分鐘上手、連結管理、QR、社群分享預覽、垃圾桶、活動啟動器與批次建立、Campaign 駕駛艙、分析與分享報告、常見 FAQ</p>
+  <p class="m">2026-11-18 更新</p>
+</a>
+<a class="card-link" href="utm-parameters-guide.html">
+  <span class="ico" aria-hidden="true">🎯</span>
+  <h3 class="t">UTM 參數使用指南</h3>
+  <p class="d">五大欄位意義、Medium × Source 對照、命名規範、常見錯誤與 Best Practice</p>
+  <p class="m">2026-04-18</p>
+</a>
+<a class="card-link" href="revenue-dashboard-guide.html">
+  <span class="ico" aria-hidden="true">📊</span>
+  <h3 class="t">MINGCHU 營收儀表板使用指南</h3>
+  <p class="d">KPI 計算邏輯、專案階段 Pipeline、收入類型對應、填寫 Best Practice</p>
+  <p class="m">2026-04-05</p>
+</a>
+<a class="card-link" href="download-monitor-setup-guide.html">
+  <span class="ico" aria-hidden="true">📥</span>
+  <h3 class="t">檔案下載追蹤方案</h3>
+  <p class="d">官網架構現況、GTM/GA4 盤點、追蹤方案比較與建議</p>
+  <p class="m">2026-03-25</p>
+</a>
+</div>
+<h2 class="group-title">工具開發與部署</h2>
+<div class="cards">
+<a class="card-link" href="apps-script-deployment-forms.html">
+  <span class="ico" aria-hidden="true">⚙️</span>
+  <h3 class="t">Google Apps Script 七種發布形式</h3>
+  <p class="d">Menu / Sidebar / Modal / Web App / Add-on / API Executable / Library — 差別、適用情境、決策樹</p>
+  <p class="m">2026-05-14</p>
+</a>
+<a class="card-link" href="vcci-tool-deployment-options.html">
+  <span class="ico" aria-hidden="true">🖥️</span>
+  <h3 class="t">VCCI 工具網頁化部署方案評估</h3>
+  <p class="d">三方案比較、Mac mini 自架決定、7 個設計決策、同事使用流程</p>
+  <p class="m">2026-04-24</p>
+</a>
+<a class="card-link" href="multi-account-supabase-setup.html">
+  <span class="ico" aria-hidden="true">🔀</span>
+  <h3 class="t">多個 Supabase 帳號共存的開發環境設定</h3>
+  <p class="d">PAT × shell function × chpwd auto-switch × terminal title × supabase link</p>
+  <p class="m">2026-04-23</p>
+</a>
+<a class="card-link" href="vcci-automation.html">
+  <span class="ico" aria-hidden="true">🤖</span>
+  <h3 class="t">VCCI 日本認證登錄自動化</h3>
+  <p class="d">送件 × 狀態同步 × 線上 Dashboard 的完整生命週期工具</p>
+  <p class="m">2026-04-19（更新）</p>
+</a>
+<a class="card-link" href="google-auth-sheets-setup.html">
+  <span class="ico" aria-hidden="true">🔐</span>
+  <h3 class="t">Google 登入 + Sheets API 設定指南</h3>
+  <p class="d">OAuth Client ID 與 Service Account 的關係、GCP 設定、Vercel 環境變數</p>
+  <p class="m">2026-04-05</p>
+</a>
+<a class="card-link" href="frontend-tool-architecture-guide.html">
+  <span class="ico" aria-hidden="true">🏗️</span>
+  <h3 class="t">小工具架構選型指南</h3>
+  <p class="d">資料來源、框架、部署平台與資料庫的選擇邏輯</p>
+  <p class="m">2026-04-01</p>
+</a>
+<a class="card-link" href="wp-cli-setup-guide.html">
+  <span class="ico" aria-hidden="true">🔧</span>
+  <h3 class="t">用 AI 編程工具管理 WordPress 網站</h3>
+  <p class="d">WP-CLI + SSH 前置設定指南</p>
+  <p class="m">2026-03-26</p>
+</a>
+<a class="card-link" href="access-control-options.html">
+  <span class="ico" aria-hidden="true">🔐</span>
+  <h3 class="t">內部工具的存取控制方案評估</h3>
+  <p class="d">靜態密碼、Google 登入、Supabase 使用者管理等多種方案比較</p>
+  <p class="m">2026-03-28</p>
+</a>
+</div>
+</div>
 </body>
 </html>

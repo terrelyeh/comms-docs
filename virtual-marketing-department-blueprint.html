@@ -1,620 +1,542 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-font="serif" data-pdf-name="virtual-marketing-department-blueprint">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>虛擬行銷部門 — AI Agent 參考架構藍圖</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    :root {
-      --brand-1: #F59E0B;
-      --brand-2: #F97316;
-      --brand-3: #EF4444;
-      --bg: #F5F3F0;
-      --card: #FFFFFF;
-      --text-primary: #1E293B;
-      --text-secondary: #475569;
-      --text-tertiary: #64748B;
-      --ring: rgba(15, 23, 42, 0.06);
-      --teal: #0D9488;
-      --teal-light: #F0FDFA;
-      --teal-ring: rgba(13, 148, 136, 0.12);
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', 'PingFang TC', ui-sans-serif, system-ui, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-primary);
-      line-height: 1.75;
-      font-size: 17px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ---- Header ---- */
-    header { background: #0F172A; position: sticky; top: 0; z-index: 40; }
-    header .inner {
-      max-width: 1120px; margin: 0 auto;
-      padding: 0 32px; height: 60px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    header .logo { display: flex; align-items: center; gap: 14px; }
-    header .logo-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--brand-1), var(--brand-2), var(--brand-3));
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
-    }
-    header .logo-icon svg { width: 20px; height: 20px; color: white; }
-    header .brand-name { font-size: 16px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; }
-    header .brand-sub {
-      font-size: 13px; font-weight: 600; color: var(--teal);
-      margin-left: 10px;
-      background: rgba(13, 148, 136, 0.1);
-      padding: 2px 10px; border-radius: 99px;
-    }
-    header .back-link {
-      font-size: 14px; font-weight: 500; color: #E2E8F0; text-decoration: none;
-      display: flex; align-items: center; gap: 6px;
-      padding: 6px 14px; border-radius: 99px;
-      background: rgba(255,255,255,0.06);
-      transition: all 0.15s;
-    }
-    header .back-link:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
-    .accent-line { height: 3px; background: linear-gradient(135deg, var(--brand-1), var(--brand-2), var(--brand-3)); }
-
-    /* ---- Hero ---- */
-    .hero { max-width: 1120px; margin: 0 auto; padding: 64px 32px 48px; }
-    .hero h1 {
-      font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
-      margin-bottom: 16px;
-    }
-    .hero h1 .gradient {
-      background: linear-gradient(135deg, #0D9488, #0891B2);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero .subtitle { font-size: 19px; color: var(--text-secondary); max-width: 780px; line-height: 1.8; }
-    .hero .subtitle code { color: #0F766E; font-weight: 600; font-family: 'SF Mono','Fira Code',ui-monospace,monospace; font-size: 0.92em; }
-    .hero .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .hero .meta-chip {
-      font-size: 13px; font-weight: 600; color: var(--text-secondary);
-      background: #FFFFFF; outline: 1px solid var(--ring);
-      padding: 6px 14px; border-radius: 99px;
-    }
-
-    /* ---- Sections ---- */
-    .section { max-width: 1120px; margin: 0 auto; padding: 0 32px 56px; }
-    .section-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 8px; }
-    .section-sub { font-size: 17px; color: var(--text-secondary); margin-bottom: 24px; max-width: 820px; }
-
-    /* ---- Cards ---- */
-    .card {
-      background: var(--card); border-radius: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      outline: 1px solid var(--ring);
-      padding: 40px; margin-bottom: 24px;
-    }
-    .card h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 8px; margin-top: 32px; }
-    .card h3:first-child { margin-top: 0; }
-    .card p { color: var(--text-secondary); margin-bottom: 14px; font-size: 17px; }
-    .card p:last-child { margin-bottom: 0; }
-    .card code {
-      background: var(--teal-light); color: #0F766E; padding: 2px 7px; border-radius: 6px;
-      font-family: 'SF Mono','Fira Code',ui-monospace,monospace; font-size: 13.5px; font-weight: 600;
-    }
-
-    /* ---- Plan Header ---- */
-    .plan-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
-    .plan-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
-    .plan-header h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0; }
-    .plan-header .plan-label { font-size: 13px; font-weight: 600; margin-top: 2px; letter-spacing: 0.03em; }
-    .plan-teal .plan-icon { background: #F0FDFA; color: #0D9488; } .plan-teal .plan-label { color: #0D9488; }
-    .plan-blue .plan-icon { background: #EFF6FF; color: #2563EB; } .plan-blue .plan-label { color: #1D4ED8; }
-    .plan-amber .plan-icon { background: #FFFBEB; color: #D97706; } .plan-amber .plan-label { color: #B45309; }
-    .plan-orange .plan-icon { background: #FFF7ED; color: #EA580C; } .plan-orange .plan-label { color: #C2410C; }
-    .plan-rose .plan-icon { background: #FFF1F2; color: #E11D48; } .plan-rose .plan-label { color: #BE123C; }
-    .plan-slate .plan-icon { background: #F1F5F9; color: #475569; } .plan-slate .plan-label { color: #475569; }
-
-    /* ---- Steps (numbered) ---- */
-    .steps { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: s; }
-    .steps li {
-      position: relative; padding: 16px 20px 16px 60px; margin-bottom: 12px;
-      background: #F8FAFC; border-radius: 14px; outline: 1px solid var(--ring);
-      font-size: 16px; color: var(--text-secondary); line-height: 1.7;
-    }
-    .steps li:last-child { margin-bottom: 0; }
-    .steps li::before {
-      counter-increment: s; content: counter(s);
-      position: absolute; left: 18px; top: 16px;
-      width: 28px; height: 28px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
-      color: #fff; font-weight: 700; font-size: 14px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .steps strong { color: var(--text-primary); font-weight: 700; }
-
-    /* ---- Flow (dark diagram) ---- */
-    .flow {
-      background: #0F172A; color: #CBD5E1;
-      border-radius: 14px; padding: 24px 28px; margin: 8px 0 0;
-      font-size: 13.5px; line-height: 1.95;
-      font-family: 'SF Mono','Fira Code',ui-monospace,monospace;
-      border-left: 4px solid var(--teal);
-      overflow-x: auto; white-space: pre;
-    }
-    .flow .hl { color: #2DD4BF; }
-    .flow .dim { color: #64748B; }
-
-    /* ---- Tables ---- */
-    .compare-table, .specs-table {
-      width: 100%; border-collapse: separate; border-spacing: 0;
-      margin: 8px 0 0; font-size: 16px;
-      border-radius: 14px; overflow: hidden; outline: 1px solid var(--ring);
-    }
-    .compare-table th, .specs-table th {
-      background: #F8FAFC; text-align: left; padding: 13px 18px;
-      font-size: 13px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-tertiary);
-      border-bottom: 1px solid rgba(15,23,42,0.08);
-    }
-    .compare-table td, .specs-table td {
-      padding: 13px 18px; border-bottom: 1px solid rgba(15,23,42,0.04);
-      color: var(--text-secondary); vertical-align: top;
-    }
-    .compare-table tr:last-child td, .specs-table tr:last-child td { border-bottom: none; }
-    .compare-table td:first-child { font-weight: 600; color: var(--text-primary); }
-    .specs-table td:first-child { font-weight: 700; color: var(--text-primary); white-space: nowrap; width: 120px; }
-    .compare-table .highlight { color: var(--teal); font-weight: 600; }
-    .compare-table code, .specs-table code {
-      background: var(--teal-light); color: #0F766E; padding: 2px 6px; border-radius: 5px;
-      font-family: 'SF Mono','Fira Code',ui-monospace,monospace; font-size: 13px; font-weight: 600;
-    }
-    .specs-table .danger { color: #BE123C; font-weight: 700; }
-
-    /* ---- RACI table ---- */
-    .raci-table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 0; font-size:15px; border-radius:14px; overflow:hidden; outline:1px solid var(--ring); }
-    .raci-table th { background:#F8FAFC; padding:12px 8px; font-size:12px; font-weight:700; color:var(--text-tertiary); text-align:center; border-bottom:1px solid rgba(15,23,42,0.08); white-space:nowrap; }
-    .raci-table th:first-child { text-align:left; }
-    .raci-table td { padding:11px 8px; text-align:center; border-bottom:1px solid rgba(15,23,42,0.04); font-weight:700; }
-    .raci-table td:first-child { text-align:left; font-weight:600; color:var(--text-primary); white-space:nowrap; }
-    .raci-table tr:last-child td { border-bottom:none; }
-    .raci-table .a { color:#0D9488; }
-    .raci-table .r { color:#1E293B; }
-    .raci-table .ci { color:#94A3B8; font-weight:600; }
-    .raci-table .x { color:#CBD5E1; font-weight:400; }
-    .raci-legend { font-size:14px; color:var(--text-tertiary); margin-top:14px; line-height:1.7; }
-
-    /* ---- Role card spacing ---- */
-    .role-card { margin-bottom: 20px; }
-
-    /* ---- Note / Warn ---- */
-    .note {
-      background: var(--teal-light); border-radius: 12px; padding: 18px 22px;
-      outline: 1px solid var(--teal-ring);
-      font-size: 15.5px; color: #115E59; line-height: 1.7; margin-top: 18px;
-    }
-    .note strong { font-weight: 700; }
-    .note code { background: rgba(13,148,136,0.1); color: #0F766E; padding: 2px 6px; border-radius: 5px; font-family: 'SF Mono','Fira Code',ui-monospace,monospace; font-size: 13px; font-weight: 600; }
-    .warn {
-      background: #FFF1F2; border-radius: 12px; padding: 18px 22px;
-      outline: 1px solid rgba(225,29,72,0.16);
-      font-size: 15.5px; color: #9F1239; line-height: 1.7; margin-top: 18px;
-    }
-    .warn strong { font-weight: 700; }
-
-    /* ---- Redlines ---- */
-    .redline-list { list-style: none; padding: 0; margin-top: 8px; }
-    .redline-list li {
-      font-size: 16px; color: var(--text-secondary); line-height: 1.7;
-      padding: 12px 0 12px 34px; position: relative;
-      border-bottom: 1px solid rgba(15,23,42,0.04);
-    }
-    .redline-list li:last-child { border-bottom: none; }
-    .redline-list li::before { content: "🚩"; position: absolute; left: 0; top: 11px; }
-    .redline-list strong { color: var(--text-primary); }
-
-    /* ---- Roadmap ---- */
-    .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
-    .roadmap-step { border-radius: 16px; padding: 26px 24px; outline: 1px solid var(--ring); }
-    .roadmap-step .step-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
-    .roadmap-step h4 { font-size: 18px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
-    .roadmap-step p { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin: 0; }
-    .roadmap-step.r1 { background: #F0FDFA; } .roadmap-step.r1 .step-label, .roadmap-step.r1 h4 { color: #0F766E; }
-    .roadmap-step.r2 { background: #FFFBEB; } .roadmap-step.r2 .step-label, .roadmap-step.r2 h4 { color: #B45309; }
-    .roadmap-step.r3 { background: #FFF7ED; } .roadmap-step.r3 .step-label, .roadmap-step.r3 h4 { color: #C2410C; }
-
-    /* ---- Divider ---- */
-    .divider { height: 1px; background: rgba(15, 23, 42, 0.06); max-width: 1120px; margin: 0 auto; }
-
-    /* ---- Footer ---- */
-    footer { max-width: 1120px; margin: 0 auto; padding: 32px 32px 48px; text-align: center; font-size: 14px; color: var(--text-tertiary); }
-    footer a { color: var(--teal); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    /* ---- Mobile RWD ---- */
-    @media (max-width: 640px) {
-      body { font-size: 16px; }
-      header .inner { padding: 0 16px; height: 52px; }
-      header .brand-name { font-size: 14px; }
-      header .brand-sub { display: none; }
-      header .back-link { font-size: 13px; padding: 5px 12px; }
-      .hero { padding: 40px 20px 32px; }
-      .hero h1 { font-size: 27px; }
-      .hero .subtitle { font-size: 16px; }
-      .hero .meta-chip { font-size: 12px; padding: 5px 12px; }
-      .section { padding: 0 20px 40px; }
-      .section-title { font-size: 22px; }
-      .section-sub { font-size: 15.5px; }
-      .card { padding: 24px 20px; border-radius: 16px; }
-      .plan-header { gap: 12px; }
-      .plan-header h2 { font-size: 19px; }
-      .plan-icon { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; }
-      .plan-header .plan-label { font-size: 12px; }
-      .steps li { padding: 14px 16px 14px 54px; font-size: 15px; }
-      .flow { padding: 18px 16px; font-size: 12px; }
-      .card:has(.compare-table) { padding: 24px 12px; overflow-x: auto; }
-      .compare-table { font-size: 14px; min-width: 520px; }
-      .compare-table th, .compare-table td { padding: 10px 12px; }
-      .specs-table { font-size: 15px; }
-      .specs-table td { padding: 11px 14px; }
-      .specs-table td:first-child { width: 88px; white-space: normal; }
-      .card:has(.raci-table) { padding: 24px 12px; overflow-x: auto; }
-      .raci-table { font-size: 13px; min-width: 600px; }
-      .raci-table th, .raci-table td { padding: 9px 7px; }
-      .roadmap { grid-template-columns: 1fr; gap: 12px; }
-      .note, .warn { padding: 16px 18px; font-size: 15px; }
-      .divider { margin: 0 20px; }
-      footer { padding: 24px 20px 40px; font-size: 13px; }
-    }
-
-    /* ---- Accessibility ---- */
-    a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
-    header .back-link:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虛擬行銷部門 — AI Agent 參考架構藍圖 — Comms Docs</title>
+<meta name="description" content="修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/doc/doc.css">
+<link rel="stylesheet" href="assets/doc/site.css">
 </head>
 <body>
-
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="index.html"><b>Comms Docs</b></a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc outline">
 <header>
-  <div class="inner">
-    <div class="logo">
-      <div class="logo-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <span class="brand-name">內部技術筆記</span>
-      <span class="brand-sub">虛擬行銷部門藍圖</span>
-    </div>
-    <a href="index.html" class="back-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      返回文件列表
-    </a>
-  </div>
+  <span class="eyebrow">Comms Docs</span>
+  <h1>虛擬行銷部門 — AI Agent 參考架構藍圖</h1>
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-06-03(修正版)</dd><dt>對象</dt><dd>AI FDE / 為客戶建置 AI agent 架構的人</dd><dt>目的</dt><dd>一套可重複部署、再依客戶客製的「虛擬行銷部門」架構。標準化底盤 + 用 skills 客製。</dd><dt>底盤</dt><dd>Paperclip(治理)+ Hermes(員工)+ MCP / Skills(能力)</dd></dl>
 </header>
-<div class="accent-line"></div>
 
-<!-- Hero -->
-<div class="hero">
-  <h1>虛擬行銷部門 <span class="gradient">AI Agent 參考架構藍圖</span></h1>
-  <p class="subtitle">
-    一套可重複部署、再依客戶客製的「AI 行銷部門」。底盤統一(<code>Paperclip</code> 治理 + <code>Hermes</code> 員工 + <code>MCP/Skills</code> 能力),客製只動三個旋鈕。<strong>修正版</strong>:6 個同層職能、消掉 Digital 重疊傘、補上 Lifecycle 與 Analytics/Ops,並依客戶規模縮放。
-  </p>
-  <div class="meta-row">
-    <span class="meta-chip">📅 2026-06-03 · 修正版</span>
-    <span class="meta-chip">🧑‍💻 AI FDE / 部署者</span>
-    <span class="meta-chip">🏗️ Paperclip · Hermes · MCP</span>
-  </div>
+<h2 id="設計原則照-workflow-拆不照人類職稱拆">設計原則:照 workflow 拆,不照人類職稱拆</h2>
+<p>AI agent 的編制不該複製人類組織圖。用三個準則切分,編制自然乾淨:</p>
+<ul>
+<li><strong>一段連貫的 workflow</strong>(輸入 → 產出是一條完整流程)</li>
+<li><strong>一組共用的工具面</strong>(MCP / skills 集中)</li>
+<li><strong>一種一致的審批風險</strong>(例如「會花錢」要獨立成一個審批邊界)</li>
+</ul>
+<div class="note">
+<p>依此原則,舊版的「Digital Marketing」被<strong>拆解</strong> —— 它本來就是涵蓋 SEO/付費/email 的傘,跟旗下項目重疊。它真正獨有的價值(量測與追蹤治理)獨立成 Analytics &amp; MarTech Ops,其餘回歸各 owner。</p>
 </div>
 
-<!-- 設計原則 -->
-<div class="section">
-  <div class="section-title">設計原則:照 workflow 拆,不照人類職稱拆</div>
-  <p class="section-sub">AI agent 的編制不該複製人類組織圖。用三個準則切分,編制自然乾淨。</p>
-  <div class="card">
-    <ol class="steps">
-      <li><strong>一段連貫的 workflow</strong> — 輸入 → 產出是一條完整流程。</li>
-      <li><strong>一組共用的工具面</strong> — MCP / skills 集中在同一個 agent。</li>
-      <li><strong>一種一致的審批風險</strong> — 例如「會花錢」要獨立成自己的審批邊界。</li>
-    </ol>
-    <div class="note"><strong>依此原則,舊版的「Digital Marketing」被拆解</strong> —— 它本來就是涵蓋 SEO/付費/email 的傘,跟旗下項目重疊。它真正獨有的價值(量測與追蹤治理)獨立成 <strong>Analytics & MarTech Ops</strong>,其餘回歸各 owner。</div>
-  </div>
-</div>
+<h2 id="核心心法架構統一客製只動三個旋鈕">核心心法:架構統一,客製只動三個旋鈕</h2>
+<ol>
+<li><strong>Skills</strong> — 把客戶流程、品牌語氣、SOP、定位封裝成 skills(每客戶一個私有 repo / Hermes tap)。FDE 的核心交付物與 IP。</li>
+<li><strong>MCP 接線</strong> — 接客戶既有工具棧(CRM、分析、廣告後台)。</li>
+<li><strong>組織設定</strong> — Paperclip 的 org chart、各職位 persona、預算上限、審批關卡。</li>
+</ol>
 
-<div class="divider"></div>
-
-<!-- 三層架構 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">三層架構總覽</div>
-  <p class="section-sub">治理層管「有哪些員工、各自預算、做得對不對」;員工層是會做事的 agent;能力層是各職能的專業。</p>
-  <div class="card">
-    <table class="compare-table">
-      <thead><tr><th>層</th><th>角色</th><th>工具</th></tr></thead>
-      <tbody>
-        <tr><td>治理層</td><td>主管 / HR / 財務</td><td class="highlight">Paperclip(org chart · 預算 · 審批 · 稽核)</td></tr>
-        <tr><td>員工層</td><td>各職能 agent</td><td class="highlight">Hermes(常駐 · 模型不限 · Skills 系統)</td></tr>
-        <tr><td>能力層</td><td>各職能專業</td><td class="highlight">客製 skills + 客戶 MCP + Claude World Studio MCP</td></tr>
-      </tbody>
-    </table>
-    <h3>編組關係</h3>
-    <div class="flow"><span class="hl">Paperclip</span>(治理層:org chart / 預算上限 / 審批 / 稽核)
-   ├── 策略 & 產品行銷    Hermes + 定位 skills <span class="dim">(大腦)</span>
+<h2 id="三層架構總覽">三層架構總覽</h2>
+<pre><code>Paperclip(治理層:org chart / 預算上限 / 審批 / 稽核)
+   ├── 策略 &amp; 產品行銷   Hermes + 定位 skills(大腦)
    ├── Organic Growth   Hermes + SEO/內容 skills + Ahrefs/Search Console MCP
-   ├── Paid / Demand Gen Hermes + 廣告 skills <span class="dim">(預算上限由 Paperclip 鎖)</span>
+   ├── Paid / Demand Gen Hermes + 廣告 skills(預算上限由 Paperclip 鎖)
    ├── Lifecycle / CRM   Hermes + email/自動化 skills + HubSpot/Klaviyo MCP
    ├── Creative Studio   Hermes + 文案/視覺/影片 skills + Canva/Remotion MCP
-   └── Analytics & Ops   Hermes + 報表 skills + GA/Amplitude/Supermetrics MCP
+   └── Analytics &amp; Ops   Hermes + 報表 skills + GA/Amplitude/Supermetrics MCP
             ▲
-   <span class="hl">行銷總監</span>(human):最終審核、人類把關</div>
-  </div>
+   行銷總監(human):最終審核、人類把關
+</code></pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>角色</th>
+<th>工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>治理層</td>
+<td>主管 / HR / 財務</td>
+<td>Paperclip</td>
+</tr>
+<tr>
+<td>員工層</td>
+<td>各職能 agent</td>
+<td>Hermes(常駐、模型不限、Skills 系統)</td>
+</tr>
+<tr>
+<td>能力層</td>
+<td>各職能專業</td>
+<td>客製 skills + 客戶 MCP + Claude World Studio MCP</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="6-職能編制同層最小重疊">6 職能編制(同層、最小重疊)</h2>
+<h3 id="1-策略--產品行銷--大腦--品牌單一事實來源">1. 策略 &amp; 產品行銷 — 大腦 + 品牌單一事實來源</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>定位、訊息架構、競品/市場情報、GTM 策略、<strong>目標拆解與派 brief</strong></td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>message-guide-*</code> pipeline、<code>competitive-brief</code>、<code>message-guide-review</code></td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Web 研究、Similarweb、文件(Drive/Notion)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>產品 brief / HQ guide / 競品 → 定位卡、Message Guide、季度策略、各職能 brief</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外訊息與策略定稿需人類核可</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>下游全部吃這份定位;同時是拆解目標、派工的大腦</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-Organic-Growth--owned--earned-一條龍">2. Organic Growth — owned / earned 一條龍</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>SEO(關鍵字、技術巡檢、on-page)+ 內容(部落格/案例/電子報內容)+ 自然社群</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>seo-audit</code>、<code>draft-content</code>、<code>eg-content-repurpose</code>、<code>internal-comms</code>、自建 keyword-research</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Ahrefs、Similarweb、Search Console、Claude World Studio(trend-pulse/cf-browser)、發布工具</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>定位 + 關鍵字機會 → 內容行事曆、SEO 優化內容、自然流量成長</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外發布、網站結構改動需核可</td>
+</tr>
+<tr>
+<td>排程</td>
+<td>每週 SEO 巡檢 + 選題(Hermes cron)</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>SEO 與 Content 合併,避免「內容行事曆誰擁有」打架</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-Paid--Demand-Gen--最高風險職能-">3. Paid / Demand Gen — 最高風險職能 🚨</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>付費搜尋/社群、受眾、出價策略<strong>建議</strong>、A/B、需求開發 campaign</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>campaign-plan</code>、自建 ad-copy / audience-research</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Supermetrics、Meta / Google Ads(<strong>唯讀報表</strong>)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>目標 / 預算上限 / 受眾 → 廣告文案、受眾建議、出價建議、成效分析</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>🚨 <strong>實際投放 / 動用預算一律人類執行</strong>;agent 只給建議。Paperclip 鎖月預算上限</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-Lifecycle--CRM--owned-audience-經營">4. Lifecycle / CRM — owned audience 經營</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>email、nurture 流程、行銷自動化、名單分群、留存 / 再行銷</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>email-sequence</code>、<code>campaign-plan</code>(lifecycle 版)、自建 segmentation</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>HubSpot、Klaviyo、客戶 CRM</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>名單 + 旅程目標 → nurture 序列、自動化流程、留存 campaign、名單健康報告</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外寄送(EDM)前需核可</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="5-Creative-Studio--服務全部門的產能">5. Creative Studio — 服務全部門的產能</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>文案、視覺 / 設計、影片、品牌素材(供應所有職能)</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>youtube-script</code>、<code>storyboard-generator</code>、<code>remotion</code>、<code>draft-content</code>(copy)</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>nanobanana(生圖)、Canva、Remotion(render)、NotebookLM、Figma</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>各職能 creative brief + 品牌素材 → 文案、圖、影片、成片</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外發布前需核可</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>共用產能,吃同一份品牌 skill,避免風格分裂</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="6-Analytics--MarTech-Ops--量測層AI-最擅長">6. Analytics &amp; MarTech Ops — 量測層(AI 最擅長)</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>數據彙整、儀表板、歸因分析、UTM / 追蹤治理、MarTech 串接健康</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>performance-report</code>、<code>dashboard-builder</code>、UTM 指南、ShortLink</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Amplitude、Supermetrics、GA、HubSpot(讀)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>各渠道數據 → 統一儀表板、歸因報告、UTM 規範、洞察回饋給策略</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>多為唯讀分析;追蹤規範變更需協調</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>把成效回饋給策略,形成閉環</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="職責邊界--RACI">職責邊界 / RACI</h2>
+<p><strong>核心心法</strong>:#5 Creative Studio 是「內部設計外包(產能)」;#2/#3/#4 是「渠道老闆」。老闆決定 what/when/why、負責成效與發布;Studio 只把素材做漂亮。</p>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>活動</th>
+<th>策略</th>
+<th>Organic</th>
+<th>Paid</th>
+<th>Life</th>
+<th>Creative</th>
+<th>Ops</th>
+<th>人類</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定位 / 訊息架構</td>
+<td>R</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>C</td>
+<td><strong>A</strong></td>
+</tr>
+<tr>
+<td>內容行事曆 / 選題</td>
+<td>C</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>I</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>社群貼文(文字)</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>社群素材(圖/影片)</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>SEO 技術 / on-page</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>C</td>
+<td>–</td>
+</tr>
+<tr>
+<td>付費廣告(受眾/文案/出價建議)</td>
+<td>C</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>C</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>廣告投放 / 動用預算 🚨</td>
+<td>–</td>
+<td>–</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+<td>I</td>
+<td><strong>A</strong></td>
+</tr>
+<tr>
+<td>Email / nurture(分群·發送)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>C</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>素材設計(文案/視覺/影片)</td>
+<td>–</td>
+<td>C</td>
+<td>C</td>
+<td>C</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>UTM / 追蹤規範</td>
+<td>I</td>
+<td>C</td>
+<td>C</td>
+<td>C</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+</tr>
+<tr>
+<td>成效報表 / 歸因</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+</tr>
+<tr>
+<td>對外發布審批</td>
+<td>–</td>
+<td>R</td>
+<td>R</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+<td><strong>A</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><strong>R</strong> 執行 · <strong>A</strong> 當責(拍板,每列僅一個)· <strong>C</strong> 諮詢 · <strong>I</strong> 告知 · – 不涉入。<strong>人類拿到 A 的列 = 審批關卡</strong>(定位定稿、花錢、對外發布)。</p>
 </div>
+<p><strong>Handoff(寫進各 skill,避免搶事/互等):</strong></p>
+<ul>
+<li>渠道 owner(#2/#3/#4):需要素材時產 creative brief 交給 Creative Studio,收回後<strong>由我發布</strong>。</li>
+<li>Creative Studio(#5):<strong>只交付素材,不對外發布</strong>;發布權在渠道 owner。</li>
+</ul>
 
-<div class="divider"></div>
+<h2 id="依客戶規模縮放6-不是魔法數字">依客戶規模縮放(6 不是魔法數字)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>客戶規模</th>
+<th>agent 數</th>
+<th>編制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小型 / SMB</td>
+<td><strong>3</strong></td>
+<td>策略 / Growth(organic+paid 合)/ Creative+Ops 合</td>
+</tr>
+<tr>
+<td>中型</td>
+<td><strong>6</strong></td>
+<td>上面六職能</td>
+</tr>
+<tr>
+<td>大型 / Enterprise</td>
+<td><strong>8–10</strong></td>
+<td>再拆出 Social/Community、Localization、CRO、PR</td>
+</tr>
+</tbody>
+</table></div>
+<p>FDE 賣法:<strong>baseline 給 6,Discovery 後依客戶縮放</strong>(小客戶合併、大客戶展開)。</p>
 
-<!-- 6 職能編制 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">6 職能編制(同層 · 最小重疊)</div>
-  <p class="section-sub">每個職能 = 一個常駐 Hermes agent,掛上對應 skills 與客戶 MCP。注意每個職能的<strong>審批點</strong>。</p>
-
-  <!-- 1 策略 & 產品行銷 -->
-  <div class="card role-card plan-teal">
-    <div class="plan-header">
-      <div class="plan-icon">🎯</div>
-      <div><h2>1 · 策略 & 產品行銷</h2><div class="plan-label">大腦 · 品牌單一事實來源</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>定位、訊息架構、競品/市場情報、GTM 策略、<strong>目標拆解與派 brief</strong></td></tr>
-      <tr><td>Skills</td><td><code>message-guide-*</code> pipeline、<code>competitive-brief</code>、<code>message-guide-review</code></td></tr>
-      <tr><td>MCP</td><td>Web 研究、Similarweb、文件(Drive / Notion)</td></tr>
-      <tr><td>輸入→輸出</td><td>產品 brief / HQ guide / 競品 → 定位卡、Message Guide、季度策略、各職能 brief</td></tr>
-      <tr><td>審批點</td><td>對外訊息與策略定稿需人類核可</td></tr>
-    </table>
-    <div class="note"><strong>下游所有職能都吃這份定位</strong>,同時是拆解目標、派工的大腦。</div>
-  </div>
-
-  <!-- 2 Organic Growth -->
-  <div class="card role-card plan-blue">
-    <div class="plan-header">
-      <div class="plan-icon">🌱</div>
-      <div><h2>2 · Organic Growth</h2><div class="plan-label">OWNED / EARNED 一條龍</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>SEO(關鍵字、技術巡檢、on-page)+ 內容(部落格/案例/電子報內容)+ 自然社群</td></tr>
-      <tr><td>Skills</td><td><code>seo-audit</code>、<code>draft-content</code>、<code>eg-content-repurpose</code>、<code>internal-comms</code>、自建 keyword-research</td></tr>
-      <tr><td>MCP</td><td>Ahrefs、Similarweb、Search Console、Claude World Studio(trend-pulse / cf-browser)、發布工具</td></tr>
-      <tr><td>輸入→輸出</td><td>定位 + 關鍵字機會 → 內容行事曆、SEO 優化內容、自然流量成長</td></tr>
-      <tr><td>審批點</td><td>對外發布、網站結構改動需核可</td></tr>
-      <tr><td>排程</td><td>每週 SEO 巡檢 + 選題(Hermes cron)</td></tr>
-    </table>
-    <div class="note"><strong>SEO 與 Content 合併</strong>,避免「內容行事曆誰擁有」的切割打架。</div>
-  </div>
-
-  <!-- 3 Paid / Demand Gen -->
-  <div class="card role-card plan-rose">
-    <div class="plan-header">
-      <div class="plan-icon">📣</div>
-      <div><h2>3 · Paid / Demand Gen</h2><div class="plan-label">付費需求開發 · 最高風險職能</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>付費搜尋 / 社群、受眾、出價策略<strong>建議</strong>、A/B、需求開發 campaign</td></tr>
-      <tr><td>Skills</td><td><code>campaign-plan</code>、自建 ad-copy / audience-research</td></tr>
-      <tr><td>MCP</td><td>Supermetrics、Meta / Google Ads(<strong>唯讀報表</strong>)</td></tr>
-      <tr><td>輸入→輸出</td><td>目標 / 預算上限 / 受眾 → 廣告文案、受眾建議、出價建議、成效分析</td></tr>
-      <tr><td>審批點</td><td class="danger">🚨 實際投放 / 動用預算一律人類執行;agent 只給建議。Paperclip 鎖月預算上限</td></tr>
-    </table>
-  </div>
-
-  <!-- 4 Lifecycle / CRM -->
-  <div class="card role-card plan-amber">
-    <div class="plan-header">
-      <div class="plan-icon">🔁</div>
-      <div><h2>4 · Lifecycle / CRM</h2><div class="plan-label">OWNED AUDIENCE 經營</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>email、nurture 流程、行銷自動化、名單分群、留存 / 再行銷</td></tr>
-      <tr><td>Skills</td><td><code>email-sequence</code>、<code>campaign-plan</code>(lifecycle 版)、自建 segmentation</td></tr>
-      <tr><td>MCP</td><td>HubSpot、Klaviyo、客戶 CRM</td></tr>
-      <tr><td>輸入→輸出</td><td>名單 + 旅程目標 → nurture 序列、自動化流程、留存 campaign、名單健康報告</td></tr>
-      <tr><td>審批點</td><td>對外寄送(EDM)前需核可</td></tr>
-    </table>
-  </div>
-
-  <!-- 5 Creative Studio -->
-  <div class="card role-card plan-orange">
-    <div class="plan-header">
-      <div class="plan-icon">🎨</div>
-      <div><h2>5 · Creative Studio</h2><div class="plan-label">服務全部門的產能</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>文案、視覺 / 設計、影片、品牌素材(供應所有職能)</td></tr>
-      <tr><td>Skills</td><td><code>youtube-script</code>、<code>storyboard-generator</code>、<code>remotion</code>、<code>draft-content</code>(copy)</td></tr>
-      <tr><td>MCP</td><td>nanobanana(生圖)、Canva、Remotion(render)、NotebookLM、Figma</td></tr>
-      <tr><td>輸入→輸出</td><td>各職能 creative brief + 品牌素材 → 文案、圖、影片、成片</td></tr>
-      <tr><td>審批點</td><td>對外發布前需核可</td></tr>
-    </table>
-    <div class="note"><strong>共用產能</strong>,吃同一份品牌 skill,避免多 agent 風格分裂。</div>
-  </div>
-
-  <!-- 6 Analytics & MarTech Ops -->
-  <div class="card role-card plan-slate">
-    <div class="plan-header">
-      <div class="plan-icon">📈</div>
-      <div><h2>6 · Analytics &amp; MarTech Ops</h2><div class="plan-label">量測層 · AI 最擅長</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>職責</td><td>數據彙整、儀表板、歸因分析、UTM / 追蹤治理、MarTech 串接健康</td></tr>
-      <tr><td>Skills</td><td><code>performance-report</code>、<code>dashboard-builder</code>、UTM 指南、ShortLink</td></tr>
-      <tr><td>MCP</td><td>Amplitude、Supermetrics、GA、HubSpot(讀)</td></tr>
-      <tr><td>輸入→輸出</td><td>各渠道數據 → 統一儀表板、歸因報告、UTM 規範、洞察回饋給策略</td></tr>
-      <tr><td>審批點</td><td>多為唯讀分析;追蹤規範變更需協調</td></tr>
-    </table>
-    <div class="note">把成效回饋給<strong>策略</strong>,形成閉環。這塊最適合 AI 自動化。</div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- 職責邊界 / RACI -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">職責邊界 / RACI</div>
-  <p class="section-sub">多 agent 最容易搶事或互相等。一條心法 + 一張 RACI 矩陣 + handoff 規則,把邊界講死。</p>
-  <div class="card">
-    <div class="note" style="margin-top:0;"><strong>核心心法:</strong>#5 Creative Studio 是「內部設計外包(產能)」;#2/#3/#4 是「渠道老闆」。<strong>老闆決定 what / when / why、負責成效與發布;Studio 只把素材做漂亮。</strong></div>
-
-    <h3>RACI 矩陣</h3>
-    <table class="raci-table">
-      <thead>
-        <tr><th>活動</th><th>策略</th><th>Organic</th><th>Paid</th><th>Life</th><th>Creative</th><th>Ops</th><th>人類</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>定位 / 訊息架構</td><td class="r">R</td><td class="ci">I</td><td class="ci">I</td><td class="ci">I</td><td class="ci">I</td><td class="ci">C</td><td class="a">A</td></tr>
-        <tr><td>內容行事曆 / 選題</td><td class="ci">C</td><td class="a">A</td><td class="x">–</td><td class="x">–</td><td class="ci">I</td><td class="ci">I</td><td class="x">–</td></tr>
-        <tr><td>社群貼文(文字)</td><td class="x">–</td><td class="a">A</td><td class="x">–</td><td class="x">–</td><td class="x">–</td><td class="x">–</td><td class="x">–</td></tr>
-        <tr><td>社群素材(圖 / 影片)</td><td class="x">–</td><td class="a">A</td><td class="x">–</td><td class="x">–</td><td class="r">R</td><td class="x">–</td><td class="x">–</td></tr>
-        <tr><td>SEO 技術 / on-page</td><td class="x">–</td><td class="a">A</td><td class="x">–</td><td class="x">–</td><td class="x">–</td><td class="ci">C</td><td class="x">–</td></tr>
-        <tr><td>付費廣告(受眾/文案/出價建議)</td><td class="ci">C</td><td class="x">–</td><td class="a">A</td><td class="x">–</td><td class="ci">C</td><td class="ci">I</td><td class="x">–</td></tr>
-        <tr><td>廣告投放 / 動用預算 🚨</td><td class="x">–</td><td class="x">–</td><td class="r">R</td><td class="x">–</td><td class="x">–</td><td class="ci">I</td><td class="a">A</td></tr>
-        <tr><td>Email / nurture(分群·發送)</td><td class="x">–</td><td class="x">–</td><td class="x">–</td><td class="a">A</td><td class="ci">C</td><td class="ci">I</td><td class="x">–</td></tr>
-        <tr><td>素材設計(文案 / 視覺 / 影片)</td><td class="x">–</td><td class="ci">C</td><td class="ci">C</td><td class="ci">C</td><td class="a">A</td><td class="x">–</td><td class="x">–</td></tr>
-        <tr><td>UTM / 追蹤規範</td><td class="ci">I</td><td class="ci">C</td><td class="ci">C</td><td class="ci">C</td><td class="x">–</td><td class="a">A</td><td class="x">–</td></tr>
-        <tr><td>成效報表 / 歸因</td><td class="ci">I</td><td class="ci">I</td><td class="ci">I</td><td class="ci">I</td><td class="x">–</td><td class="a">A</td><td class="x">–</td></tr>
-        <tr><td>對外發布審批</td><td class="x">–</td><td class="r">R</td><td class="r">R</td><td class="r">R</td><td class="x">–</td><td class="x">–</td><td class="a">A</td></tr>
-      </tbody>
-    </table>
-    <p class="raci-legend"><strong>R</strong> 執行(動手做) · <strong style="color:#0D9488;">A</strong> 當責(拍板 / 最終負責,每列僅一個) · <strong>C</strong> 諮詢(雙向) · <strong>I</strong> 告知(單向) · – 不涉入。<br><strong>人類拿到 A 的列 = 審批關卡</strong>(定位定稿、花錢、對外發布)。</p>
-
-    <h3>把 handoff 寫進 skill(避免搶事 / 互等)</h3>
-    <div class="note" style="margin-top:8px;">
-      <strong>渠道 owner(#2/#3/#4):</strong>「需要素材時產生 creative brief 交給 Creative Studio,收回後<strong>由我發布</strong>。」<br>
-      <strong>Creative Studio(#5):</strong>「我<strong>只交付素材,不對外發布</strong>;發布權在渠道 owner。」
-    </div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- 依規模縮放 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">依客戶規模縮放(6 不是魔法數字)</div>
-  <p class="section-sub">FDE 賣法:baseline 給 6,Discovery 後依客戶縮放 —— 小客戶合併、大客戶展開。</p>
-  <div class="card">
-    <table class="compare-table">
-      <thead><tr><th>客戶規模</th><th>agent 數</th><th>編制</th></tr></thead>
-      <tbody>
-        <tr><td>小型 / SMB</td><td class="highlight">3</td><td>策略 / Growth(organic+paid 合)/ Creative+Ops 合</td></tr>
-        <tr><td>中型</td><td class="highlight">6</td><td>上面六職能</td></tr>
-        <tr><td>大型 / Enterprise</td><td class="highlight">8–10</td><td>再拆出 Social/Community、Localization、CRO、PR</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- 協作流程 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">跨職能協作流程</div>
-  <p class="section-sub">定位先行;三個渠道引擎共用 Creative 產能;Analytics 統一量測後回饋策略,形成閉環。</p>
-  <div class="card">
-    <div class="flow"><span class="hl">策略 &amp; 產品行銷</span>(大腦:定位 + 目標拆解 + 派 brief)
-        │  定位卡 / Message Guide <span class="dim">(品牌單一事實來源)</span>
+<h2 id="跨職能協作流程">跨職能協作流程</h2>
+<pre><code>策略 &amp; 產品行銷(大腦:定位 + 目標拆解 + 派 brief)
+        │  定位卡 / Message Guide(品牌單一事實來源)
    ┌────┼─────────────────┬───────────────┐
    ▼    ▼                 ▼               ▼
-<span class="hl">Organic Growth</span>     <span class="hl">Paid/Demand Gen</span>   <span class="hl">Lifecycle/CRM</span>
-(SEO+內容+社群)     (付費 · 預算)       (email · 自動化)
+Organic Growth      Paid/Demand Gen   Lifecycle/CRM
+(SEO+內容+社群)      (付費·預算)        (email·自動化·留存)
    └────────┬──────────────┴───────────────┘
             │  共用 creative brief
             ▼
-     <span class="hl">Creative Studio</span>(文案 / 視覺 / 影片 → 供應全部門)
+     Creative Studio(文案 / 視覺 / 影片 → 供應全部門)
             │
             ▼
-   <span class="hl">Analytics &amp; MarTech Ops</span>(統一量測 · 歸因 · UTM 治理)
+   Analytics &amp; MarTech Ops(統一量測 · 歸因 · UTM 治理)
             │  成效回饋
             ▼
-     <span class="hl">策略 &amp; 產品行銷</span>(迭代定位) ◀── 閉環</div>
-  </div>
+     策略 &amp; 產品行銷(迭代定位)◀── 閉環
+</code></pre>
+
+<h2 id="治理層Paperclip與紅線">治理層(Paperclip)與紅線</h2>
+<ul>
+<li><strong>org chart</strong>:6 職能 + 回報給「行銷總監(human)」</li>
+<li><strong>每個 agent 設月預算上限</strong>(Paid / Demand Gen 尤其重要,超支自動暫停)</li>
+<li><strong>審批關卡</strong>:對外發布、廣告花費、EDM 寄送、網站結構改動</li>
+<li><strong>immutable audit log</strong>:所有決策與 tool call 可追溯</li>
+<li><strong>品牌單一事實來源</strong>:全部產出吃同一份 message guide + <code>.impeccable</code></li>
+</ul>
+<h3 id="-幫別人建特別要顧的紅線">⚠️ 幫別人建,特別要顧的紅線</h3>
+<ol>
+<li><strong>花錢 / 投放絕不自動化</strong> — 一律走人類審批,合約寫清責任歸屬。</li>
+<li><strong>資料與密鑰隔離</strong> — 每客戶獨立部署,各自 API key 走 secrets 管理。</li>
+<li><strong>成熟度風險</strong> — 工具都還新,先 pilot 一個職能再擴成整個部門。</li>
+<li><strong>品牌一致性</strong> — 同一份品牌 skill,避免多 agent 風格分裂。</li>
+</ol>
+
+<h2 id="導入路線分階段">導入路線(分階段)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Phase 1 · Pilot</strong></td>
+<td>挑 1 個高價值職能(Organic Growth 或 Analytics/Ops),跑出成效</td>
+</tr>
+<tr>
+<td><strong>Phase 2 · 擴編</strong></td>
+<td>加到 3–4 個常駐職能,串起協作流程</td>
+</tr>
+<tr>
+<td><strong>Phase 3 · 治理</strong></td>
+<td>疊 Paperclip:org chart、預算上限、審批、稽核,交付客戶 GUI</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="FDE-可重複資產Starter-Kit">FDE 可重複資產(Starter Kit)</h2>
+<ul>
+<li>標準 org 模板(6 職能 + 預算 / 審批預設)</li>
+<li>Baseline skill pack(6 職能通用 skill,客戶版覆寫)</li>
+<li>MCP 接線 playbook</li>
+<li>Discovery 問卷 + 交接文件模板</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到文件列表</a></p></footer>
 </div>
-
-<div class="divider"></div>
-
-<!-- 治理與紅線 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">治理層(Paperclip)與紅線</div>
-  <div class="card plan-rose">
-    <h3 style="margin-top:0;">Paperclip 負責什麼</h3>
-    <table class="specs-table">
-      <tr><td>org chart</td><td>6 職能 + 回報給「行銷總監(human)」</td></tr>
-      <tr><td>預算上限</td><td>每個 agent 設月預算上限,超支自動暫停(Paid / Demand Gen 尤其重要)</td></tr>
-      <tr><td>審批關卡</td><td>對外發布、廣告花費、EDM 寄送、網站結構改動</td></tr>
-      <tr><td>稽核</td><td>immutable audit log,所有決策與 tool call 可追溯</td></tr>
-      <tr><td>品牌來源</td><td>全部產出吃同一份 message guide + <code>.impeccable</code></td></tr>
-    </table>
-    <div class="warn"><strong>幫別人建,特別要顧的四條紅線:</strong></div>
-    <ul class="redline-list">
-      <li><strong>花錢 / 投放絕不自動化</strong> — 一律走人類審批,合約寫清責任歸屬。</li>
-      <li><strong>資料與密鑰隔離</strong> — 每客戶獨立部署,各自 API key 走 secrets 管理。</li>
-      <li><strong>成熟度風險</strong> — 工具都還新,先 pilot 一個職能再擴成整個部門。</li>
-      <li><strong>品牌一致性</strong> — 同一份品牌 skill,避免多 agent 風格分裂。</li>
-    </ul>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- 導入路線 -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">導入路線</div>
-  <p class="section-sub">分階段,不要一步到位。先把一個職能跑出成效,再擴編,最後才疊治理層。</p>
-  <div class="card">
-    <div class="roadmap">
-      <div class="roadmap-step r1">
-        <div class="step-label">Phase 1 · Pilot</div>
-        <h4>單一職能驗證</h4>
-        <p>挑 1 個高價值職能(Organic Growth 或 Analytics/Ops),用 Hermes + 客製 skill 跑出成效。</p>
-      </div>
-      <div class="roadmap-step r2">
-        <div class="step-label">Phase 2 · 擴編</div>
-        <h4>串起協作流程</h4>
-        <p>加到 3–4 個常駐職能,讓定位 → 內容 → 成效的流程跑起來。</p>
-      </div>
-      <div class="roadmap-step r3">
-        <div class="step-label">Phase 3 · 治理</div>
-        <h4>疊上 Paperclip</h4>
-        <p>org chart、預算上限、審批、稽核,交付客戶可自行操作的 GUI。</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- Starter Kit -->
-<div class="section" style="padding-top:56px;">
-  <div class="section-title">FDE 可重複資產(Starter Kit)</div>
-  <div class="card plan-teal">
-    <div class="plan-header">
-      <div class="plan-icon">📦</div>
-      <div><h2>把第一次做的沉澱成模板</h2><div class="plan-label">之後每客戶 fork 再客製</div></div>
-    </div>
-    <table class="specs-table">
-      <tr><td>org 模板</td><td>6 職能 + 預算 / 審批預設</td></tr>
-      <tr><td>skill pack</td><td>6 職能通用 baseline skill,客戶版覆寫</td></tr>
-      <tr><td>MCP playbook</td><td>常見平台(HubSpot / GA / Ahrefs / 廣告後台)怎麼接</td></tr>
-      <tr><td>交接資產</td><td>Discovery 問卷 + 交接文件模板</td></tr>
-    </table>
-    <div class="note"><strong>你 FDE 真正在賣的不是工具</strong> —— 是「把客戶 know-how 變成 skills + 把流程變成 org / 預算 / 審批設定」的能力。</div>
-  </div>
-</div>
-
-<!-- Footer -->
-<footer>
-  <p>虛擬行銷部門 — AI Agent 參考架構藍圖(修正版)· 內部技術筆記 · 2026-06-03</p>
-  <p style="margin-top: 6px;"><a href="index.html">返回文件列表</a></p>
-</footer>
+<script src="assets/doc/doc.js" defer></script>
 
 </body>
 </html>

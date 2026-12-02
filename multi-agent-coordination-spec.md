@@ -75,6 +75,8 @@ requested → in-progress → delivered → closed
 - **真實產物**:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 ✅
 - 審批關卡守住:文章卡在「待核可」,人類核可前不發布 ✅
 
+![dogfood 跑出的部落格主視覺:暖中性底、teal 訊號波、無純黑](assets/coordination-dogfood-hero.png "↑ 這張主視覺是「Organic 開 handoff → Creative 用 nanobanana 接單 → Organic 收回嵌入」整條協調流程跑出來的真實產物。色彩吃中品牌(暖中性 / teal / 無純黑 / 無紫色)。")
+
 ### 閉環:量測 → 回饋 → 迭代(W23 → W24)
 再跑一個週期,證明部門能**依數據自我改進**:
 - Analytics 量測已發布內容 → 產成效報告

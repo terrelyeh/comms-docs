@@ -1,0 +1,845 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   doc.css — 網頁文件排版系統
+   @version 2.0.6 · 2026-11-26  (vendored from design-guidelines-yoyoyo; local change: --content-width, see :root)
+   ───────────────────────────────────────────────────────────────────────
+   用途：報告、手冊、規格、提案、交付紀錄這類「要讀的網頁」
+   建立：2026-09-06　｜　規範：guidelines/web-docs/README.md
+
+   ⚠️ 這個檔案永遠不可以出現 style 的結束標籤字串——inline 進 HTML 時
+      parser 會在那裡直接關掉 style 標籤，後面所有規則靜默失效。
+
+   用法
+   ─────
+   一般網站      <link rel="stylesheet" href="doc.css"> ＋ <script src="doc.js" defer>
+   單檔／Artifact 把 doc.css、doc.js 整份貼進 style、script 標籤（CSP 擋外部檔）
+   專案副本      用同資料夾的 sync.py 產生，不手改
+
+   可以調的設定（只有四個）
+   ─────
+   主色   在頁面的 :root 寫 --brand（一定要寫；沒寫是中性灰藍）
+   字體   <html data-font="…">   不寫＝Noto Sans；tech＝IBM Plex；brand＝Manrope 標題；
+                                    serif＝Source Serif 4＋思源宋體標題（品牌類專案，EnGenius 文件不用）
+                                    zev＝中文換宙黑體（品牌、行銷類頁面；英文與數字維持 Noto Sans）
+   版面   <div class="doc">          D 單一寬度：內容欄 950（英文 720）
+          <div class="doc outline">  E 左側大綱：目錄 260＋40＋內容欄（要 doc.js）
+          <div class="doc rail">     C 左側標題：標題欄 240＋56＋內容欄
+   尺寸   <html data-size="desk">    內文 18、表格 17（桌前整天查的文件）
+
+   寬度
+   ─────
+   一欄到底：段落、標題、提示框、表格、卡片、圖、pre、結論框、分頁列全部同寬，
+   內容欄 --w-text：中文、日文 950（一行約 55 字）；英文頁（:lang(en)）720（一行約 85 字元）。
+   要更寬的表格、圖、卡片、pre 加 .wide：左緣不動，只往右延伸到 --w-wide 1040；
+   畫面不夠寬時收回內容欄，不撐出畫面。
+
+   Google Fonts（依字體設定載入）
+   ─────
+   預設   Noto+Sans:wght@400;600;700 · Noto+Sans+TC:wght@400;500;700 · JetBrains+Mono:wght@400;500
+   tech   IBM+Plex+Sans:wght@400;600;700 · IBM+Plex+Mono:wght@400;500 · Noto+Sans+TC:wght@400;500;700
+   brand  Manrope:wght@600;700;800 · Noto+Sans:wght@400;600;700 · Noto+Sans+TC:wght@400;500;700
+   serif  Source+Serif+4:opsz,wght@8..60,600;8..60,700 · Noto+Serif+TC:wght@600;700 · Noto+Sans:wght@400;600;700 · Noto+Sans+TC:wght@400;500;700 · JetBrains+Mono:wght@400;500
+   zev    Noto+Sans:wght@400;600;700 · JetBrains+Mono:wght@400;500（不用載 Noto Sans TC），另加一個 link：
+          https://cdn.jsdelivr.net/gh/chiron-fonts/zev-hei-tc@c01e0591d329ee40da951c0e73e977095c4643fa/WOFF2_OTF/css/zevheitc_f.css
+          （宙黑體不在 Google Fonts；jsDelivr 鎖 commit，不要改成 @master。claude.ai Artifact 擋外部字型，會退回系統字體）
+   有日文段落時再加 Noto+Sans+JP:wght@400;500;700（serif 另加 Noto+Serif+JP:wght@600;700）
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════
+   tokens
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  /* ── 主色：頁面一定要自己寫；預設是中性灰藍，一眼看得出「沒設」 ── */
+  --brand: #5f6b7a;
+
+  /* ── 中性色：從主色推導 ── */
+  --paper:   color-mix(in oklab, var(--brand)  3%, #fdfcfa);
+  --surface: color-mix(in oklab, var(--brand)  2%, #ffffff);
+  --sunk:    color-mix(in oklab, var(--brand)  6%, #f4f2ee);
+  --ink:     color-mix(in oklab, var(--brand) 10%, #22201e);
+  --ink-2:   color-mix(in oklab, var(--brand)  8%, #57514b);
+  --muted:   color-mix(in oklab, var(--brand)  8%, #8b837b);
+  --hair:    color-mix(in oklab, var(--brand)  7%, #e4dfd8);
+  --wash:    color-mix(in oklab, var(--brand) 10%, #ffffff);
+
+  /* ── 狀態色：固定，不從主色推導 ── */
+  --st-ok:   #2f6b3f;   /* 做得到、完成、已定案 */
+  --st-warn: #8a5a00;   /* 要確認、進行中、有條件 */
+  --st-bad:  #a63a2b;   /* 做不到、卡住、退回 */
+  --st-off:  #6e6862;   /* 已結案、不適用 */
+  --st-info: #4b55b0;   /* 說明、參考；不代表好壞 */
+
+  /* ── 版面 ── */
+  /* ★ 內容欄寬度：整站只改這一行。表格、程式碼框、圖（.wide）自動比內文再寬 90px。
+     （本站修改：原本英文頁固定 720，這裡拿掉，全站一致跟著這個值） */
+  --content-width: 1100px;
+  --wide-extra:     90px;   /* .wide 比內容欄多出的寬度 */
+  --w-text:  var(--content-width);                              /* 內容欄，所有元素同寬 */
+  --w-wide:  calc(var(--content-width) + var(--wide-extra));    /* .wide 往右延伸到的寬度（預設 1040） */
+  --rail:      240px;   /* C 標題欄 */
+  --rail-gap:   56px;
+  --toc:       260px;   /* E 目錄欄；200 時多數標題要換行 */
+  --toc-gap:    40px;
+  --gutter:     24px;
+
+  /* ── 字級 ── */
+  --step--2: 12px;      /* 標籤、表頭、眉標、狀態標記 */
+  --step--1: 14px;      /* 圖說、目錄、卡片內文、caption、版本列 */
+  --fs-spec: 15px;      /* dl.spec 的 dd */
+  --fs-table: 16px;     /* 表格內容 */
+  --step-0:  17px;      /* 內文 */
+  --step-1:  18px;      /* h4、導言 */
+  --step-2:  21px;      /* h3、結論句 */
+  --step-3:  26px;      /* h2 */
+  --step-4:  40px;      /* h1 */
+  --step-5:  clamp(38px, 5.4vw, 56px);  /* display */
+
+  --lh-body:  1.8;
+  --lh-table: 1.65;
+  --lh-head:  1.3;
+
+  /* ── 間距 ── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 72px;
+
+  --radius: 3px;
+
+  /* ── 字體：拉丁字體由 data-font 決定，中日文 fallback 依語言 ── */
+  --latin-display: "Noto Sans";
+  --latin-body:    "Noto Sans";
+  --latin-mono:    "JetBrains Mono";
+  --cjk-tc:        "Noto Sans TC";
+  --cjk:           var(--cjk-tc);
+  --cjk-serif:     "Noto Serif TC";
+}
+:root[data-font="tech"] {
+  --latin-display: "IBM Plex Sans";
+  --latin-body:    "IBM Plex Sans";
+  --latin-mono:    "IBM Plex Mono";
+}
+:root[data-font="brand"] {
+  --latin-display: "Manrope";
+  --latin-body:    "Noto Sans";
+}
+/* zev：只換中文。宙黑體 F 版（保留底腳），排在拉丁字體後面，英文與數字仍是 Noto Sans、
+   不會用到宙黑體內建的 Mona Sans；日文段落照樣換 Noto Sans JP。可變字重，400／600／700 都有 */
+:root[data-font="zev"] {
+  --cjk-tc: "ZevHeiTC-F Web", "Noto Sans TC";
+}
+/* serif：品牌類專案用（例如 cancan）。標題 Source Serif 4＋思源宋體，內文維持 Noto Sans */
+:root[data-font="serif"] {
+  --latin-display: "Source Serif 4";
+  --latin-body:    "Noto Sans";
+}
+:lang(zh) { --cjk: var(--cjk-tc); --cjk-serif: "Noto Serif TC"; }
+:lang(ja) { --cjk: "Noto Sans JP"; --cjk-serif: "Noto Serif JP"; }
+/* 每個有 lang 的元素重組一次字體 stack，日文段落才會換成 JP 字形 */
+:root, [lang] {
+  --cjk-display: var(--cjk);
+  --f-display: var(--latin-display), var(--cjk-display), -apple-system, "PingFang TC", sans-serif;
+  --f-body:    var(--latin-body),    var(--cjk), -apple-system, "PingFang TC", sans-serif;
+  --f-mono:    var(--latin-mono),    var(--cjk), ui-monospace, "SF Mono", monospace;
+}
+:root[data-font="serif"], :root[data-font="serif"] [lang] {
+  --cjk-display: var(--cjk-serif);
+  --f-display: var(--latin-display), var(--cjk-display), Georgia, serif;
+}
+:where([lang]) { font-family: var(--f-body); }
+/* :lang(en) 的 720 內容欄在本站拿掉：寬度統一由 --content-width 決定 */
+
+/* ── 桌機加大：只放大內文與表格 ── */
+:root[data-size="desk"] { --step-0: 18px; --fs-table: 17px; }
+@media (max-width: 860px) {
+  :root[data-size="desk"] { --step-0: 17px; --fs-table: 16px; }
+}
+@media (max-width: 600px) {
+  :root { --step-4: 30px; }
+}
+
+/* ── 深色模式：三態（明確淺色／明確深色／跟隨系統）── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:   color-mix(in oklab, var(--brand)  6%, #161514);
+    --surface: color-mix(in oklab, var(--brand)  5%, #1e1c1b);
+    --sunk:    color-mix(in oklab, var(--brand)  8%, #242221);
+    --ink:     color-mix(in oklab, var(--brand)  6%, #f2eee9);
+    --ink-2:   color-mix(in oklab, var(--brand)  8%, #c3bbb3);
+    --muted:   color-mix(in oklab, var(--brand)  8%, #8f867e);
+    --hair:    color-mix(in oklab, var(--brand) 10%, #383432);
+    --wash:    color-mix(in oklab, var(--brand) 16%, #1e1c1b);
+    --st-ok: #86c99a; --st-warn: #e0b55a; --st-bad: #f0907f; --st-off: #a8a098; --st-info: #a3aaf0;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:   color-mix(in oklab, var(--brand)  6%, #161514);
+  --surface: color-mix(in oklab, var(--brand)  5%, #1e1c1b);
+  --sunk:    color-mix(in oklab, var(--brand)  8%, #242221);
+  --ink:     color-mix(in oklab, var(--brand)  6%, #f2eee9);
+  --ink-2:   color-mix(in oklab, var(--brand)  8%, #c3bbb3);
+  --muted:   color-mix(in oklab, var(--brand)  8%, #8f867e);
+  --hair:    color-mix(in oklab, var(--brand) 10%, #383432);
+  --wash:    color-mix(in oklab, var(--brand) 16%, #1e1c1b);
+  --st-ok: #86c99a; --st-warn: #e0b55a; --st-bad: #f0907f; --st-off: #a8a098; --st-info: #a3aaf0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   base
+   ═══════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* Vercel 沒有 Artifact 外殼的這條規則 */
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--step-0);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ═══════════════════════════════════════════════════════════
+   版面
+   分頁內容 [role=tabpanel] 與語言區塊 [data-lang-block] 用 display: contents，
+   裡面的元素照樣排進 .doc 的格線。
+   ═══════════════════════════════════════════════════════════ */
+.doc [role="tabpanel"], .doc [data-lang-block] { display: contents; }
+
+/* ── D 單一寬度（預設）── */
+.doc {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [rail-start text-start] min(var(--w-text), 100% - 2 * var(--gutter)) [text-end rail-end]
+    var(--shift) minmax(var(--gutter), 1fr) [full-end];
+  --frame: var(--w-text);    /* 置中的那一塊：D 是內容欄；C、E 另外加上左欄 */
+  --shift: 0px;
+  padding: var(--sp-8) 0;
+  font-size: var(--step-0);
+  line-height: var(--lh-body);
+}
+/* ⚠️ 中間那條一定要寫 100% - 2 * gutter；只寫 100% 時窄螢幕會往右溢出 2×gutter。 */
+:is(.doc, .doc [role="tabpanel"], .doc [data-lang-block]) > * { grid-column: text; min-width: 0; }
+:is(.doc, .doc [role="tabpanel"], .doc [data-lang-block]) > .full { grid-column: full; }
+
+/* ── .wide：左緣跟內容欄對齊，往右延伸到 --w-wide ──
+   格線區塊是「內容欄＋右側留白」，max-width 再扣一個 gutter，畫面不夠寬時自動收回內容欄。 */
+:is(.doc, .doc [role="tabpanel"], .doc [data-lang-block]) > .wide {
+  grid-column: text-start / full-end;
+  max-width: min(var(--w-wide), 100% - var(--gutter));
+}
+/* 有 .wide 的頁：右邊留白不夠 .wide 延伸時，整塊往左挪到剛好放得下（最多挪到左邊剩一個 gutter）。
+   沒有 .wide 的頁 --shift 是 0，內容欄置中。例：英文 E 版面在 1440 寬，不挪的話 .wide 只有 906。 */
+.doc:has(> .wide, > [role="tabpanel"] > .wide, > [data-lang-block] > .wide) {
+  --shift: clamp(0px,
+    2 * (var(--w-wide) - var(--w-text) + var(--gutter)) - (100% - var(--frame)),
+    100% - var(--frame) - 2 * var(--gutter));
+}
+/* 語言區塊跟頁面語言不同時（中文頁裡的 lang="en" 區塊），區塊裡的元素照區塊語言的內容欄寬收齊。
+   權重歸零，.wide 照樣能延伸。 */
+:where(.doc [data-lang-block]) > :where(:not(.wide, .full)) { max-width: var(--w-text); }
+
+/* ── C 左側標題 ── */
+.doc.rail {
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [rail-start] minmax(0, var(--rail)) [rail-end]
+    minmax(0, var(--rail-gap))
+    [text-start] minmax(0, var(--w-text)) [text-end]
+    var(--shift) minmax(var(--gutter), 1fr) [full-end];
+  --frame: calc(var(--rail) + var(--rail-gap) + var(--w-text));
+}
+.doc.rail > h2 { grid-column: rail; font-size: var(--step-2); padding-top: 3px; }
+.doc.rail > h2 + * { margin-top: var(--sp-8); }
+.doc.rail > header { grid-column: rail-start / text-end; }
+@media (max-width: 1000px) {
+  .doc.rail {
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [rail-start text-start] min(var(--w-text), 100% - 2 * var(--gutter)) [rail-end text-end]
+      var(--shift) minmax(var(--gutter), 1fr) [full-end];
+    --frame: var(--w-text);
+  }
+  .doc.rail > h2 { font-size: var(--step-3); padding-top: 0; }
+  .doc.rail > h2 + * { margin-top: var(--sp-3); }
+}
+
+/* ── E 左側大綱（doc.js 產生 nav.toc）── */
+.doc.outline {
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [toc-start] var(--toc) [toc-end]
+    var(--toc-gap)
+    [rail-start text-start] min(var(--w-text), 100% - 2 * var(--gutter) - var(--toc) - var(--toc-gap)) [rail-end text-end]
+    var(--shift) minmax(var(--gutter), 1fr) [full-end];
+  --frame: calc(var(--toc) + var(--toc-gap) + var(--w-text));
+}
+:is(.doc.outline, .doc.outline [role="tabpanel"], .doc.outline [data-lang-block]) > .full { grid-column: text; }
+.doc > .toc { display: none; }
+.doc.outline > .toc {
+  display: block;
+  grid-column: toc;
+  align-self: start;
+  position: sticky;
+  top: var(--sp-6);
+  max-height: calc(100vh - 2 * var(--sp-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-top: 6px;
+  font-size: var(--step--1);
+}
+.toc-head { margin-bottom: var(--sp-4); font-size: var(--step--1); color: var(--ink-2); }
+.toc-title {
+  color: var(--muted);
+  margin-bottom: var(--sp-3);
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc > ol { border-left: 1px solid var(--hair); }
+.toc li { margin: 0; }
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 5px 8px 5px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  line-height: 1.45;
+}
+.toc a > span { flex: 1; min-width: 0; }
+.toc a .st-dot { align-self: center; }
+.toc a:hover { color: var(--ink); background: var(--sunk); }
+.toc > ol > li > a { font-weight: 600; color: var(--ink); }
+.toc-sub { display: none; }
+.toc li.is-open > .toc-sub { display: block; padding-bottom: 4px; }
+.toc-sub a { padding-left: 26px; font-weight: 400; }
+.toc a[aria-current="true"] {
+  color: var(--brand);
+  border-left-color: var(--brand);
+  background: color-mix(in oklab, var(--brand) 9%, transparent);
+}
+@media (max-width: 1000px) {
+  .doc.outline {
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [toc-start rail-start text-start] min(var(--w-text), 100% - 2 * var(--gutter)) [toc-end rail-end text-end]
+      var(--shift) minmax(var(--gutter), 1fr) [full-end];
+    --frame: var(--w-text);
+  }
+  .doc.outline > .toc { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   typography
+   ═══════════════════════════════════════════════════════════ */
+h1, h2, h3, h4 {
+  font-family: var(--f-display);
+  font-weight: 700;
+  line-height: var(--lh-head);
+  text-wrap: balance;
+  word-break: keep-all;          /* 中文標題不把一個詞拆到兩行 */
+  overflow-wrap: anywhere;       /* 真的放不下才硬斷 */
+  margin: 0;
+  scroll-margin-top: var(--sp-6);
+}
+h1 { font-size: var(--step-4); line-height: 1.15; letter-spacing: -.005em; }
+h2 { font-size: var(--step-3); line-height: 1.25; margin-top: var(--sp-8); }
+h3 { font-size: var(--step-2); margin-top: var(--sp-6); }
+h4 { font-size: var(--step-1); margin-top: var(--sp-5); }
+/* 中文、日文標題換行時 1.15 太擠 → 一律 1.3 */
+:is(h1, h2):lang(zh), :is(h1, h2):lang(ja) { line-height: 1.3; }
+:root[data-font="serif"] :is(h2, h3, h4, .summary .conclusion, .step .t) { font-weight: 600; }
+
+p  { margin: var(--sp-4) 0 0; text-wrap: pretty; }
+h1 + p, h2 + p, h3 + p, h4 + p { margin-top: var(--sp-3); }
+
+p, li, dd, td, th, figcaption, h1, h2, h3, h4 { line-break: strict; }
+p, li, dd, td { overflow-wrap: anywhere; }
+
+/* ── 標籤類：英文 mono 大寫；中日文改內文字體、不轉大寫；表頭一律內文字體 ── */
+/* 權重刻意壓低（:where 歸零）：中日文規則與 .latin 都是 (0,1,0)，.latin 寫在最後所以會贏 */
+:where(.eyebrow, .label, .toc-title, .step .n, th) {
+  font-family: var(--f-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+}
+:where(.eyebrow, .label, .toc-title, .step .n, th):is(:lang(zh), :lang(ja)) {
+  font-family: var(--f-body);
+  letter-spacing: .06em;
+  text-transform: none;
+}
+/* 表頭不分語言都用內文字體、不轉大寫：型號與單位（Wi-Fi、Gbps、ECW536）要照原字。
+   權重歸零、寫在上面兩條之後；要 mono 大寫的表頭加 .latin */
+:where(th) {
+  font-family: var(--f-body);
+  letter-spacing: .06em;
+  text-transform: none;
+}
+/* 中文頁裡要英文 mono 大寫時加 .latin（表頭在任何語言都要加） */
+:where(.eyebrow, .label, .toc-title, .step .n, th).latin {
+  font-family: var(--f-mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+/* 照原字顯示、不轉大寫（例：Portal 眉標要照 GROUPS 的原名 RBU (EU) · Site Planner）。寫在 .latin 之後，兩個都加時這個贏 */
+:where(.eyebrow, .label, .toc-title, th):is(.keep-case, [data-keep-case]) { text-transform: none; }
+
+.eyebrow { display: block; color: var(--brand); margin-bottom: var(--sp-3); }
+.label   { color: var(--muted); }
+.lead    { font-size: var(--step-1); color: var(--ink-2); }
+.caption { font-size: var(--step--1); color: var(--muted); }
+
+a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+b, strong { font-weight: 700; color: var(--ink); }
+
+/* 等寬字不連字：JetBrains Mono 會把 => 畫成 ⇒、=== 連成長等號、<!-- 變箭頭，讀者照抄會抄錯 */
+code, pre, kbd, samp {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+code {
+  font-family: var(--f-mono);
+  font-size: .86em;
+  background: var(--sunk);
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+kbd {
+  font-family: var(--f-body);
+  font-size: .88em;
+  background: var(--sunk);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+ul, ol { margin: var(--sp-4) 0 0; padding-left: 1.35em; }
+li { margin-bottom: var(--sp-2); }
+li:last-child { margin-bottom: 0; }
+blockquote { margin: var(--sp-4) 0 0; padding-left: var(--sp-4); border-left: 3px solid var(--hair); color: var(--ink-2); }
+
+hr { border: none; border-top: 1px solid var(--hair); margin: var(--sp-8) 0; }
+
+/* ═══════════════════════════════════════════════════════════
+   頁首：眉標 → h1 → 版本列 → dl.spec → 結論框
+   ═══════════════════════════════════════════════════════════ */
+.version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--sp-4);
+  margin-top: var(--sp-3);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.version > * { white-space: nowrap; }
+.version .ver {
+  color: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 4px;
+  padding: 0 8px;
+  line-height: 1.6;
+}
+/* 頁首的 dd 最多兩行：比較長的事實（例：更新日期附查核基準）可以換行，但頁首不會長成一大段 */
+header dl.spec dd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+.summary {
+  margin-top: var(--sp-6);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+}
+.summary > :first-child { margin-top: 0; }
+.summary .eyebrow { margin-bottom: var(--sp-2); }
+.summary .conclusion {
+  margin-top: 0;
+  font-family: var(--f-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: var(--lh-head);
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.summary .conclusion + p { margin-top: var(--sp-2); color: var(--ink-2); }
+.summary ul {
+  list-style: none;
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(6em, max-content) minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-4);
+}
+.summary li { margin: 0; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+.summary li > .status { justify-self: start; max-width: 14em; }
+
+/* ═══════════════════════════════════════════════════════════
+   狀態：<span class="status ok">做得到</span>　ok／warn／bad／off／info
+   顏色固定，不跟主色。
+   ═══════════════════════════════════════════════════════════ */
+.status, .st-dot { --st: var(--st-off); }
+:is(.status, .st-dot).ok   { --st: var(--st-ok); }
+:is(.status, .st-dot).warn { --st: var(--st-warn); }
+:is(.status, .st-dot).bad  { --st: var(--st-bad); }
+:is(.status, .st-dot).off  { --st: var(--st-off); }
+:is(.status, .st-dot).info { --st: var(--st-info); }
+.status {
+  display: inline-block;
+  font-family: var(--f-body);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.9;
+  padding: 0 var(--sp-3);
+  border-radius: 999px;
+  color: var(--st);
+  border: 1px solid color-mix(in oklab, var(--st) 40%, transparent);
+  background: color-mix(in oklab, var(--st) 9%, transparent);
+  white-space: nowrap;
+}
+.st-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--st);
+  flex: none;
+}
+/* 標題帶狀態：<h2 data-status="ok" data-status-label="已定案"> */
+:is(h2, h3)[data-status] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; }
+:is(h2, h3)[data-status]::after {
+  content: attr(data-status-label);
+  align-self: center;
+  font-family: var(--f-body);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.9;
+  padding: 0 var(--sp-3);
+  border-radius: 999px;
+  color: var(--st);
+  border: 1px solid color-mix(in oklab, var(--st) 40%, transparent);
+  background: color-mix(in oklab, var(--st) 9%, transparent);
+}
+:is(h2, h3)[data-status]:not([data-status-label])::after {
+  content: ""; width: 8px; height: 8px; padding: 0; border: 0; background: var(--st);
+}
+[data-status="ok"]   { --st: var(--st-ok); }
+[data-status="warn"] { --st: var(--st-warn); }
+[data-status="bad"]  { --st: var(--st-bad); }
+[data-status="off"]  { --st: var(--st-off); }
+[data-status="info"] { --st: var(--st-info); }
+
+/* ═══════════════════════════════════════════════════════════
+   元件
+   ═══════════════════════════════════════════════════════════ */
+/* 一般註記：主色左線，沒有語意時用 */
+.note {
+  background: var(--sunk);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: var(--sp-5);
+  margin-top: var(--sp-5);
+}
+.note > :first-child { margin-top: 0; }
+
+/* 提示框：tip 提示（綠）／caution 注意（黃）／note 說明（藍）／dont 不要說（紅） */
+.callout {
+  --st: var(--st-info);
+  margin-top: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: color-mix(in oklab, var(--st) 8%, var(--surface));
+  border-left: 3px solid var(--st);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.callout.tip     { --st: var(--st-ok); }
+.callout.caution { --st: var(--st-warn); }
+.callout.note    { --st: var(--st-info); }
+.callout.dont    { --st: var(--st-bad); }
+.callout > :first-child { margin-top: 0; }
+.callout-t {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-1);
+  font-weight: 700;
+  color: var(--st);
+}
+.callout-t::before {            /* CSS 畫的圖示：圓圈裡一個記號 */
+  content: "i";
+  display: inline-grid;
+  place-items: center;
+  width: 18px; height: 18px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--st);
+  color: var(--surface);
+  font: 700 12px/1 var(--f-body);
+}
+.callout.tip     .callout-t::before { content: "✓"; }
+.callout.caution .callout-t::before { content: "!"; }
+.callout.dont    .callout-t::before { content: "✕"; }
+
+/* 卡片：一張最多 3 行說明，一排最多 4 張 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(220px, calc((100% - 3 * var(--sp-4)) / 4)), 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+}
+.card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--brand);
+  border-radius: var(--radius);
+  padding: var(--sp-5);
+  color: inherit;
+  text-decoration: none;
+}
+a.card:hover { border-color: var(--brand); }
+.card h4 { margin-top: 0; }
+.card p  { font-size: var(--step--1); color: var(--ink-2); }
+
+/* 表格 */
+.tablewrap { overflow-x: auto; margin-top: var(--sp-5); }
+table { border-collapse: collapse; width: 100%; }
+.tablewrap > table { min-width: 560px; }
+caption {
+  caption-side: top;
+  text-align: left;
+  font-size: var(--step--1);
+  color: var(--muted);
+  padding-bottom: var(--sp-2);
+}
+th, td { text-align: left; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--hair); }
+th { color: var(--ink-2); vertical-align: bottom; border-bottom-width: 1.5px; }
+th.latin { color: var(--muted); }
+td { font-size: var(--fs-table); line-height: var(--lh-table); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: none; }
+
+/* 規格表／標籤清單 */
+dl.spec { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-3) var(--sp-5); margin: var(--sp-5) 0 0; }
+dl.spec dt { font-weight: 700; white-space: nowrap; }
+dl.spec dd { margin: 0; color: var(--ink-2); font-size: var(--fs-spec); min-width: 0; }
+header dl.spec { gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-4); }
+
+figure { margin: var(--sp-5) 0 0; }
+figure svg, figure img { display: block; max-width: 100%; height: auto; }
+figure svg { width: 100%; }
+/* SVG 圖的橫捲框：SVG 不跟著欄寬縮小，最小寬度＝viewBox 寬（doc.js 自動設），窄螢幕在框內橫捲。
+   字比 12 大、可以縮一點時，頁面在 .figscroll 或 svg 上寫 --fig-min（例：style="--fig-min: 720px"）。
+   列印時展開、照紙寬縮小，不會被切掉。 */
+.figscroll { overflow-x: auto; max-width: 100%; }
+.figscroll > svg { width: 100%; min-width: var(--fig-min, 0px); }
+figcaption { margin-top: var(--sp-3); font-size: var(--step--1); color: var(--muted); }
+
+/* 步驟 */
+.steps { margin-top: var(--sp-5); border-top: 1px solid var(--hair); }
+.step {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: var(--sp-5);
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--hair);
+}
+.step .n { color: var(--brand); }
+.step .t { font-family: var(--f-display); font-size: var(--step-1); font-weight: 700; display: block; margin-top: 2px; }
+.step p { margin-top: 0; font-size: var(--step--1); color: var(--ink-2); }
+
+/* 多行等寬：目錄樹、指令、輸出 */
+pre {
+  font-family: var(--f-mono);
+  font-size: var(--step--1);
+  line-height: 1.65;
+  background: var(--sunk);
+  border-radius: var(--radius);
+  padding: var(--sp-4) var(--sp-5);
+  margin: var(--sp-5) 0 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+pre.mermaid { background: var(--surface); border: 1px solid var(--hair); line-height: 1.5; overflow-x: auto; }
+/* Mermaid 圖不跟著容器縮小：doc.js 把最小寬度設成 viewBox 寬（1:1），字才不會小於 12px；窄螢幕在框內橫向捲動 */
+pre.mermaid > svg { display: block; margin: 0 auto; }
+
+/* ── 頂部列：麵包屑＋分頁＋語言切換 ── */
+.docbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hair);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.docbar-in {
+  max-width: calc(var(--w-text) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--sp-2) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--sp-2) max(var(--gutter), env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+/* 頂部列會蓋住 sticky 目錄與錨點：有頂部列時往下讓出它的高度 */
+.docbar ~ .doc { --bar-h: 56px; }
+.docbar ~ .doc.outline > .toc { top: calc(var(--bar-h) + var(--sp-5)); max-height: calc(100vh - var(--bar-h) - 2 * var(--sp-5)); }
+.docbar ~ .doc :is(h1, h2, h3, h4) { scroll-margin-top: calc(var(--bar-h) + var(--sp-4)); }
+.docbar.outline .docbar-in { max-width: calc(var(--toc) + var(--toc-gap) + var(--w-text) + 2 * var(--gutter)); }
+.crumb { font-size: var(--step--1); color: var(--muted); }
+.crumb b { color: var(--ink); font-weight: 600; }
+.docbar .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+.doc > .tabs { margin-top: var(--sp-6); border-bottom: 1px solid var(--hair); }
+.tabs [role="tab"] {
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.tabs [role="tab"]:hover { color: var(--ink); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brand); }
+
+.lang { display: inline-flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; background: var(--sunk); }
+.lang button {
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 14px;
+  cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--hair); }
+html[data-lang="en"] [data-lang-block]:not([data-lang-block="en"]),
+html[data-lang="zh"] [data-lang-block]:not([data-lang-block="zh"]),
+html[data-lang="ja"] [data-lang-block]:not([data-lang-block="ja"]) { display: none !important; }
+
+/* 列印按鈕 */
+.print-btn {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.print-btn:hover, .print-btn:focus-visible { background: var(--brand); }
+/* 有頂部列時放進頂部列，不浮在右上角（會蓋住語言切換） */
+.docbar .print-btn { position: static; box-shadow: none; padding: 3px 12px; }
+
+/* 頁尾來源：本文件由 X 產生，請改 Y */
+footer.source {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--hair);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+footer.source p { margin-top: var(--sp-1); }
+
+/* 字級樣本（starter 用） */
+.scale { margin-top: var(--sp-5); border-top: 1px solid var(--hair); }
+.scale-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: var(--sp-5);
+  align-items: baseline;
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--hair);
+}
+.scale-row .meta { font-family: var(--f-mono); font-size: var(--step--2); color: var(--muted); line-height: 1.5; }
+.scale-row .meta b { display: block; color: var(--brand); font-weight: 700; letter-spacing: .08em; }
+.scale-row .sample { overflow: hidden; }
+
+@media (max-width: 860px) {
+  :root { --sp-8: 48px; --gutter: 18px; }
+  .step { grid-template-columns: 1fr; gap: var(--sp-2); }
+  .scale-row { grid-template-columns: 1fr; gap: var(--sp-2); }
+  dl.spec { grid-template-columns: 1fr; gap: 2px; }
+  dl.spec dd { margin-bottom: var(--sp-3); }
+  .summary ul { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .summary li { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .print-btn { top: auto; bottom: 16px; right: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   列印與存 PDF
+   ═══════════════════════════════════════════════════════════ */
+@page { margin: 16mm 14mm; }
+@media print {
+  :root, :root[data-theme] {
+    --paper: #fff; --surface: #fff;
+    --sunk:  color-mix(in oklab, var(--brand) 6%, #f4f2ee);
+    --ink:   color-mix(in oklab, var(--brand) 10%, #22201e);
+    --ink-2: color-mix(in oklab, var(--brand)  8%, #57514b);
+    --muted: color-mix(in oklab, var(--brand)  8%, #8b837b);
+    --hair:  color-mix(in oklab, var(--brand)  7%, #e4dfd8);
+    --wash:  color-mix(in oklab, var(--brand) 10%, #ffffff);
+    --st-ok: #2f6b3f; --st-warn: #8a5a00; --st-bad: #a63a2b; --st-off: #6e6862; --st-info: #4b55b0;
+  }
+  body { background: #fff; }
+  .print-btn, .no-print, .toc, .docbar, .tabs, .lang { display: none !important; }
+  .doc { display: block; padding: 0; }
+  .doc [role="tabpanel"], .doc [role="tabpanel"][hidden] { display: block !important; }
+  .doc [role="tabpanel"] ~ [role="tabpanel"] { break-before: page; }
+  .doc [role="tabpanel"][data-tab-label]::before {
+    content: attr(data-tab-label);
+    display: block;
+    margin-bottom: var(--sp-3);
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  /* A4 約 794px，會套到 ≤860px 的窄版規則；這裡把元件排法固定回桌面版 */
+  :root { --sp-8: 72px; --gutter: 24px; }
+  dl.spec { grid-template-columns: max-content 1fr; gap: var(--sp-3) var(--sp-5); }
+  header dl.spec { gap: var(--sp-1) var(--sp-5); }
+  dl.spec dd { margin-bottom: 0; }
+  .summary ul { grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); }
+  .summary li { grid-template-columns: subgrid; gap: 0; }
+  .step { grid-template-columns: 116px 1fr; gap: var(--sp-5); }
+  .scale-row { grid-template-columns: 150px 1fr; gap: var(--sp-5); }
+  thead { display: table-header-group; }
+  tr, .callout, .card, .summary, .step, figure, .note { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  /* .wide 在紙上收回紙寬（.doc 在列印時是 block，不用扣 gutter） */
+  :is(.doc, .doc [role="tabpanel"], .doc [data-lang-block]) > .wide { max-width: 100%; }
+  .tablewrap, pre, .figscroll { overflow: visible !important; }
+  /* 紙不能橫捲：pre 的長行在紙上換行，不然會被紙張右緣切掉（長網址、長指令在任何字元處斷） */
+  pre:not(.mermaid) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tablewrap > table { min-width: 0; }
+  .figscroll > svg, pre.mermaid > svg { min-width: 0 !important; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+}
