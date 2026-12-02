@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="wp-cli-setup-guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 AI 編程工具管理 WordPress 網站 — Comms Docs</title>
+<meta name="description" content="WP-CLI + SSH 前置設定指南">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>用 AI 編程工具管理 WordPress 網站</h1>
+  <p class="lead">WP-CLI + SSH 前置設定指南</p>
+  
+  <dl class="spec"><dt>最後更新</dt><dd>2026-03-26</dd></dl>
+  
+</header>
+
+<h2 id="1-概述">1. 概述</h2>
+<p>WP-CLI 是 WordPress 的官方命令列工具。將 WP-CLI 與 SSH 搭配，再加上 AI 編程工具（如 Claude Code、Gemini CLI、Codex 等），你就可以在一個終端機裡用自然語言同時管理 5 個 WordPress 網站。</p>
+<h3 id="系統架構">系統架構</h3>
+<pre><code>Your Mac (AI 編程工具)
+    |
+    | SSH Tunnel
+    |
+    +------&gt; Server 1 WP-CLI  →  WordPress Site A
+    |
+    +------&gt; Server 2 WP-CLI  →  WordPress Site B
+    |
+    +------&gt; Server 3 WP-CLI  →  WordPress Site C
+    |
+    +------&gt; Server 4 WP-CLI  →  WordPress Site D
+    |
+    +------&gt; Server 5 WP-CLI  →  WordPress Site E
+</code></pre>
+
+<h2 id="2-工程師需要做的事伺服器端">2. 工程師需要做的事（伺服器端）</h2>
+<p>以下步驟需要由有伺服器管理權限的工程師完成。每一台伺服器都需要執行一次。</p>
+<h3 id="2-1-安裝-WP-CLI每台伺服器都要"><a id="install-wpcli"></a>2-1 安裝 WP-CLI（每台伺服器都要）</h3>
+<p>在每一台 WordPress 伺服器上執行以下指令，下載並安裝 WP-CLI：</p>
+<pre><code class="language-bash"># 下載 WP-CLI
+curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+
+# 確認可以正常執行
+php wp-cli.phar --info
+
+# 設定執行權限並移到系統路徑
+chmod +x wp-cli.phar
+sudo mv wp-cli.phar /usr/local/bin/wp
+
+# 驗證安裝成功
+wp --version
+</code></pre>
+<div class="callout note"><p class="callout-t"><svg aria-label="說明" class="icon icon-circle-info" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z" fill="currentColor"></path></svg> 說明</p>
+<p><strong></strong> 前置需求：PHP 7.4 以上版本，且 WordPress 已安裝並可正常運作。</p>
+</div>
+<div class="callout caution"><p class="callout-t"><svg aria-label="注意" class="icon icon-triangle-exclamation" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" fill="currentColor"></path></svg> 注意</p>
+<p><strong></strong> 如果 WordPress 安裝在非標準路徑，執行 WP-CLI 指令時請務必加上 <code>--path=/your/wp/path</code> 參數。</p>
+</div>
+<h3 id="2-2-建立-SSH-使用者建議"><a id="create-ssh-user"></a>2-2 建立 SSH 使用者（建議）</h3>
+<p>建議建立一個專用的 AI 操作帳號（例如 <code>llm</code>），而非直接使用 root 帳號。命名為 <code>llm</code> 可以一眼辨識這是 AI 專用帳號。這個使用者需要有權限執行 WP-CLI 操作 WordPress 安裝目錄下的檔案。</p>
+<pre><code class="language-bash"># 建立 llm 使用者（AI 專用帳號）
+sudo adduser llm
+
+# 將使用者加入 www-data 群組，使其有權限操作 WordPress 檔案
+sudo usermod -aG www-data llm
+</code></pre>
+<h3 id="2-3-接收公鑰"><a id="receive-pubkey"></a>2-3 接收公鑰</h3>
+<p>工程師需要將使用者提供的公鑰新增到每台伺服器上 <code>llm</code> 帳號的 <code>~/.ssh/authorized_keys</code> 檔案中。可以手動新增，也可以使用 <code>ssh-copy-id</code> 工具。</p>
+<p>手動方式：</p>
+<pre><code class="language-bash"># 建立 .ssh 目錄
+mkdir -p /home/llm/.ssh
+
+# 將使用者提供的公鑰寫入 authorized_keys
+echo "使用者提供的公鑰內容" &gt;&gt; /home/llm/.ssh/authorized_keys
+
+# 設定正確的權限（非常重要）
+chmod 700 /home/llm/.ssh
+chmod 600 /home/llm/.ssh/authorized_keys
+chown -R llm:llm /home/llm/.ssh
+</code></pre>
+<h3 id="2-4-確認-WP-CLI-可正常運作"><a id="verify-wpcli"></a>2-4 確認 WP-CLI 可正常運作</h3>
+<p>切換到 llm 使用者，進入 WordPress 根目錄，確認 WP-CLI 可以正常存取並操作 WordPress：</p>
+<pre><code class="language-bash"># 切換到 llm 使用者
+su - llm
+
+# 進入 WordPress 根目錄
+cd /var/www/html
+
+# 確認 WordPress 版本
+wp core version
+
+# 列出已安裝的外掛
+wp plugin list
+</code></pre>
+<div class="note">
+<p><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 如果兩個指令都能正常輸出結果，表示伺服器端設定完成。請對所有 5 台伺服器重複以上步驟。</p>
+</div>
+
+<h2 id="3-使用者需要做的事Mac-端">3. 使用者需要做的事（Mac 端）</h2>
+<p>以下步驟由要使用 AI 編程工具的人在自己的 Mac 上完成。</p>
+<h3 id="3-1-產生-SSH-Key"><a id="generate-sshkey"></a>3-1 產生 SSH Key</h3>
+<p>SSH Key 是一組加密金鑰對，用來在你的 Mac 和伺服器之間建立安全連線，不需要輸入密碼。</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C "your-email@company.com"
+# 按 Enter 三次（使用預設路徑、不設定密碼）
+</code></pre>
+<p>執行後會產生兩個檔案：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.ssh/id_ed25519</code></td>
+<td>私鑰 — 留在你的 Mac 上，絕對不要分享給任何人。</td>
+</tr>
+<tr>
+<td><code>~/.ssh/id_ed25519.pub</code></td>
+<td>公鑰 — 交給工程師，讓他們放到伺服器上。</td>
+</tr>
+</tbody>
+</table></div>
+<p>複製公鑰內容，傳給工程師：</p>
+<pre><code class="language-bash">cat ~/.ssh/id_ed25519.pub
+# 複製輸出的內容，傳給工程師
+</code></pre>
+<h3 id="3-2-設定-SSH-Config"><a id="ssh-config"></a>3-2 設定 SSH Config</h3>
+<p>SSH Config 就像是伺服器的電話簿。設定好之後，你只要輸入短名稱（例如 <code>site-a</code>）就能連上對應的伺服器，不需要記住 IP 和連接埠。</p>
+<p><code>~/.ssh/config</code>：</p>
+<pre><code># ~/.ssh/config
+
+Host site-a
+    HostName 123.456.789.001
+    User llm
+    IdentityFile ~/.ssh/id_ed25519
+    Port 22
+
+Host site-b
+    HostName 123.456.789.002
+    User llm
+    IdentityFile ~/.ssh/id_ed25519
+    Port 22
+
+Host site-c
+    HostName 123.456.789.003
+    User llm
+    IdentityFile ~/.ssh/id_ed25519
+    Port 22
+
+Host site-d
+    HostName 123.456.789.004
+    User llm
+    IdentityFile ~/.ssh/id_ed25519
+    Port 22
+
+Host site-e
+    HostName 123.456.789.005
+    User llm
+    IdentityFile ~/.ssh/id_ed25519
+    Port 22
+</code></pre>
+<div class="callout caution"><p class="callout-t"><svg aria-label="注意" class="icon icon-triangle-exclamation" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" fill="currentColor"></path></svg> 注意</p>
+<p><strong></strong> 重要提醒：</p>
+<ul>
+<li>將 <code>HostName</code> 替換為實際的 IP 位址或網域名稱</li>
+<li>將 <code>User</code> 替換為實際的 SSH 使用者名稱</li>
+<li><code>Port</code> 通常是 22，如果不同請向工程師確認</li>
+</ul>
+</div>
+<h3 id="3-3-測試連線"><a id="test-connection"></a>3-3 測試連線</h3>
+<p>設定完成後，逐一測試每台伺服器的連線狀況：</p>
+<pre><code class="language-bash"># 測試 SSH 連線
+ssh site-a "echo 'Connected!'"
+
+# 測試 WP-CLI 是否可用
+ssh site-a "cd /var/www/html &amp;&amp; wp --version"
+
+# 測試 WP-CLI 能否操作 WordPress
+ssh site-a "cd /var/www/html &amp;&amp; wp plugin list"
+</code></pre>
+<p>如果連線失敗，請檢查：</p>
+<ul>
+<li>SSH 金鑰是否已正確新增到伺服器上？</li>
+<li>伺服器防火牆是否允許 SSH 連線？</li>
+<li>WordPress 路徑是否正確？</li>
+</ul>
+
+<h2 id="4-在-AI-編程工具裡使用">4. 在 AI 編程工具裡使用</h2>
+<p>完成以上設定後，你就可以在任何 AI 編程工具（Claude Code、Gemini CLI、Codex 等）中用自然語言管理 WordPress 網站了。</p>
+<h3 id="4-1-你可以直接這樣說">4-1 你可以直接這樣說</h3>
+<p>以下依照不同角色整理常見的使用情境，你只要用自然語言告訴 AI 就好。</p>
+<p><strong>行銷人員</strong></p>
+<ul>
+<li>「幫我在 site-a 建立一篇新的部落格文章，標題是『2026 Wi-Fi 7 趨勢白皮書』，先存草稿」</li>
+<li>「把這張產品圖片上傳到 site-b 的媒體庫，標題設為『EAP680 正面圖』」</li>
+<li>「更新 site-a 產品頁 EAP670 的規格，把天線數量從 4x4 改成 8x8」</li>
+<li>「列出 site-c 所有分類是『案例研究』的文章」</li>
+<li>「把 site-a 上這篇草稿文章發布，並設定分類為『產品新聞』」</li>
+<li>「幫我查 site-b 上所有還在草稿狀態的頁面有哪些」</li>
+<li>「把五個站上所有提到舊 slogan 『Connect Beyond Limits』的地方全部換成新的『Connecting Intelligently』」</li>
+<li>「匯出 site-a 所有文章的標題、發布日期和網址，我要做內容盤點」</li>
+<li>「幫我建立一個新的產品頁面，型號 ECW336，把這份規格表的內容放進去」</li>
+<li>「site-d 導覽列的選單順序幫我調整一下，把『Solutions』移到『Products』後面」</li>
+</ul>
+<p><strong>IT / 工程師</strong></p>
+<ul>
+<li>「幫我檢查 site-a 有哪些外掛需要更新」</li>
+<li>「檢查 site-c 的 WordPress 核心檔案有沒有被竄改」</li>
+<li>「幫我看五個站的 PHP 版本和 WordPress 版本」</li>
+<li>「把 site-d 的 Akismet 外掛更新到最新版」</li>
+<li>「匯出 site-e 的資料庫備份」</li>
+<li>「全站搜尋取代 old-domain.com 為 new-domain.com」</li>
+</ul>
+
+<h2 id="5-安全注意事項">5. 安全注意事項</h2>
+<p>使用 SSH 連線管理 WordPress 時，請務必注意以下安全要點：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH 金鑰</td>
+<td>私鑰絕對不離開你的 Mac，任何情況下都不要分享。只提供公鑰給工程師。</td>
+</tr>
+<tr>
+<td>使用者權限</td>
+<td>使用 <code>llm</code> 帳號（AI 專用），避免直接使用 root 帳號操作。</td>
+</tr>
+<tr>
+<td>防火牆</td>
+<td>如果條件允許，限制只有特定信任的 IP 位址可以透過 SSH 連線到伺服器。</td>
+</tr>
+<tr>
+<td>WP-CLI 權限</td>
+<td>SSH 使用者必須擁有正確的檔案讀寫權限，才能正常操作 WordPress 檔案。</td>
+</tr>
+<tr>
+<td>稽核</td>
+<td>定期檢查伺服器上的 <code>authorized_keys</code> 檔案，移除不再需要的公鑰。</td>
+</tr>
+<tr>
+<td>密碼短語</td>
+<td>如需更高安全性，可為 SSH 金鑰加上密碼短語（passphrase），但自動化操作時需搭配 ssh-agent 使用。</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="6-確認清單">6. 確認清單</h2>
+<p>逐項確認以下事項皆已完成。勾選狀態會自動儲存在瀏覽器中。</p>
+<h3 id="伺服器端工程師">伺服器端（工程師）</h3>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 5 台伺服器皆已安裝 WP-CLI</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 已建立 <code>llm</code> 使用者並設定正確權限</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 使用者的公鑰已加入 <code>authorized_keys</code></li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <code>llm</code> 使用者可正確執行 WP-CLI</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 防火牆允許 SSH 連線</li>
+</ul>
+<h3 id="使用者端Mac">使用者端（Mac）</h3>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> Mac 上已產生 SSH 金鑰</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 公鑰已傳給工程師</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> SSH Config 已設定完成，包含所有 5 個站台</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 可免密碼 SSH 連線至所有 5 台伺服器</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 透過 SSH 執行 WP-CLI 指令可正常運作</li>
+</ul>
+<hr/>
+<p>AI x WordPress Management Guide — Internal Use Only　最後更新：2026-03-26</p>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+<script src="../assets/doc/site.js" defer></script>
+
+</body>
+</html>

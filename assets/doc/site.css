@@ -106,3 +106,22 @@ html.icons-duotone .callout-t .icon,
 html.icons-duotone .star .icon {
   vertical-align: 0;
 }
+
+/* ── 專案選擇頁 ── */
+.project-cards { margin-top: var(--sp-7); }
+.project-cards .ico { width: 2.7rem; height: 2.7rem; }
+.project-cards .ico .icon { width: 1.3rem; height: 1.3rem; }
+.project-cards .t { font-size: var(--step-2); }
+
+/* 專案尚無文件 */
+.empty {
+  margin-top: var(--sp-7);
+  padding: var(--sp-7) var(--sp-6);
+  border: 1px dashed var(--hair);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  color: var(--ink-2);
+}
+.empty p { margin: 0; }
+.empty .hint { margin-top: var(--sp-3); font-size: var(--step--1); color: var(--muted); }

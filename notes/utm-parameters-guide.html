@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="utm-parameters-guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTM 參數使用指南 — Comms Docs</title>
+<meta name="description" content="五大欄位意義、Medium × Source 對照、命名規範、常見錯誤與 Best Practice">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>UTM 參數使用指南</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-04-18</dd><dt>適用對象</dt><dd>行銷團隊、內容編輯、合作夥伴管理者</dd><dt>目的</dt><dd>統一 UTM 的填寫規範，讓 GA4 / 分析工具能精確歸因每一筆流量</dd></dl>
+  
+</header>
+
+<h2 id="什麼是-UTM為什麼要用"><a id="what-is-utm"></a>什麼是 UTM？為什麼要用？</h2>
+<p>UTM（Urchin Tracking Module）是加在 URL 後面的<strong>追蹤參數</strong>，讓 GA4、HubSpot 等分析工具能精確辨識：<strong>這個訪客是從哪來的？哪個活動帶來的？什麼素材吸引到他的？</strong></p>
+<pre><code>https://engenius.ai/?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=spring_sale_2026
+                   └────────────────── UTM 參數 ──────────────────┘
+</code></pre>
+<ul>
+<li>沒有 UTM：GA 只會告訴你「有人來自 Google」</li>
+<li>有 UTM：能知道「來自 Google 付費廣告的『春季特賣』活動」</li>
+</ul>
+
+<h2 id="短網址工具-vs-GA分工定位"><a id="tool-vs-ga"></a>短網址工具 vs GA：分工定位</h2>
+<p>很多人第一次用會搞混「那我為什麼不直接看 GA 就好？」兩套工具的定位其實<strong>完全不重疊</strong> — 一個看「點擊前」，一個看「點擊後」。UTM 是它們的共同語言。</p>
+<h3 id="一句話總結">一句話總結</h3>
+<ul>
+<li><strong>短網址工具（此平台）</strong> = landing page <strong>之前</strong>的流量分析 → 「誰點了我的連結？從哪點的？」</li>
+<li><strong>GA4 / HubSpot</strong> = landing page <strong>之後</strong>的行為分析 → 「進站的人做了什麼？有沒有轉換？」</li>
+</ul>
+<h3 id="分工對照表">分工對照表</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>維度</th>
+<th>短網址工具（此平台）</th>
+<th>GA4 / HubSpot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>時機</strong></td>
+<td>使用者<strong>點擊連結那一刻</strong></td>
+<td>使用者<strong>抵達網站之後</strong></td>
+</tr>
+<tr>
+<td><strong>回答的問題</strong></td>
+<td>哪條連結、哪個素材、哪個通路帶來最多點擊？</td>
+<td>進站後看了幾頁？待多久？有沒有註冊 / 下單？</td>
+</tr>
+<tr>
+<td><strong>資料單位</strong></td>
+<td>一次點擊（click）</td>
+<td>一次工作階段（session）+ 事件（event）</td>
+</tr>
+<tr>
+<td><strong>管理對象</strong></td>
+<td>連結、活動、UTM 規範、QR code、A/B 變體</td>
+<td>頁面、事件、轉換、使用者屬性</td>
+</tr>
+<tr>
+<td><strong>核心指標</strong></td>
+<td>點擊數、獨立點擊、地區、裝置、時段、變體勝出率</td>
+<td>跳出率、停留時間、轉換率、漏斗、LTV</td>
+</tr>
+<tr>
+<td><strong>是否需要網站程式碼</strong></td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不需要，連結掛出去就開始追蹤</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 需要在網站埋 GA tag / 事件</td>
+</tr>
+<tr>
+<td><strong>能不能追到非自家網站</strong></td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 可以（連結指到合作夥伴網站、YouTube、表單都行）</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 只能追自己埋 tag 的網站</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="工作流程兩邊怎麼串起來">工作流程：兩邊怎麼串起來</h3>
+<pre><code>① 短網址工具建 link + 填 UTM     ← 你在這裡定義規範
+        ↓
+② 把短網址貼到 EDM / 社群 / QR
+        ↓
+③ 使用者點擊
+        ↓
+  ┌──────────────────────────┐
+  │ 短網址工具記錄 click      │  ← 點擊前資料：來源、裝置、地區、時間、variant
+  │  （即時、跨任何 domain）   │
+  └──────────────────────────┘
+        ↓ 轉址 + 帶 UTM 參數
+  ┌──────────────────────────┐
+  │ Landing page + GA4       │  ← 點擊後資料：頁面行為、轉換、營收
+  │  （讀 URL 上的 UTM 歸因）  │
+  └──────────────────────────┘
+        ↓
+④ 兩邊用**同一組 utm_campaign** 對上
+</code></pre>
+<p><strong>關鍵</strong>：兩邊用同一個 <code>utm_campaign</code> 值 → 在短網址工具看「哪個通路點最多」，在 GA4 看「哪個通路轉換最好」，合起來才是完整的 ROI 判斷。</p>
+<h3 id="什麼時候看哪邊">什麼時候看哪邊？</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>你想知道的事</th>
+<th>去哪看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>這條短網址今天被點幾次？</td>
+<td><strong>短網址工具</strong></td>
+</tr>
+<tr>
+<td>Facebook vs LinkedIn 哪個通路點擊率高？</td>
+<td><strong>短網址工具</strong></td>
+</tr>
+<tr>
+<td>紅色 CTA vs 藍色 CTA 誰贏？（A/B 變體點擊）</td>
+<td><strong>短網址工具</strong></td>
+</tr>
+<tr>
+<td>QR code 在哪個城市被掃最多？</td>
+<td><strong>短網址工具</strong></td>
+</tr>
+<tr>
+<td>連結是否還沒過期、是否要排程啟用？</td>
+<td><strong>短網址工具</strong></td>
+</tr>
+<tr>
+<td>訪客進站後看了幾頁才離開？</td>
+<td><strong>GA4</strong></td>
+</tr>
+<tr>
+<td>春季活動最後帶來多少註冊 / 下單？</td>
+<td><strong>GA4</strong></td>
+</tr>
+<tr>
+<td>某個 UTM campaign 的實際營收？</td>
+<td><strong>GA4</strong>（接電商模組）</td>
+</tr>
+<tr>
+<td>用戶從 landing page 到結帳的漏斗轉換率？</td>
+<td><strong>GA4</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="常見誤解">常見誤解</h3>
+<ul>
+<li><strong>「GA4 也能看點擊來源啊？」</strong> → GA4 只能看「進到你網站」之後的來源。還沒進站（點了但跳離、載入失敗、去了第三方頁）你看不到。短網址工具看的是<strong>原始點擊事件</strong>本身。</li>
+<li><strong>「那我建連結時不填 UTM，GA4 也抓得到嗎？」</strong> → 抓得到 referrer（粗略），但精細度遠不如 UTM。而且<strong>跨不同 domain 的 campaign 對不起來</strong>（同一場活動導去 A 網站和 B 網站時，GA 會視為兩筆獨立流量）。</li>
+<li><strong>「我只看點擊數就夠了吧？」</strong> → 點擊 ≠ 轉換。點 1000 次但沒人下單的素材不值得投。所以還是要搭 GA4 看後段轉換。</li>
+</ul>
+
+<h2 id="五大欄位逐個說明"><a id="medium"></a>五大欄位逐個說明</h2>
+<h3 id="1-媒介-utm_medium--必填先選">1. 媒介 (utm_medium) — 必填，先選</h3>
+<p><strong>定義</strong>：流量的「<strong>類型</strong>」— 用什麼<strong>渠道</strong>帶來的？</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>值</th>
+<th>使用情境</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpc</code></td>
+<td>付費廣告（per-click 計費）</td>
+<td>Google Ads、Bing Ads</td>
+</tr>
+<tr>
+<td><code>social</code></td>
+<td>社群自然貼文（免費的 post）</td>
+<td>FB/IG/LinkedIn 粉專發文</td>
+</tr>
+<tr>
+<td><code>organic</code></td>
+<td>自然搜尋（SEO）</td>
+<td>Google 搜尋結果</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>Email 行銷</td>
+<td>EDM、電子報、交易通知信</td>
+</tr>
+<tr>
+<td><code>referral</code></td>
+<td>其他網站的推薦連結</td>
+<td>合作夥伴網站、媒體報導</td>
+</tr>
+<tr>
+<td><code>affiliate</code></td>
+<td>聯盟行銷</td>
+<td>分潤合作、推薦碼</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>展示型廣告</td>
+<td>Banner 廣告、Google Display Network</td>
+</tr>
+<tr>
+<td><code>video</code></td>
+<td>影片廣告</td>
+<td>YouTube Ads、TikTok Ads</td>
+</tr>
+<tr>
+<td><code>qr</code></td>
+<td>QR Code 掃描</td>
+<td>實體傳單、名片、產品包裝</td>
+</tr>
+<tr>
+<td><code>offline</code></td>
+<td>線下行銷</td>
+<td>印刷品、展覽、活動</td>
+</tr>
+<tr>
+<td><code>influencer</code></td>
+<td>KOL / 網紅合作</td>
+<td>Instagram 業配、YouTuber 開箱</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>為什麼要先選 medium？</strong> 因為 medium 決定了 source 的範圍。選了 <code>social</code>，source 下拉會是 Facebook、IG…；選了 <code>cpc</code>，會是 Google Ads、Bing Ads…</p>
+<hr/>
+<h3 id="2-來源-utm_source--必填">2. 來源 (utm_source) — 必填</h3>
+<p><strong>定義</strong>：具體的「<strong>平台或網站名稱</strong>」— 誰帶你來的？</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>Source 範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpc</code></td>
+<td><code>google</code>, <code>bing</code>, <code>meta</code>（Meta Ads）</td>
+</tr>
+<tr>
+<td><code>social</code></td>
+<td><code>facebook</code>, <code>instagram</code>, <code>linkedin</code>, <code>twitter</code>, <code>threads</code></td>
+</tr>
+<tr>
+<td><code>organic</code></td>
+<td><code>google</code>, <code>bing</code>, <code>yahoo</code>, <code>duckduckgo</code></td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>newsletter_weekly</code>, <code>edm_2026q2</code>, <code>hubspot_nurture</code></td>
+</tr>
+<tr>
+<td><code>referral</code></td>
+<td>對方網站名（例：<code>techcrunch</code>, <code>partner_xyz</code>）</td>
+</tr>
+<tr>
+<td><code>qr</code></td>
+<td>實體位置（例：<code>flyer_taipei</code>, <code>booth_computex</code>）</td>
+</tr>
+<tr>
+<td><code>influencer</code></td>
+<td>KOL 帳號名（例：<code>ig_userabc</code>, <code>yt_channelxyz</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h3 id="3-活動-utm_campaign--必填">3. 活動 (utm_campaign) — 必填</h3>
+<p><strong>定義</strong>：這個連結屬於<strong>哪一場行銷活動</strong>？</p>
+<p><strong>最重要的欄位。</strong> GA 報表會以 campaign 為單位彙總。</p>
+<p><strong>命名規則（強制要求）：</strong></p>
+<ul>
+<li>全小寫</li>
+<li>用底線 <code>_</code> 分隔</li>
+<li>格式建議：<code>[主題]_[時期]_[對象]</code></li>
+<li>不能用空格、中文、大小寫混用</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>好範例</th>
+<th>壞範例</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spring_sale_2026</code></td>
+<td><code>Spring Sale!</code></td>
+<td>大寫 + 空格 + 符號</td>
+</tr>
+<tr>
+<td><code>product_launch_eap_q2</code></td>
+<td><code>春季特賣</code></td>
+<td>GA 會亂碼</td>
+</tr>
+<tr>
+<td><code>webinar_2026_jun</code></td>
+<td><code>webinar</code></td>
+<td>太籠統、無法區分不同場</td>
+</tr>
+<tr>
+<td><code>computex_2026</code></td>
+<td><code>展覽</code></td>
+<td>分類太抽象</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h3 id="4-內容-utm_content--選填但強烈建議用">4. 內容 (utm_content) — 選填但強烈建議用</h3>
+<p><strong>定義</strong>：同一個活動內，<strong>區分不同素材或版位</strong></p>
+<p><strong>用途：</strong></p>
+<ul>
+<li><strong>A/B 測試</strong>：比較哪個素材效果好</li>
+<li><strong>多版位追蹤</strong>：首頁 banner vs 側邊欄 vs EDM 按鈕</li>
+</ul>
+<p><strong>範例：</strong></p>
+<pre><code>campaign: spring_sale_2026
+├─ content: banner_top       ← 網頁頂部 banner
+├─ content: banner_sidebar   ← 側邊欄
+├─ content: cta_red          ← 紅色 CTA 按鈕
+├─ content: cta_blue         ← 藍色 CTA 按鈕（A/B 對照）
+└─ content: video_30s        ← 30 秒版影片
+</code></pre>
+<p><strong>新人常犯錯</strong>：以為 content 沒用。其實這是判斷「哪個素材 ROI 最高」的關鍵。</p>
+<hr/>
+<h3 id="5-關鍵字-utm_term--選填通常不用手動填">5. 關鍵字 (utm_term) — 選填，通常不用手動填</h3>
+<p><strong>定義</strong>：主要用於<strong>付費搜尋廣告</strong>記錄使用者搜尋的關鍵字</p>
+<ul>
+<li>Google Ads 會<strong>自動帶入</strong>，不用手動設（用 <code>{keyword}</code> 動態變數）</li>
+<li>只有手動建非 Google Ads 的付費搜尋連結才會用到</li>
+<li>一般社群、Email、QR 都不用填</li>
+</ul>
+
+<h2 id="實際範例可直接套用"><a id="examples"></a>實際範例（可直接套用）</h2>
+<h3 id="情境-1EDM-電子報">情境 1：EDM 電子報</h3>
+<pre><code>medium:   email
+source:   newsletter_weekly
+campaign: product_update_2026_q2
+content:  top_banner
+</code></pre>
+<h3 id="情境-2Facebook-付費廣告">情境 2：Facebook 付費廣告</h3>
+<pre><code>medium:   cpc
+source:   facebook
+campaign: spring_sale_2026
+content:  video_30s_version_a   ← 另一版叫 version_b，方便 A/B 比較
+</code></pre>
+<h3 id="情境-3QR-Code-印在展場傳單">情境 3：QR Code 印在展場傳單</h3>
+<pre><code>medium:   qr
+source:   flyer_computex_2026
+campaign: booth_demo_2026
+content:  discount_20_off
+</code></pre>
+<h3 id="情境-4合作網紅-Instagram-限動">情境 4：合作網紅 Instagram 限動</h3>
+<pre><code>medium:   influencer
+source:   ig_userxyz
+campaign: launch_new_product_q2
+content:  story_swipeup
+</code></pre>
+<h3 id="情境-5LinkedIn-自然貼文">情境 5：LinkedIn 自然貼文</h3>
+<pre><code>medium:   social
+source:   linkedin
+campaign: thought_leadership_2026
+content:  article_feature_ai
+</code></pre>
+
+<h2 id="新人常見-7-大錯誤"><a id="mistakes"></a>新人常見 7 大錯誤</h2>
+<ol>
+<li><strong>每次取不同活動名</strong>：<code>spring_sale</code> / <code>Spring-Sales</code> / <code>springSale</code> → GA 會當成 3 個活動，無法彙總</li>
+<li><strong>用中文</strong>：<code>春季特賣</code> → GA 顯示 <code>%E6%98%A5%E5%AD%A3...</code> 亂碼</li>
+<li><strong>把活動名塞到 source</strong>：<code>source=spring_sale_fb</code> → 應拆成 <code>source=facebook</code>, <code>campaign=spring_sale</code></li>
+<li><strong>medium 亂填或自創</strong>：有人寫 <code>fb</code>、有人寫 <code>facebook</code>、有人寫 <code>social</code> → 無法跨活動比較</li>
+<li><strong>空白欄位</strong>：campaign 空著，GA 就歸類成 <code>(not set)</code>，等於白追蹤</li>
+<li><strong>只做一次就改名</strong>：活動進行中改 campaign 名 → 前後數據分裂</li>
+<li><strong>不用 content</strong>：失去 A/B 對比能力</li>
+</ol>
+
+<h2 id="團隊最佳實務"><a id="best-practice"></a>團隊最佳實務</h2>
+<h3 id="1-建立公司-UTM-Cheatsheet已內建在短網址工具">1. 建立公司 UTM Cheatsheet（已內建在短網址工具）</h3>
+<p>工具的 <strong>Medium / Source 下拉選單</strong>就是幫你避免拼字不一致。用下拉選單優先，少手動打字。</p>
+<h3 id="2-Campaign-命名規範">2. Campaign 命名規範</h3>
+<ul>
+<li>先定好格式：<code>{主題}_{時期}_{對象}</code></li>
+<li>範例：<code>launch_2026q2_emea</code>（2026 Q2 歐洲區新品發表）</li>
+<li>放共用文件讓大家照抄</li>
+</ul>
+<h3 id="3-善用工具的Campaign-資產功能">3. 善用工具的「Campaign 資產」功能</h3>
+<p>短網址工具的 Campaign Model 能統一管理：</p>
+<ul>
+<li>活動生命週期（草稿 / 進行中 / 結束）</li>
+<li>活動標籤分類</li>
+<li>一次設定，多連結共用 → 不用每次都自己打 campaign 名</li>
+</ul>
+<h3 id="4-UTM-Template模板">4. UTM Template（模板）</h3>
+<p>把常用組合存成 template：</p>
+<ul>
+<li><code>EDM 電子報</code> → 自動帶 medium=email, source=newsletter_weekly</li>
+<li><code>展場 QR</code> → 自動帶 medium=qr</li>
+</ul>
+<h3 id="5-每月-UTM-Audit">5. 每月 UTM Audit</h3>
+<ul>
+<li>看 GA 有沒有出現 typo（<code>spring_sal</code> 之類）</li>
+<li>有 typo 就回溯修正 + 提醒同事</li>
+</ul>
+
+<h2 id="快速檢核表建連結前跑一遍"><a id="checklist"></a>快速檢核表（建連結前跑一遍）</h2>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> medium 有用標準值（cpc / social / organic / email / referral / affiliate / display / video / qr / offline / influencer）</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> source 是具體平台名，不是活動名</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> campaign 是「主題_時期_對象」格式，全小寫 + 底線</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 同一活動所有連結共用同一個 campaign 名</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 有做 A/B 或多版位 → 有填 content</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 沒用中文、沒用空格、沒用 <code>!@#</code> 特殊符號</li>
+</ul>
+
+<h2 id="附錄Medium-對照小卡">附錄：Medium 對照小卡</h2>
+<p>用白話理解每個 medium 在問什麼：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>問自己</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpc</code></td>
+<td>這是花錢買的點擊嗎？</td>
+</tr>
+<tr>
+<td><code>social</code></td>
+<td>這是社群的自然發文嗎？</td>
+</tr>
+<tr>
+<td><code>organic</code></td>
+<td>這是搜尋引擎自然搜到的嗎？</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>這是從信裡點過來的嗎？</td>
+</tr>
+<tr>
+<td><code>referral</code></td>
+<td>這是別的網站掛我們連結過來的嗎？</td>
+</tr>
+<tr>
+<td><code>affiliate</code></td>
+<td>這是有分潤合約的夥伴嗎？</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>這是 banner 廣告嗎？</td>
+</tr>
+<tr>
+<td><code>video</code></td>
+<td>這是影片廣告嗎？</td>
+</tr>
+<tr>
+<td><code>qr</code></td>
+<td>這是掃 QR Code 進來的嗎？</td>
+</tr>
+<tr>
+<td><code>offline</code></td>
+<td>這是實體活動或印刷品嗎？</td>
+</tr>
+<tr>
+<td><code>influencer</code></td>
+<td>這是 KOL 業配嗎？</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<p><strong>有問題或規範需要更新？</strong> 在 #marketing channel 提出，或直接改這份文件。</p>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+<script src="../assets/doc/site.js" defer></script>
+
+</body>
+</html>

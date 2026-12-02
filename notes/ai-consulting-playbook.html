@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="ai-consulting-playbook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 顧問服務 Playbook(總覽) — Comms Docs</title>
+<meta name="description" content="端到端方法論:賣什麼 × 流程 × 工具地圖 × 客戶分層 × 建置/部署/營運 × 紅線 × Starter Kit 索引">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>AI 顧問服務 Playbook(總覽)</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-06-07</dd><dt>對象</dt><dd>用 AI agent 幫客戶建置 / 代營運的 FDE 顧問(= 你)</dd><dt>用途</dt><dd>這一路討論的端到端方法論總整理 + Starter Kit 索引。新 session 從這頁接上。</dd></dl>
+  
+</header>
+
+<h2 id="0-你到底在賣什麼先定錨">0. 你到底在賣什麼(先定錨)</h2>
+<div class="note">
+<p><strong>你賣的不是工具,是「把客戶 know-how 變成 skills + 把流程變成 org/預算/審批」的能力。</strong>
+工具(Paperclip/Hermes/CWS)是 commodity,會換;<strong>你的方法論 + Starter Kit + 領域 know-how</strong> 才是 IP。</p>
+</div>
+<ul>
+<li><strong>商業模式</strong>:retainer 月費維運(持續加 agent/skill = 續約理由)</li>
+<li><strong>客群</strong>:SMB / 中型(台灣)</li>
+<li><strong>起手</strong>:先在 <strong>EnGenius / 自己品牌</strong> dogfood → 出案例 → 再對外</li>
+</ul>
+
+<h2 id="1-端到端流程">1. 端到端流程</h2>
+<pre><code>客戶說「想導入 AI」(多半沒 idea)
+   ▼
+① 資格判斷 ── Tier 計分卡(6 問,4+ yes → Tier 3)
+   ▼
+② 分層 ── Tier 1 專案 / Tier 2 月聘 / Tier 3 AI 部門
+   ▼ (Tier 3)
+③ Discovery ── 畫客戶的「AI 組織圖」,盤點流程 / 工具 / KB
+   ▼
+④ 建置 ── Paperclip company + 職能 agents(依規模縮放)+ 匯入客製 skills
+   ▼
+⑤ 營運 ── 3a 代營運(你 VPS)/ 3b 部署交付(客戶端)
+   ▼
+⑥ 計費 ── retainer;持續加 agent / 迭代 skill / 報成效
+</code></pre>
+
+<h2 id="2-工具地圖">2. 工具地圖</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>工具</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心(天天用)</strong></td>
+<td><strong>Paperclip</strong>(駕駛艙)+ <strong>Claude Code</strong>(引擎)+ <strong>Obsidian</strong>(知識)</td>
+<td>所有客戶</td>
+</tr>
+<tr>
+<td>專用(看情境)</td>
+<td><strong>Hermes</strong>(24/7 排程 / LINE 聊天)、<strong>CWS</strong>(內容/影片,優先借 MCP)</td>
+<td>觸發才加</td>
+</tr>
+<tr>
+<td>參考(別直接交付)</td>
+<td>Auto-Company(全自動公司,當教材)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p>細節 → 「FDE 工具箱:核心 vs 專用」。<strong>輕量先行</strong>:Claude Code + 黑板就能跑多 agent,被規模逼才上 Hermes/Paperclip 的重 infra。</p>
+</div>
+
+<h2 id="3-客戶分層Tier">3. 客戶分層(Tier)</h2>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>類型</th>
+<th>套什麼</th>
+<th>商業模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier 1</td>
+<td>一次性分析/交付</td>
+<td>顧問客戶骨架</td>
+<td>專案費</td>
+</tr>
+<tr>
+<td>Tier 2</td>
+<td>持續顧問(你+Claude)</td>
+<td>顧問客戶骨架</td>
+<td>月聘</td>
+</tr>
+<tr>
+<td><strong>Tier 3</strong></td>
+<td>導入 AI 部門(Paperclip)</td>
+<td>骨架 + <strong>AI部門模組</strong></td>
+<td><strong>retainer</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Tier 3 計分卡</strong>(4+ yes):持續/重複?量夠大?付得起 retainer?有 KB 可餵?有人會審核?接受「AI 增強+人類把關」?
+<strong>Tier 3 再分</strong>:3a 代營運(你 VPS)/ 3b 部署交付(客戶端)。</p>
+
+<h2 id="4-建置虛擬行銷部門6-同層職能">4. 建置:虛擬行銷部門(6 同層職能)</h2>
+<p>策略&amp;產品行銷(大腦)· Organic Growth · Paid/Demand Gen · Lifecycle/CRM · Creative Studio · Analytics&amp;Ops</p>
+<ul>
+<li>原則:照 <strong>workflow + 工具面 + 審批邊界</strong>拆,不照人類職稱;依規模縮放(SMB 3 / 中型 6 / Enterprise 8–10)</li>
+<li>職責用 <strong>RACI</strong> 講清楚;<strong>老闆 vs 產能</strong>心法 + handoff 寫進 skill</li>
+<li>協調靠<strong>黑板(<code>marketing-state.md</code>)+ RACI + 檔案 handoff + 人類審批佇列</strong>(已 dogfood 跑通閉環)</li>
+</ul>
+<div class="note">
+<p>細節 → 「虛擬行銷部門藍圖」、「多 Agent 協調規格」。</p>
+</div>
+
+<h2 id="5-部署Paperclip">5. 部署:Paperclip</h2>
+<ul>
+<li>安裝(corepack 免 sudo)→ <code>onboard</code>(建 config+JWT)→ <code>doctor</code> → 啟動 <code>127.0.0.1:3100</code></li>
+<li>建 Company → Agent(Claude Code adapter)→ Task → Launch</li>
+<li>Skill:<code>skills import</code> 進 company → <code>agent skills:sync</code> 掛 agent</li>
+<li><strong>供電</strong>:Claude Code adapter = 吃<strong>訂閱</strong>(沒 API key);要計量/客戶分帳才用 <strong>API key</strong>。可 per-agent 混編(claude/gemini/script/http/Hermes)</li>
+</ul>
+<div class="note">
+<p>細節 → 「Paperclip 部署 SOP」。</p>
+</div>
+
+<h2 id="6-Obsidian-對應你的顧問底稿--Paperclip">6. Obsidian 對應(你的顧問底稿  /  Paperclip)</h2>
+<pre><code>工作/顧問/客戶X/
+├── (顧問客戶骨架) 合約/會議/分析/交付物/筆記  = 你的底稿(模式 A,給你)
+└── (AI部門模組,Tier 3 才疊)
+       ├── 00-品牌核心/  = agent KB ─┐
+       └── skills/       = 客製職能 ─┼─→ 餵/import ─→ Paperclip company「客戶X」
+</code></pre>
+<ul>
+<li>一個 vault 多資料夾(別每客戶開獨立 vault);<strong>Paperclip company  /  顧問/客戶X  /  company skill library</strong></li>
+<li>觸發:「新增顧問客戶:X」(Tier 1/2)/「把 X 升級成 AI 部門」(Tier 3)</li>
+</ul>
+
+<h2 id="7-紅線交付給別人務必守">7. 紅線(交付給別人務必守)</h2>
+<ol>
+<li><strong>花錢 / 對外發布一律人類審批</strong> — agent 只建議,不自動執行</li>
+<li><strong>資料 / 金鑰隔離</strong> — 代營運多客戶共機要分開金鑰;別在筆電跑 production → 上 VPS</li>
+<li><strong>別預先導入工具</strong> — 沒觸發訊號不裝;每多一工具 = 多一份維運</li>
+<li><strong>成熟度風險</strong> — 工具都新,先自己/EnGenius 驗過再上客戶</li>
+<li><strong>品牌一致性</strong> — 全部 agent 吃同一份品牌 KB,避免風格分裂</li>
+</ol>
+
+<h2 id="8-文件索引Starter-Kit">8. 文件索引(Starter Kit)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>虛擬行銷部門藍圖</td>
+<td>6 職能 × RACI × 規模縮放 × 協作流程</td>
+</tr>
+<tr>
+<td>多 Agent 協調規格</td>
+<td>黑板 + RACI + handoff + 審批(含 dogfood 實證)</td>
+</tr>
+<tr>
+<td>Paperclip 部署 SOP</td>
+<td>安裝/onboard/skills/踩坑</td>
+</tr>
+<tr>
+<td>FDE 工具箱:核心 vs 專用</td>
+<td>Hermes/CWS 何時加 + adapter 混編</td>
+</tr>
+<tr>
+<td>套件安裝避坑指南</td>
+<td>uv/npm/pip/skill/MCP</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="9-現在的進度--下一步">9. 現在的進度 &amp; 下一步</h2>
+<ul>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 已驗:輕量協調閉環(dogfood)、Paperclip live 跑通(EnGenius + Organic Growth skill)、Obsidian 顧問體系 + 模組</li>
+<li>下一步:① 多職能 dogfood 跑完整閉環 ② 接第一個外部 Tier 3 客戶 ③ 把 demo/代營運搬上 VPS</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

@@ -1,13 +1,15 @@
 """Page registry + front matter for Comms Docs.
 
-Source of truth for the index:
-  * tools/pages.json      ordered list of pages (legacy pages and html passthrough pages live here)
-  * <name>.md front matter  (optional) overrides the pages.json entry; a .md with front matter and
-                            no pages.json entry is still listed automatically
-  * tools/groups.json     ordered group names for the index (groups used by a listed page but missing here
-                            are appended automatically)
-  * unlisted: true         (front matter or pages.json) omits the page from the index;
-                            a group with only unlisted pages is also omitted
+Source of truth:
+  * tools/projects.json   ordered project list (id, title, desc, icon)
+  * tools/pages.json      ordered list of pages (html-only pages live here)
+  * <project>/<name>.md   front matter overrides the pages.json entry;
+                          a .md with front matter and no pages.json entry is listed automatically
+  * tools/groups.json     {project_id: [group names...]}  (groups used by a listed page but
+                          missing here are appended automatically)
+  * unlisted: true        omits the page from project indexes and the root picker;
+                          a group with only unlisted pages is also omitted
+  * project               front matter or the folder the .md lives in (notes/engenius/…)
 """
 import json, re
 from pathlib import Path
@@ -21,8 +23,10 @@ LAYOUTS = {
     'brief': ('單頁摘要', '一螢幕摘要：主視覺、數字卡、短段落'),
     'html': ('獨立頁面', '其他 bot 做好的完整 HTML'),
 }
-FM_KEYS = ('title', 'description', 'group', 'icon', 'date', 'layout', 'start', 'toc', 'recommend', 'unlisted')
+FM_KEYS = ('title', 'description', 'project', 'group', 'icon', 'date', 'layout',
+           'start', 'toc', 'recommend', 'unlisted')
 _FM = re.compile(r'\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)', re.S)
+SKIP_MD = {'readme.md'}
 
 
 def _val(v):
@@ -76,22 +80,84 @@ def load_json(name, default):
     return json.loads(p.read_text()) if p.exists() else default
 
 
+def load_projects():
+    return list(load_json('projects.json', []))
+
+
+def project_ids():
+    return [p['id'] for p in load_projects()]
+
+
+def project_by_id(pid):
+    for p in load_projects():
+        if p['id'] == pid:
+            return p
+    return None
+
+
+def posix(path):
+    return Path(path).as_posix()
+
+
+def iter_markdown():
+    """All page .md files: root (layout demos) and each project folder. Skips README."""
+    for md in sorted(ROOT.glob('*.md')):
+        if md.name.lower() not in SKIP_MD:
+            yield md
+    for pid in project_ids():
+        d = ROOT / pid
+        if d.is_dir():
+            yield from sorted(d.glob('*.md'))
+
+
+def rel_html(md: Path):
+    return posix(md.with_suffix('.html').relative_to(ROOT))
+
+
+def project_of(path: Path):
+    """Project id if this file lives in a project folder, else None (root / unlisted demos)."""
+    try:
+        rel = path.relative_to(ROOT)
+    except ValueError:
+        return None
+    parts = rel.parts
+    ids = set(project_ids())
+    if len(parts) >= 2 and parts[0] in ids:
+        return parts[0]
+    return None
+
+
+def href(from_file, to_file):
+    """Relative URL from one repo-root path (posix) to another."""
+    import os
+    src = (ROOT / from_file).parent
+    dst = ROOT / to_file
+    return posix(os.path.relpath(dst, start=src))
+
+
 def load_pages():
-    """Merged registry, ordered. Each entry: file, title, desc, group, icon, date, start, layout, toc, recommend, unlisted."""
+    """Merged registry, ordered. file is repo-root-relative (notes/foo.html or layout-doc.html)."""
     entries = {}
     for p in load_json('pages.json', []):
         e = dict(p)
-        e.setdefault('layout', 'html' if not (ROOT / (Path(e['file']).stem + '.md')).exists() else 'doc')
-        entries[e['file']] = e
-    for md in sorted(ROOT.glob('*.md')):
+        f = posix(e['file'])
+        e['file'] = f
+        md = ROOT / Path(f).with_suffix('.md')
+        e.setdefault('layout', 'html' if not md.exists() else 'doc')
+        e.setdefault('project', project_of(ROOT / f))
+        entries[f] = e
+    for md in iter_markdown():
         fm, _ = parse_front_matter(md.read_text())
-        f = md.stem + '.html'
+        f = rel_html(md)
         if not fm and f not in entries:
             continue
         e = entries.setdefault(f, {'file': f, 'layout': 'doc', 'start': False})
         for k, v in fm.items():
             e['desc' if k == 'description' else k] = v
-        e['md'] = md.name
+        e['md'] = posix(md.relative_to(ROOT))
+        e['file'] = f
+        e['project'] = project_of(md)  # folder wins over a stale front-matter project
+    ids = set(project_ids())
     for e in entries.values():
         e.setdefault('title', Path(e['file']).stem)
         e.setdefault('desc', '')
@@ -100,6 +166,9 @@ def load_pages():
         e.setdefault('group', '未分類')
         e.setdefault('start', False)
         e.setdefault('unlisted', False)
+        e.setdefault('project', project_of(ROOT / e['file']))
+        if e['project'] not in ids:
+            e['project'] = None
     return list(entries.values())
 
 
@@ -108,15 +177,34 @@ def is_listed(page):
     return not page.get('unlisted')
 
 
-def listed_pages(pages=None):
+def listed_pages(pages=None, project=None):
     pages = pages if pages is not None else load_pages()
-    return [p for p in pages if is_listed(p)]
+    out = [p for p in pages if is_listed(p)]
+    if project is not None:
+        out = [p for p in out if p.get('project') == project]
+    return out
 
 
-def groups_in_order(pages, *, listed_only=True):
+def load_group_order(project=None):
+    raw = load_json('groups.json', {})
+    if isinstance(raw, list):          # legacy flat list
+        return list(raw)
+    if project:
+        return list(raw.get(project, []))
+    names = []
+    for pid in project_ids() + list(raw):
+        for g in raw.get(pid, []):
+            if g not in names:
+                names.append(g)
+    return names
+
+
+def groups_in_order(pages, *, listed_only=True, project=None):
     """Group names that have at least one (listed) page, in groups.json order."""
-    names = list(load_json('groups.json', []))
-    use = listed_pages(pages) if listed_only else pages
+    names = load_group_order(project)
+    use = listed_pages(pages, project=project) if listed_only else list(pages)
+    if project is not None and not listed_only:
+        use = [p for p in use if p.get('project') == project]
     for p in use:
         if p['group'] not in names:
             names.append(p['group'])

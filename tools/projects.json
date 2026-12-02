@@ -1,0 +1,38 @@
+[
+  {
+    "id": "engenius",
+    "title": "EnGenius",
+    "desc": "公司產品與平台的溝通文件。",
+    "icon": "wifi"
+  },
+  {
+    "id": "wanderland",
+    "title": "萬華世界",
+    "desc": "萬華世界下午酒場的營運與溝通文件。",
+    "icon": "wine-glass"
+  },
+  {
+    "id": "aikyo",
+    "title": "愛嬌",
+    "desc": "愛嬌青春製冰室的營運與溝通文件。",
+    "icon": "ice-cream"
+  },
+  {
+    "id": "mingchu",
+    "title": "名廚",
+    "desc": "名廚相關的溝通文件。",
+    "icon": "utensils"
+  },
+  {
+    "id": "misc",
+    "title": "其他",
+    "desc": "不屬於以上專案的文件。",
+    "icon": "folder-open"
+  },
+  {
+    "id": "notes",
+    "title": "學習筆記",
+    "desc": "個人的學習、方法與工具筆記。",
+    "icon": "lightbulb"
+  }
+]

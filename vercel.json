@@ -1,0 +1,384 @@
+{
+  "redirects": [
+    {
+      "source": "/ai-consulting-playbook.html",
+      "destination": "/notes/ai-consulting-playbook.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai-consulting-playbook.md",
+      "destination": "/notes/ai-consulting-playbook.md",
+      "permanent": true
+    },
+    {
+      "source": "/ai-consulting-playbook",
+      "destination": "/notes/ai-consulting-playbook.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai-consulting-playbook/",
+      "destination": "/notes/ai-consulting-playbook.html",
+      "permanent": true
+    },
+    {
+      "source": "/fde-toolbox-core-vs-specialist.html",
+      "destination": "/notes/fde-toolbox-core-vs-specialist.html",
+      "permanent": true
+    },
+    {
+      "source": "/fde-toolbox-core-vs-specialist.md",
+      "destination": "/notes/fde-toolbox-core-vs-specialist.md",
+      "permanent": true
+    },
+    {
+      "source": "/fde-toolbox-core-vs-specialist",
+      "destination": "/notes/fde-toolbox-core-vs-specialist.html",
+      "permanent": true
+    },
+    {
+      "source": "/fde-toolbox-core-vs-specialist/",
+      "destination": "/notes/fde-toolbox-core-vs-specialist.html",
+      "permanent": true
+    },
+    {
+      "source": "/paperclip-deployment-sop.html",
+      "destination": "/notes/paperclip-deployment-sop.html",
+      "permanent": true
+    },
+    {
+      "source": "/paperclip-deployment-sop.md",
+      "destination": "/notes/paperclip-deployment-sop.md",
+      "permanent": true
+    },
+    {
+      "source": "/paperclip-deployment-sop",
+      "destination": "/notes/paperclip-deployment-sop.html",
+      "permanent": true
+    },
+    {
+      "source": "/paperclip-deployment-sop/",
+      "destination": "/notes/paperclip-deployment-sop.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-agent-coordination-spec.html",
+      "destination": "/notes/multi-agent-coordination-spec.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-agent-coordination-spec.md",
+      "destination": "/notes/multi-agent-coordination-spec.md",
+      "permanent": true
+    },
+    {
+      "source": "/multi-agent-coordination-spec",
+      "destination": "/notes/multi-agent-coordination-spec.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-agent-coordination-spec/",
+      "destination": "/notes/multi-agent-coordination-spec.html",
+      "permanent": true
+    },
+    {
+      "source": "/virtual-marketing-department-blueprint.html",
+      "destination": "/notes/virtual-marketing-department-blueprint.html",
+      "permanent": true
+    },
+    {
+      "source": "/virtual-marketing-department-blueprint.md",
+      "destination": "/notes/virtual-marketing-department-blueprint.md",
+      "permanent": true
+    },
+    {
+      "source": "/virtual-marketing-department-blueprint",
+      "destination": "/notes/virtual-marketing-department-blueprint.html",
+      "permanent": true
+    },
+    {
+      "source": "/virtual-marketing-department-blueprint/",
+      "destination": "/notes/virtual-marketing-department-blueprint.html",
+      "permanent": true
+    },
+    {
+      "source": "/package-managers-skill-mcp-guide.html",
+      "destination": "/notes/package-managers-skill-mcp-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/package-managers-skill-mcp-guide.md",
+      "destination": "/notes/package-managers-skill-mcp-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/package-managers-skill-mcp-guide",
+      "destination": "/notes/package-managers-skill-mcp-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/package-managers-skill-mcp-guide/",
+      "destination": "/notes/package-managers-skill-mcp-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/april-dunford-message-guide-pipeline.html",
+      "destination": "/notes/april-dunford-message-guide-pipeline.html",
+      "permanent": true
+    },
+    {
+      "source": "/april-dunford-message-guide-pipeline.md",
+      "destination": "/notes/april-dunford-message-guide-pipeline.md",
+      "permanent": true
+    },
+    {
+      "source": "/april-dunford-message-guide-pipeline",
+      "destination": "/notes/april-dunford-message-guide-pipeline.html",
+      "permanent": true
+    },
+    {
+      "source": "/april-dunford-message-guide-pipeline/",
+      "destination": "/notes/april-dunford-message-guide-pipeline.html",
+      "permanent": true
+    },
+    {
+      "source": "/apps-script-deployment-forms.html",
+      "destination": "/notes/apps-script-deployment-forms.html",
+      "permanent": true
+    },
+    {
+      "source": "/apps-script-deployment-forms.md",
+      "destination": "/notes/apps-script-deployment-forms.md",
+      "permanent": true
+    },
+    {
+      "source": "/apps-script-deployment-forms",
+      "destination": "/notes/apps-script-deployment-forms.html",
+      "permanent": true
+    },
+    {
+      "source": "/apps-script-deployment-forms/",
+      "destination": "/notes/apps-script-deployment-forms.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-tool-deployment-options.html",
+      "destination": "/notes/vcci-tool-deployment-options.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-tool-deployment-options.md",
+      "destination": "/notes/vcci-tool-deployment-options.md",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-tool-deployment-options",
+      "destination": "/notes/vcci-tool-deployment-options.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-tool-deployment-options/",
+      "destination": "/notes/vcci-tool-deployment-options.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-account-supabase-setup.html",
+      "destination": "/notes/multi-account-supabase-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-account-supabase-setup.md",
+      "destination": "/notes/multi-account-supabase-setup.md",
+      "permanent": true
+    },
+    {
+      "source": "/multi-account-supabase-setup",
+      "destination": "/notes/multi-account-supabase-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-account-supabase-setup/",
+      "destination": "/notes/multi-account-supabase-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-automation.html",
+      "destination": "/notes/vcci-automation.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-automation.md",
+      "destination": "/notes/vcci-automation.md",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-automation",
+      "destination": "/notes/vcci-automation.html",
+      "permanent": true
+    },
+    {
+      "source": "/vcci-automation/",
+      "destination": "/notes/vcci-automation.html",
+      "permanent": true
+    },
+    {
+      "source": "/shortlink-tool-guide.html",
+      "destination": "/notes/shortlink-tool-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/shortlink-tool-guide.md",
+      "destination": "/notes/shortlink-tool-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/shortlink-tool-guide",
+      "destination": "/notes/shortlink-tool-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/shortlink-tool-guide/",
+      "destination": "/notes/shortlink-tool-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/utm-parameters-guide.html",
+      "destination": "/notes/utm-parameters-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/utm-parameters-guide.md",
+      "destination": "/notes/utm-parameters-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/utm-parameters-guide",
+      "destination": "/notes/utm-parameters-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/utm-parameters-guide/",
+      "destination": "/notes/utm-parameters-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-dashboard-guide.html",
+      "destination": "/notes/revenue-dashboard-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-dashboard-guide.md",
+      "destination": "/notes/revenue-dashboard-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-dashboard-guide",
+      "destination": "/notes/revenue-dashboard-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-dashboard-guide/",
+      "destination": "/notes/revenue-dashboard-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/google-auth-sheets-setup.html",
+      "destination": "/notes/google-auth-sheets-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/google-auth-sheets-setup.md",
+      "destination": "/notes/google-auth-sheets-setup.md",
+      "permanent": true
+    },
+    {
+      "source": "/google-auth-sheets-setup",
+      "destination": "/notes/google-auth-sheets-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/google-auth-sheets-setup/",
+      "destination": "/notes/google-auth-sheets-setup.html",
+      "permanent": true
+    },
+    {
+      "source": "/frontend-tool-architecture-guide.html",
+      "destination": "/notes/frontend-tool-architecture-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/frontend-tool-architecture-guide.md",
+      "destination": "/notes/frontend-tool-architecture-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/frontend-tool-architecture-guide",
+      "destination": "/notes/frontend-tool-architecture-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/frontend-tool-architecture-guide/",
+      "destination": "/notes/frontend-tool-architecture-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/download-monitor-setup-guide.html",
+      "destination": "/notes/download-monitor-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/download-monitor-setup-guide.md",
+      "destination": "/notes/download-monitor-setup-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/download-monitor-setup-guide",
+      "destination": "/notes/download-monitor-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/download-monitor-setup-guide/",
+      "destination": "/notes/download-monitor-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/wp-cli-setup-guide.html",
+      "destination": "/notes/wp-cli-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/wp-cli-setup-guide.md",
+      "destination": "/notes/wp-cli-setup-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/wp-cli-setup-guide",
+      "destination": "/notes/wp-cli-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/wp-cli-setup-guide/",
+      "destination": "/notes/wp-cli-setup-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/access-control-options.html",
+      "destination": "/notes/access-control-options.html",
+      "permanent": true
+    },
+    {
+      "source": "/access-control-options.md",
+      "destination": "/notes/access-control-options.md",
+      "permanent": true
+    },
+    {
+      "source": "/access-control-options",
+      "destination": "/notes/access-control-options.html",
+      "permanent": true
+    },
+    {
+      "source": "/access-control-options/",
+      "destination": "/notes/access-control-options.html",
+      "permanent": true
+    }
+  ]
+}

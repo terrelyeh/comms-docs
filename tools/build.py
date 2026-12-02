@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Comms Docs — 由 .md 原稿產生每一頁 .html 和 index.html。
 
-用法：  python3 tools/build.py            # 產生全部（含 index.html）
-        python3 tools/build.py vcci-automation   # 只產生一頁
+用法：  python3 tools/build.py            # 產生全部（含首頁與各專案 index.html）
+        python3 tools/build.py vcci-automation   # 只產生一頁（依 slug 找）
         python3 tools/build.py --check    # 只檢查（emoji、版型、圖示），不寫檔
 需要：  pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml
 版型：  在 .md 開頭的 front matter 寫 layout: doc|article|guide|compare|brief（預設 doc），
         說明見 README「版型」。發布新頁請用 tools/publish.py。
+專案：  頁面放在 notes/、engenius/ 等專案資料夾；根目錄的 index.html 是專案選擇頁。
 輸出檔名、網址和原本一樣（<name>.html）。改內容請改 <name>.md，再重新跑這支。
 樣式在 assets/doc/doc.css（版面寬度：--content-width）和 assets/doc/site.css（主色等）。
 內容與介面不使用 emoji；需要圖示時用 tools/icons.py 的 Font Awesome Free 內嵌 SVG。
@@ -21,12 +22,18 @@ from mdit_py_plugins.container import container_plugin
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools.icons import svg, SHORTCODES
-from tools.meta import LAYOUTS, load_pages, groups_in_order, listed_pages, parse_front_matter
+from tools.meta import (
+    LAYOUTS, load_pages, groups_in_order, listed_pages, parse_front_matter,
+    load_projects, project_by_id, href, posix, ROOT as META_ROOT,
+)
 from tools.emoji import find_emoji
 
 SITE = 'Comms Docs'
 PAGES = load_pages()
 BY_FILE = {p['file']: p for p in PAGES}
+BY_STEM = {}
+for _p in PAGES:
+    BY_STEM.setdefault(Path(_p['file']).stem, _p)
 FA_ATTR = ('<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com '
            'License: https://fontawesome.com/license/free '
            '(Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->')
@@ -339,14 +346,51 @@ def check_emoji(label, text, errors):
         errors.append(f'{label}:{n}: emoji {ch!r}  {line}')
 
 
+def rewrite_root_urls(root, page_file):
+    """Turn repo-root paths like assets/... into the right relative URL for this page."""
+    for tag in root.find_all(['img', 'a', 'source', 'link', 'script']):
+        for attr in ('src', 'href'):
+            if not tag.has_attr(attr):
+                continue
+            url = tag[attr]
+            if url.startswith('assets/'):
+                tag[attr] = href(page_file, url)
+
+
+def page_chrome(page_file, *, title, desc, extra_class='', body_class='', crumb_html='', head_extra=''):
+    """Shared <head> + opening body for every generated HTML file."""
+    css = href(page_file, 'assets/doc/doc.css')
+    site = href(page_file, 'assets/doc/site.css')
+    lay = href(page_file, 'assets/doc/layouts.css')
+    return f'''<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif"{head_extra}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<meta name="color-scheme" content="light dark">
+{FA_ATTR}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
+<link rel="stylesheet" href="{css}">
+<link rel="stylesheet" href="{site}">
+<link rel="stylesheet" href="{lay}">
+</head>
+<body{f' class="{body_class}"' if body_class else ''}>
+'''
+
+
 def render_page(path: Path):
     name = path.stem
+    page_file = posix(path.with_suffix('.html').relative_to(ROOT))
     raw = path.read_text()
     fm, src = parse_front_matter(raw)
-    info = BY_FILE.get(f'{name}.html', {})
+    info = BY_FILE.get(page_file) or BY_STEM.get(name, {})
     layout = str(fm.get('layout') or info.get('layout') or 'doc').strip()
     if layout not in LAYOUTS or layout == 'html':
-        raise SystemExit(f'{path.name}: layout 必須是 doc/article/guide/compare/brief（目前：{layout}）')
+        raise SystemExit(f'{path}: layout 必須是 doc/article/guide/compare/brief（目前：{layout}）')
     lines = src.split('\n')
     # 標題：第一個 "# "（沒有就用 front matter 的 title）
     i = next((k for k, l in enumerate(lines) if l.startswith('# ')), None)
@@ -365,6 +409,7 @@ def render_page(path: Path):
     body_md = '\n'.join(lines[j:])
     body = md.render(body_md)
     root, soup, extra = convert(body, name, layout, fm)
+    rewrite_root_urls(root, page_file)
 
     lead = None
     spec = []
@@ -391,33 +436,32 @@ def render_page(path: Path):
         byline = f'<p class="byline">{html.escape(info["date"])}' + (f' · {html.escape(info["group"])}' if info.get('group') else '') + '</p>'
     spec_html = ''.join(f'<dt>{html.escape(k)}</dt><dd>{v}</dd>' if k else f'<dt></dt><dd>{v}</dd>' for k, v in spec)
     doc_cls = f'doc layout-{layout}' + (' outline' if use_outline else '')
-    crumb = LAYOUTS[layout][0] if layout != 'doc' else '文件'
-    out = f'''<!DOCTYPE html>
-<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="{html.escape(name)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} — {SITE}</title>
-<meta name="description" content="{html.escape(desc)}">
-<meta name="color-scheme" content="light dark">
-{FA_ATTR}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="assets/doc/doc.css">
-<link rel="stylesheet" href="assets/doc/site.css">
-<link rel="stylesheet" href="assets/doc/layouts.css">
-</head>
-<body class="layout-{layout}">
-<div class="docbar{' outline' if use_outline else ''}">
+    lay_label = LAYOUTS[layout][0] if layout != 'doc' else '文件'
+    proj = project_by_id(info.get('project')) if info.get('project') else None
+    root_href = href(page_file, 'index.html')
+    if proj:
+        proj_href = href(page_file, f"{proj['id']}/index.html")
+        crumb = f'<a href="{root_href}"><b>{SITE}</b></a> · <a href="{proj_href}">{html.escape(proj["title"])}</a> · {lay_label}'
+        foot = f'<a href="{proj_href}">← 回到{html.escape(proj["title"])}</a>'
+        eyebrow = html.escape(proj['title'])
+    else:
+        crumb = f'<a href="{root_href}"><b>{SITE}</b></a> · {lay_label}'
+        foot = f'<a href="{root_href}">← 回到首頁</a>'
+        eyebrow = SITE
+    doc_js = href(page_file, 'assets/doc/doc.js')
+    site_js = href(page_file, 'assets/doc/site.js')
+    out = page_chrome(page_file, title=f'{title} — {SITE}', desc=desc,
+                      body_class=f'layout-{layout}',
+                      head_extra=f' data-pdf-name="{html.escape(name)}"')
+    out += f'''<div class="docbar{' outline' if use_outline else ''}">
   <div class="docbar-in">
-    <div class="crumb"><a href="index.html"><b>{SITE}</b></a> · {crumb}</div>
+    <div class="crumb">{crumb}</div>
     <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
   </div>
 </div>
 <div class="{doc_cls}">
 <header>
-  <span class="eyebrow">{SITE}</span>
+  <span class="eyebrow">{eyebrow}</span>
   <h1>{html.escape(title)}</h1>
   {f'<p class="lead">{lead}</p>' if lead else ''}
   {byline}
@@ -425,65 +469,176 @@ def render_page(path: Path):
   {extra['nav']}
 </header>
 {''.join(str(c) for c in root.children)}
-<footer class="source"><p><a href="index.html">← 回到文件列表</a></p></footer>
+<footer class="source"><p>{foot}</p></footer>
 </div>
-<script src="assets/doc/doc.js" defer></script>
-{'<script src="assets/doc/site.js" defer></script>' if has_tasks else ''}
+<script src="{doc_js}" defer></script>
+{'<script src="'+site_js+'" defer></script>' if has_tasks else ''}
 {f'<script src="{MERMAID}"></script><script>mermaid.initialize({{startOnLoad:true,theme:"neutral"}});</script>' if has_mermaid else ''}
 </body>
 </html>
 '''
-    (ROOT / f'{name}.html').write_text(re.sub(r'\n{3,}', '\n\n', out))
-    return name, layout, n_h2, 'outline' if use_outline else ''
+    (ROOT / page_file).write_text(re.sub(r'\n{3,}', '\n\n', out))
+    return page_file, layout, n_h2, 'outline' if use_outline else ''
 
 
-def render_index():
-    shown = listed_pages(PAGES)
+def _head_assets(page_file):
+    return (href(page_file, 'assets/doc/doc.css'),
+            href(page_file, 'assets/doc/site.css'),
+            href(page_file, 'assets/doc/layouts.css'))
+
+
+def render_root_index():
+    """專案選擇頁（網站首頁）。"""
+    cards = []
+    for proj in load_projects():
+        n = len(listed_pages(PAGES, project=proj['id']))
+        meta = f'{n} 份文件' if n else '尚無文件'
+        cards.append(f'''<a class="card-link" href="{html.escape(proj['id'])}/index.html">
+  <span class="ico">{svg(proj['icon'])}</span>
+  <h3 class="t">{html.escape(proj['title'])}</h3>
+  <p class="d">{html.escape(proj['desc'])}</p>
+  <p class="m">{html.escape(meta)}</p>
+</a>''')
+    total = len(listed_pages(PAGES))
+    names = '、'.join(p['title'] for p in load_projects())
+    page_file = 'index.html'
+    out = page_chrome(page_file, title=f'{SITE} — 工作溝通文件',
+                      desc=f'工作溝通文件，依專案整理：{names}。')
+    out += f'''<div class="doc index">
+<header>
+  <span class="eyebrow">專案</span>
+  <h1>{SITE}</h1>
+  <p class="lead">工作溝通文件，依專案整理，目前共 {total} 份。</p>
+</header>
+<div class="cards project-cards">
+{chr(10).join(cards)}
+</div>
+</div>
+</body>
+</html>
+'''
+    (ROOT / page_file).write_text(out)
+
+
+def render_project_index(proj):
+    """一個專案的文件列表（或尚無文件的空狀態）。"""
+    pid = proj['id']
+    shown = listed_pages(PAGES, project=pid)
+    page_file = f'{pid}/index.html'
+    root_href = href(page_file, 'index.html')
     sections = []
-    for g in groups_in_order(PAGES):
+    for g in groups_in_order(PAGES, project=pid):
         cards = []
         for p in [x for x in shown if x['group'] == g]:
             star = ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
                     + ' 從這開始</span>') if p['start'] else ''
             lay = p.get('layout', 'doc')
             meta = ' · '.join(x for x in (p['date'], LAYOUTS[lay][0] if lay != 'doc' else '') if x)
-            cards.append(f'''<a class="card-link" href="{p['file']}">
+            link = Path(p['file']).name  # same folder
+            cards.append(f'''<a class="card-link" href="{html.escape(link)}">
   <span class="ico">{svg(p['icon'])}</span>{star}
   <h3 class="t">{html.escape(p['title'])}</h3>
   <p class="d">{html.escape(p['desc'])}</p>
   <p class="m">{html.escape(meta)}</p>
 </a>''')
         sections.append(f'<h2 class="group-title">{html.escape(g)}</h2>\n<div class="cards">\n' + '\n'.join(cards) + '\n</div>')
-    group_names = '、'.join(groups_in_order(PAGES))
-    out = f'''<!DOCTYPE html>
-<html lang="zh-Hant" class="icons-duotone" data-font="serif">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{SITE} — 工作溝通文件彙整</title>
-<meta name="description" content="工作溝通文件彙整：{html.escape(group_names)}。">
-<meta name="color-scheme" content="light dark">
-{FA_ATTR}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="assets/doc/doc.css">
-<link rel="stylesheet" href="assets/doc/site.css">
-<link rel="stylesheet" href="assets/doc/layouts.css">
-</head>
-<body>
+    if shown:
+        body = chr(10).join(sections)
+        lead = f'{html.escape(proj["desc"])}共 {len(shown)} 份。' if proj.get('desc') else f'共 {len(shown)} 份。'
+        # desc already ends with 。
+        desc = proj.get('desc') or ''
+        lead = (html.escape(desc) + ('' if desc.endswith('。') else '。') + f'共 {len(shown)} 份。') if desc else f'共 {len(shown)} 份。'
+    else:
+        body = '''<div class="empty">
+  <p>目前還沒有文件。</p>
+  <p class="hint">發布時指定這個專案，文件就會出現在這裡。</p>
+</div>'''
+        lead = html.escape(proj.get('desc') or '目前還沒有文件。')
+    out = page_chrome(page_file, title=f'{proj["title"]} — {SITE}',
+                      desc=proj.get('desc') or f'{proj["title"]}的溝通文件。')
+    out += f'''<div class="docbar">
+  <div class="docbar-in">
+    <div class="crumb"><a href="{root_href}"><b>{SITE}</b></a> · {html.escape(proj['title'])}</div>
+  </div>
+</div>
 <div class="doc index">
 <header>
-  <span class="eyebrow">文件列表</span>
-  <h1>{SITE}</h1>
-  <p class="lead">工作溝通文件彙整，共 {len(shown)} 份。</p>
+  <span class="eyebrow">{SITE}</span>
+  <h1>{html.escape(proj['title'])}</h1>
+  <p class="lead">{lead}</p>
 </header>
-{chr(10).join(sections)}
+{body}
+<footer class="source"><p><a href="{root_href}">← 回到專案列表</a></p></footer>
 </div>
 </body>
 </html>
 '''
-    (ROOT / 'index.html').write_text(out)
+    dest = ROOT / page_file
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(out)
+
+
+def render_indexes():
+    render_root_index()
+    for proj in load_projects():
+        render_project_index(proj)
+        print(f"{proj['id']}/index.html")
+    print('index.html')
+
+
+def write_legacy_redirects():
+    """vercel.json + 根目錄的 HTML 轉向頁（給 GitHub Pages 和本機預覽用）。
+
+    舊網址 /vcci-automation.html 會轉到 /notes/vcci-automation.html。
+    根目錄若已有真正的頁面（例如版型範例），就不會覆寫。
+    """
+    redirects = []
+    stubs = []
+    real_root = {Path(p['file']).name for p in PAGES if Path(p['file']).parent.as_posix() in ('.', '')}
+    for p in PAGES:
+        rel = Path(p['file'])
+        if rel.parent.as_posix() in ('.', ''):
+            continue
+        slug = rel.stem
+        dest_html = '/' + posix(rel)
+        dest_md = '/' + posix(rel.with_suffix('.md'))
+        for src, dst in (
+            (f'/{slug}.html', dest_html),
+            (f'/{slug}.md', dest_md),
+            (f'/{slug}', dest_html),
+            (f'/{slug}/', dest_html),
+        ):
+            redirects.append({'source': src, 'destination': dst, 'permanent': True})
+        if slug + '.html' not in real_root:
+            stub = (
+                '<!DOCTYPE html>\n'
+                '<html lang="zh-Hant">\n'
+                '<head>\n'
+                '<meta charset="utf-8">\n'
+                f'<meta http-equiv="refresh" content="0;url={html.escape(posix(rel), quote=True)}">\n'
+                f'<link rel="canonical" href="{html.escape(posix(rel), quote=True)}">\n'
+                f'<title>已搬到 {html.escape(posix(rel))}</title>\n'
+                f'<script>location.replace("{posix(rel)}"+location.hash);</script>\n'
+                '</head>\n'
+                '<body>\n'
+                f'<p><a href="{html.escape(posix(rel), quote=True)}">這份文件已搬到 {html.escape(posix(rel))}，請點這裡。</a></p>\n'
+                '</body>\n'
+                '</html>\n'
+            )
+            (ROOT / f'{slug}.html').write_text(stub)
+            stubs.append(f'{slug}.html')
+    (ROOT / 'vercel.json').write_text(json.dumps({'redirects': redirects}, ensure_ascii=False, indent=2) + '\n')
+    return len(redirects), len(stubs)
+
+
+def page_mds():
+    """Markdown sources that belong to a registered page."""
+    out = []
+    for p in PAGES:
+        md = ROOT / Path(p['file']).with_suffix('.md')
+        if md.exists():
+            out.append(md)
+    return out
 
 
 if __name__ == '__main__':
@@ -491,15 +646,15 @@ if __name__ == '__main__':
     check_only = '--check' in args
     only = [a for a in args if not a.startswith('--')]
     errors = []
-    mds = [f for f in sorted(ROOT.glob('*.md')) if f'{f.stem}.html' in BY_FILE and (not only or f.stem in only)]
+    mds = [f for f in page_mds() if not only or f.stem in only]
     for f in mds:
-        check_emoji(f.name, f.read_text(), errors)
+        check_emoji(posix(f.relative_to(ROOT)), f.read_text(), errors)
     if not only:                                   # 整站檢查：也掃獨立頁面（layout: html）
         for p in PAGES:
             if p.get('layout') == 'html':
                 hp = ROOT / p['file']
                 if hp.exists():
-                    check_emoji(hp.name, hp.read_text(), errors)
+                    check_emoji(p['file'], hp.read_text(), errors)
                 else:
                     errors.append(f'{p["file"]}: pages.json 有這一頁，但檔案不存在')
     if errors:
@@ -511,5 +666,6 @@ if __name__ == '__main__':
     for f in mds:
         print(*render_page(f))
     if not only:
-        render_index()
-        print('index.html')
+        render_indexes()
+        nred, nstub = write_legacy_redirects()
+        print(f'vercel.json（{nred} 筆轉向）、根目錄轉向頁 {nstub} 份')

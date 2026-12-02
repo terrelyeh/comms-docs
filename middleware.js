@@ -2,7 +2,7 @@
 //
 // The site is PUBLIC by default. Only the pages listed in PROTECTED need the password.
 // To protect a page, add ONE line to PROTECTED below and redeploy:
-//     'vcci-automation',            // a page: covers /vcci-automation.html and /vcci-automation.md
+//     'notes/vcci-automation',      // a page: covers /notes/vcci-automation.html and .md
 //     'internal/',                  // a folder (trailing slash): covers everything under /internal/
 // To make a page public again, delete its line.
 //

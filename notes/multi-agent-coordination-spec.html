@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="multi-agent-coordination-spec">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多 Agent 協調規格 — Blackboard + RACI(輕量版) — Comms Docs</title>
+<meta name="description" content="marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>多 Agent 協調規格 — Blackboard + RACI(輕量版)</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-06-07</dd><dt>對象</dt><dd>AI FDE / 想跑多 agent 又不想先上重 infra 的人</dd><dt>一句話</dt><dd>一塊共享白板(<code>marketing-state.md</code>)+ RACI 角色契約 + 檔案式 handoff + 顯式人類審批,<strong>全跑在 Claude Code,零額外 infra</strong>。</dd></dl>
+  
+</header>
+
+<h2 id="設計原則">設計原則</h2>
+<ol>
+<li><strong>單一事實來源</strong> — <code>marketing-state.md</code> 是全隊唯一協調狀態,沒寫進去的事不存在。</li>
+<li><strong>一個 section 一個 owner</strong> — 每職能只寫自己 section + 共用 log,避免搶寫(對 Auto-Company 單一大檔的改良)。</li>
+<li><strong>RACI 決定誰能做什麼</strong> — 只在自己 RACI 範圍內動作,跨界走 handoff。</li>
+<li><strong>人類審批是顯式關卡</strong> — 凡「人類 = A」(發布、花錢、定位)先進審批佇列,核可才放行。</li>
+<li><strong>Append-only log</strong> — 所有動作寫進變更紀錄,當窮人版 audit log。</li>
+</ol>
+<h2 id="執行模型兩種">執行模型(兩種)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>怎麼跑</th>
+<th>何時用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 手動</td>
+<td>在 Claude Code 叫某職能 skill,讀 state → 做 → 寫回</td>
+<td>驗證期(現在)</td>
+</tr>
+<tr>
+<td>B. 自動迴圈</td>
+<td>shell 迴圈反覆呼叫 <code>claude</code>,orchestrator 派工</td>
+<td>要 24/7 時</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩者讀寫同一個 <code>marketing-state.md</code>,無痛升級。</p>
+<h2 id="黑板-marketing-statemd-結構">黑板 <code>marketing-state.md</code> 結構</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Owner</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本週目標</td>
+<td>策略(人類核可)</td>
+<td>北極星 + 重點</td>
+</tr>
+<tr>
+<td>審批佇列</td>
+<td>任何職能放入,<strong>只有人類可核可</strong></td>
+<td>等拍板的事</td>
+</tr>
+<tr>
+<td>各職能 Next Action</td>
+<td>各自只寫自己那行</td>
+<td>下一步 + 狀態</td>
+</tr>
+<tr>
+<td>進行中 Handoffs</td>
+<td>收發雙方</td>
+<td>交接索引</td>
+</tr>
+<tr>
+<td>成效快照</td>
+<td>Analytics</td>
+<td>數據 + 洞察回饋</td>
+</tr>
+<tr>
+<td>變更紀錄(append-only)</td>
+<td>全體</td>
+<td>時間 + 誰 + 做了什麼</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="協調迴圈">協調迴圈</h2>
+<pre><code>1. 讀 state(目標 + 自己的 Next Action)
+2. 掃 handoffs/:有沒有指給我、status=requested 的
+3. 在「我的 RACI 範圍內」執行
+     ├─ 需要別人東西 → 開 handoff(不硬做)
+     └─ 產出要對外 → 進審批佇列(不直接發)
+4. 寫回自己 section + append log
+5.(模式 B)sleep → 下一輪
+人類 = 編輯審批佇列標核可,或改本週目標轉向
+</code></pre>
+<h2 id="Handoff-狀態機">Handoff 狀態機</h2>
+<pre><code>requested → in-progress → delivered → closed
+</code></pre>
+<p>一張 = <code>handoffs/HO-YYYY-NNNN.md</code> 一個檔(含 from/to/status/request/brand_ref/deliverable)。接收方掃「to=我、requested」;發起方掃「我發起、delivered」收下 closed。</p>
+<h2 id="人類審批關卡">人類審批關卡</h2>
+<p><code>審批佇列</code> 是唯一「對外 / 花錢 / 定調」的出口:任何職能放入標 <code>[ ] (待核可)</code>,<strong>只有人類</strong>能改 <code>[x] (已核可)</code>,職能只執行被核可的對外動作。直接對應 RACI「人類 = A」的列。</p>
+<h2 id="端到端範例發一篇部落格">端到端範例(發一篇部落格)</h2>
+<pre><code>策略設目標 → Organic 寫草稿 + 開 handoff 要主視覺
+ → Creative 接單做圖 → delivered → Organic 收下嵌入 closed
+ → 進審批佇列 → 人類核可 → Organic 發布(帶 UTM) → Analytics 量測回饋(閉環)
+</code></pre>
+<h2 id="實證dogfood2026-06-07">實證(dogfood,2026-06-07)</h2>
+<p>在 Claude Code 上實際跑過一輪(EnGenius 情境,主題:中小企業 WiFi 佈建指南):</p>
+<ul>
+<li>黑板全程唯一事實來源,每職能只寫自己 section <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>handoff HO-0007 走完 requested → in-progress → delivered → closed <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>RACI 邊界守住:Organic 沒自己做圖、Creative 只交付不發布 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li><strong>真實產物</strong>:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>審批關卡守住:文章卡在「待核可」,人類核可前不發布 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+</ul>
+<figure><img alt="dogfood 跑出的部落格主視覺:暖中性底、teal 訊號波、無純黑" loading="lazy" src="../assets/coordination-dogfood-hero.png"/><figcaption>↑ 這張主視覺是「Organic 開 handoff → Creative 用 nanobanana 接單 → Organic 收回嵌入」整條協調流程跑出來的真實產物。色彩吃中品牌(暖中性 / teal / 無純黑 / 無紫色)。</figcaption></figure>
+<h3 id="閉環量測--回饋--迭代W23--W24">閉環:量測 → 回饋 → 迭代(W23 → W24)</h3>
+<p>再跑一個週期,證明部門能<strong>依數據自我改進</strong>:</p>
+<ul>
+<li>Analytics 量測已發布內容 → 產成效報告</li>
+<li>透過黑板「成效快照」把洞察回饋策略(PoE ROI 高、內鏈有效)</li>
+<li>策略據此<strong>迭代下週目標</strong>(WiFi → 主打 PoE + 雙向內鏈),仍過人類核可</li>
+</ul>
+<pre><code>策略設目標 → Organic 寫稿 ─[handoff]→ Creative 做圖 → Organic 收回
+ → 審批 ─[人類核可]→ 發布 → Analytics 量測 ─[黑板回饋]→ 策略迭代下週目標 → …(自我改進閉環)
+</code></pre>
+<p><strong>兩種協調路徑都實證跑通</strong>:交付物走 handoff(點對點);訊號走黑板(成效快照)。</p>
+<div class="note">
+<p>※ 成效數字為 dogfood 模擬值(非真實 GA),證明迴圈會動;實際部署由 GA / Search Console MCP 拉真值。</p>
+</div>
+<p>→ 證明 <strong>Claude Code + 一個 Markdown 黑板 + RACI/handoff,就能跑一個會自我改進、有治理的多 agent 部門</strong>,不需要 Paperclip/Hermes。</p>
+<h2 id="規模化限制與升級時機">規模化限制與升級時機</h2>
+<ul>
+<li>單檔瓶頸 → 拆 per-role 檔 + index。</li>
+<li>沒有硬預算 / 不可竄改稽核 → <strong>要時升 Paperclip</strong>。</li>
+<li>升級判斷:手動夠用就別動 → 太累上模式 B → 怕燒錢 / 交非技術客戶上 Paperclip。</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

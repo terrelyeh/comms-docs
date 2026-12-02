@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="revenue-dashboard-guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINGCHU 營收儀表板使用指南 — Comms Docs</title>
+<meta name="description" content="KPI 計算邏輯、專案階段 Pipeline、收入類型對應、填寫 Best Practice">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>MINGCHU 營收儀表板使用指南</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-04-05</dd><dt>適用對象</dt><dd>業務、PM、管理者</dd></dl>
+  
+</header>
+
+<h2 id="一概述">一、概述</h2>
+<p>MINGCHU 營收儀表板將 Google Sheets 的營收追蹤數據轉換為互動式儀表板，讓團隊在週會 / 月會中一眼掌握業績達成率、Pipeline 健康度與各季差距分析。</p>
+<p>本指南說明資料填寫規則、各欄位之間的運算邏輯，以及 Best Practice。</p>
+
+<h2 id="二Sheet-欄位說明與填寫方式">二、Sheet 欄位說明與填寫方式</h2>
+<h3 id="營收專案列表欄位每一列--一筆收款紀錄">營收專案列表欄位（每一列 = 一筆收款紀錄）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>說明</th>
+<th>填寫方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. 類型</strong></td>
+<td>收入的確定性分類</td>
+<td>從四個選項選一：現金收入 / 預計現金收入 / 預估現金收入 / 資源交換</td>
+</tr>
+<tr>
+<td><strong>B. 月份</strong></td>
+<td>預計入帳月份</td>
+<td>填數字 1–12；尚未確定填 0（儀表板顯示「待定」）</td>
+</tr>
+<tr>
+<td><strong>C. 名稱</strong></td>
+<td>專案 / 合作案名稱</td>
+<td>完整名稱，方便搜尋</td>
+</tr>
+<tr>
+<td><strong>D. 客戶</strong></td>
+<td>客戶名稱</td>
+<td>統一用全名（例如「聯合利華」，不要有時寫「UL」）</td>
+</tr>
+<tr>
+<td><strong>E. 規模</strong></td>
+<td>專案金額規模分級</td>
+<td>A（0–10 萬）/ B（11–30 萬）/ C（31–60 萬）/ D（61–100 萬）/ E（100 萬+）</td>
+</tr>
+<tr>
+<td><strong>F. 業務</strong></td>
+<td>負責業務</td>
+<td>填人名</td>
+</tr>
+<tr>
+<td><strong>G. PM</strong></td>
+<td>負責 PM</td>
+<td>填人名</td>
+</tr>
+<tr>
+<td><strong>H. 類別</strong></td>
+<td>專案類別</td>
+<td>依現有分類填寫</td>
+</tr>
+<tr>
+<td><strong>I. 自辦/外部</strong></td>
+<td>執行方式</td>
+<td>自辦 / 外部</td>
+</tr>
+<tr>
+<td><strong>J. 分期</strong></td>
+<td>付款分期描述</td>
+<td>全額 / 頭款 / 尾款 / 2-1 / 3-2 等</td>
+</tr>
+<tr>
+<td><strong>K. 未稅金額</strong></td>
+<td>未含稅金額</td>
+<td>填數字（元），不加 $ 或逗號</td>
+</tr>
+<tr>
+<td><strong>L. 含稅金額</strong></td>
+<td>含 5% 營業稅</td>
+<td>= 未稅 × 1.05</td>
+</tr>
+<tr>
+<td><strong>M. 專案階段</strong></td>
+<td>專案目前進度</td>
+<td>從「目標設定」定義的階段選一（見下方）</td>
+</tr>
+<tr>
+<td><strong>N. 發票日期</strong></td>
+<td>開立發票日期</td>
+<td>YYYY-MM-DD</td>
+</tr>
+<tr>
+<td><strong>O. 發票號碼</strong></td>
+<td>發票號碼</td>
+<td>依公司格式</td>
+</tr>
+<tr>
+<td><strong>P. 收款狀態</strong></td>
+<td>款項是否已收</td>
+<td>已收 / 留空（待收）</td>
+</tr>
+<tr>
+<td><strong>Q. 收款日期</strong></td>
+<td>實際入帳日期</td>
+<td>YYYY-MM-DD</td>
+</tr>
+<tr>
+<td><strong>R. 備註</strong></td>
+<td>補充說明</td>
+<td>自由填寫</td>
+</tr>
+<tr>
+<td><strong>S. 最後更新</strong></td>
+<td>最後修改時間</td>
+<td><strong>自動產生，不需手動填寫</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="注意一案多筆的填法">注意：一案多筆的填法</h3>
+<p>如果一個專案分多期收款（頭款 + 尾款），<strong>每一期獨立一列</strong>。例如：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>分期</th>
+<th>含稅金額</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABC 合作案</td>
+<td>頭款</td>
+<td>150,000</td>
+</tr>
+<tr>
+<td>ABC 合作案</td>
+<td>尾款</td>
+<td>150,000</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="三收入類型revenueType">三、收入類型（revenueType）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>類型</th>
+<th>代表意義</th>
+<th>何時選用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>現金收入</strong></td>
+<td>已確認的實際營收</td>
+<td>合約已簽、發票已開、款項已收或確定會收</td>
+</tr>
+<tr>
+<td><strong>預計現金收入</strong></td>
+<td>高度可能的營收</td>
+<td>報價已提供且客戶有明確意願，但尚未全部完成</td>
+</tr>
+<tr>
+<td><strong>預估現金收入</strong></td>
+<td>尚在洽談中的潛在營收</td>
+<td>正在評估、客戶尚未明確回覆</td>
+</tr>
+<tr>
+<td><strong>資源交換</strong></td>
+<td>非現金的合作方式</td>
+<td>以服務/資源互換，不涉及金流</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="四專案階段projectStage">四、專案階段（projectStage）</h2>
+<p>專案階段定義在「目標設定」Sheet 的 H / I / J 欄，<strong>未來可直接在 Sheet 新增或調整</strong>。</p>
+<h3 id="目前的階段與計入業績規則">目前的階段與計入業績規則</h3>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>排序</th>
+<th>計入業績？</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>需求溝通</strong></td>
+<td>1</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg></td>
+<td>初期接觸、了解需求</td>
+</tr>
+<tr>
+<td><strong>簡報提案</strong></td>
+<td>2</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg></td>
+<td>已進入提案階段</td>
+</tr>
+<tr>
+<td><strong>報價提供</strong></td>
+<td>3</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>已提供正式報價</td>
+</tr>
+<tr>
+<td><strong>合作確認</strong></td>
+<td>4</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>雙方確認合作意願（含資源交換）</td>
+</tr>
+<tr>
+<td><strong>報價簽回</strong></td>
+<td>5</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>客戶已簽回報價單 / 合約</td>
+</tr>
+<tr>
+<td><strong>結案</strong></td>
+<td>6</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>專案完成，所有款項已收齊</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="如何在目標設定中管理階段">如何在「目標設定」中管理階段</h3>
+<p>在「目標設定」Sheet 的 H、I、J 欄：</p>
+<ul>
+<li><strong>H 欄</strong>：階段名稱</li>
+<li><strong>I 欄</strong>：是否計入業績（填「是」或「否」）</li>
+<li><strong>J 欄</strong>：排序數字（決定階段先後順序）</li>
+</ul>
+<p>新增階段只要在這裡多加一列，儀表板會自動讀取並更新下拉選單。</p>
+
+<h2 id="五KPI-計算邏輯">五、KPI 計算邏輯</h2>
+<h3 id="營收如何計算">營收如何計算？</h3>
+<p>一筆專案要被計入 KPI，必須同時滿足兩個條件：</p>
+<pre><code>條件 1：專案階段的「計入業績」= 是（≥ 報價提供）
+  AND
+條件 2：收入類型 ≠ 資源交換
+</code></pre>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>專案階段</th>
+<th>收入類型</th>
+<th>計入 KPI？</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>報價提供</td>
+<td>預估現金收入</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>階段夠成熟，且非資源交換</td>
+</tr>
+<tr>
+<td>報價簽回</td>
+<td>現金收入</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></td>
+<td>已簽約確認</td>
+</tr>
+<tr>
+<td>需求溝通</td>
+<td>預估現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg></td>
+<td>階段太早，不計入</td>
+</tr>
+<tr>
+<td>合作確認</td>
+<td>資源交換</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg></td>
+<td>資源交換不計營收</td>
+</tr>
+<tr>
+<td>簡報提案</td>
+<td>現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg></td>
+<td>階段太早（且此組合不合理）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="KPI-分類邏輯">KPI 分類邏輯</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>KPI 類別</th>
+<th>包含的收入類型</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>確認營收</strong></td>
+<td>現金收入</td>
+<td>已入袋或確定會入袋的金額</td>
+</tr>
+<tr>
+<td><strong>預估 Pipeline</strong></td>
+<td>預計現金收入 + 預估現金收入</td>
+<td>尚在推進中的潛在營收</td>
+</tr>
+<tr>
+<td><strong>達成率</strong></td>
+<td>確認營收 ÷ 目標</td>
+<td>僅看已確認的金額</td>
+</tr>
+<tr>
+<td><strong>含 Pipeline 達成率</strong></td>
+<td>(確認 + Pipeline) ÷ 目標</td>
+<td>樂觀預估</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="目標體系">目標體系</h3>
+<ul>
+<li><strong>目標 L</strong>（保守）：基本應達標的水準</li>
+<li><strong>目標 H</strong>（積極）：挑戰目標</li>
+<li>目標值在「目標設定」Sheet 的 A–F 欄設定，按年度 + 季度</li>
+</ul>
+<h3 id="金額顯示">金額顯示</h3>
+<ul>
+<li>Sheet 原始值為<strong>未稅金額（元）</strong></li>
+<li>儀表板顯示<strong>含稅金額</strong>（未稅 × 1.05）</li>
+<li>KPI 卡片以「萬」為單位顯示</li>
+</ul>
+
+<h2 id="六收入類型與專案階段的合理對應">六、收入類型與專案階段的合理對應</h2>
+<p>儀表板會在編輯時提供軟提示，當類型與階段不一致時顯示黃色警告：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>專案階段</th>
+<th>建議的收入類型</th>
+<th>不建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求溝通</td>
+<td>預估現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 現金收入、預計現金收入</td>
+</tr>
+<tr>
+<td>簡報提案</td>
+<td>預估現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 現金收入、預計現金收入</td>
+</tr>
+<tr>
+<td>報價提供</td>
+<td>預估 或 預計現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 現金收入</td>
+</tr>
+<tr>
+<td>合作確認</td>
+<td>預計 或 現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 預估現金收入</td>
+</tr>
+<tr>
+<td>報價簽回</td>
+<td>預計 或 現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 預估現金收入</td>
+</tr>
+<tr>
+<td>結案</td>
+<td>現金收入</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 預計、預估</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>資源交換</strong>可搭配任何階段。</p>
+
+<h2 id="七填寫-Best-Practice">七、填寫 Best Practice</h2>
+<h3 id="ok-正確做法"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 正確做法</h3>
+<ol>
+<li><strong>一案一列、一期一列</strong>：頭款尾款分開填，各自追蹤收款狀態</li>
+<li><strong>階段即時更新</strong>：案子推進時立即更新階段，保持 Pipeline 資料即時</li>
+<li><strong>客戶名稱統一</strong>：同一客戶永遠用同一名稱，樞紐分析才會正確歸類</li>
+<li><strong>金額填未稅</strong>：系統自動乘 1.05 算含稅，不要自己算</li>
+<li><strong>報價提供以上一定要填金額</strong>：系統會強制驗證</li>
+<li><strong>月份填 0 代表待定</strong>：比留空白更好，儀表板會顯示「待定」</li>
+</ol>
+<h3 id="no-常見錯誤"><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 常見錯誤</h3>
+<ol>
+<li><strong>一案只填一列但分多期收款</strong>：會無法追蹤各期收款狀態</li>
+<li><strong>階段和類型不一致</strong>：例如階段已到「報價簽回」但類型還是「預估現金收入」</li>
+<li><strong>客戶名稱不統一</strong>：「ABC 公司」vs「ABC」vs「abc」會被當成三個不同客戶</li>
+<li><strong>直接填含稅金額到未稅欄位</strong>：會導致含稅金額多乘一次 1.05</li>
+<li><strong>忘記更新階段</strong>：案子已簽約但階段還停在「報價提供」，KPI 分類會失準</li>
+</ol>
+<h3 id="進階技巧">進階技巧</h3>
+<ul>
+<li><strong>樞紐分析</strong>不受列表篩選器影響，永遠顯示全部資料</li>
+<li><strong>資源交換</strong>可透過開關控制是否顯示在樞紐表中</li>
+<li><strong>近期更新</strong>篩選器可快速找出最近 7 / 14 / 30 天有異動的案子</li>
+<li><strong>欄位顯示</strong>可透過齒輪按鈕自訂要顯示哪些欄位</li>
+</ul>
+
+<h2 id="八目標設定Sheet-總覽">八、「目標設定」Sheet 總覽</h2>
+<p>「目標設定」是儀表板的設定中心，包含以下區塊：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位範圍</th>
+<th>內容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A–F 欄</td>
+<td>年度目標（L / H × 四季）</td>
+<td>計算達成率</td>
+</tr>
+<tr>
+<td>H–J 欄</td>
+<td>專案階段定義</td>
+<td>控制階段選項、計入業績規則、排序</td>
+</tr>
+</tbody>
+</table></div>
+<p>修改這些設定後，儀表板下次載入就會自動套用，不需要改程式碼。</p>
+
+<h2 id="九自動連動的項目">九、自動連動的項目</h2>
+<p>以下項目由系統自動處理，<strong>不需手動維護</strong>：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>觸發條件</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最後更新時間（S 欄）</td>
+<td>透過儀表板編輯時</td>
+<td>自動寫入日期+時間</td>
+</tr>
+<tr>
+<td>含稅金額計算</td>
+<td>前端顯示時</td>
+<td>未稅 × 1.05，Sheet 不需公式</td>
+</tr>
+<tr>
+<td>季度歸屬</td>
+<td>依月份自動分類</td>
+<td>1–3月=Q1, 4–6月=Q2, 7–9月=Q3, 10–12月=Q4</td>
+</tr>
+<tr>
+<td>KPI 達成率</td>
+<td>即時計算</td>
+<td>依目標 L / H 自動計算百分比</td>
+</tr>
+<tr>
+<td>專案階段下拉選項</td>
+<td>讀取「目標設定」H–J 欄</td>
+<td>新增階段後自動出現在儀表板</td>
+</tr>
+<tr>
+<td>歷史年度灰色樣式</td>
+<td>切換非當年度時</td>
+<td>自動套用灰色 KPI 卡片 + 歷史年度標籤</td>
+</tr>
+</tbody>
+</table></div>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

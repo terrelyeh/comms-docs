@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="google-auth-sheets-setup">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google 登入 + Sheets API 設定指南 — Comms Docs</title>
+<meta name="description" content="OAuth Client ID 與 Service Account 的關係、GCP 設定、Vercel 環境變數">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>Google 登入 + Sheets API 設定指南</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-04-05</dd><dt>目的</dt><dd>說明內部工具串接 Google Login（白名單制）與 Google Sheets API 時，需要在 Google Cloud Console 和 Vercel 做哪些設定，以及兩者之間的關係。</dd></dl>
+  
+</header>
+
+<h2 id="背景">背景</h2>
+<p>我們的營收儀表板需要兩種 Google 服務：</p>
+<ol>
+<li><strong>Google 登入</strong>：讓使用者用公司 Google 帳號登入，搭配 email 白名單控管誰能存取</li>
+<li><strong>Google Sheets API</strong>：讓伺服器直接讀寫 Google Sheet 中的營收資料</li>
+</ol>
+<p>這兩個功能用了<strong>兩套獨立的認證機制</strong>，各自有不同的設定方式。</p>
+
+<h2 id="整體架構">整體架構</h2>
+<pre><code>Google Cloud Console
+├── OAuth Client ID（前端登入用）
+│   → 使用者在瀏覽器登入 Google
+│   → 取得 ID Token（證明「我是誰」）
+│   → 後端驗證 + 白名單比對
+│
+└── Service Account（後端 API 用）
+    → 伺服器用 private key 取得 access token
+    → 直接呼叫 Google Sheets API 讀寫資料
+    → 不需要使用者介入
+</code></pre>
+
+<h2 id="1-OAuth-Client-ID--使用者登入">1. OAuth Client ID — 使用者登入</h2>
+<h3 id="是什麼">是什麼？</h3>
+<p>OAuth Client ID 是讓你的網站可以顯示「Sign in with Google」按鈕的憑證。使用者點擊後，Google 會回傳一個 ID Token（JWT 格式），裡面包含使用者的 email、名字、頭像。</p>
+<h3 id="在-Google-Cloud-Console-怎麼設定">在 Google Cloud Console 怎麼設定？</h3>
+<ol>
+<li>進入 <a href="https://console.cloud.google.com/">Google Cloud Console</a></li>
+<li>選擇你的專案（或建立新專案）</li>
+<li>前往 <strong>APIs &amp; Services → Credentials</strong></li>
+<li>點 <strong>Create Credentials → OAuth client ID</strong></li>
+<li>Application type 選 <strong>Web application</strong></li>
+<li>在 <strong>Authorized JavaScript origins</strong> 加入：
+<ul>
+<li><code>http://localhost:3001</code>（本地開發）</li>
+<li><code>https://你的正式網域</code>（production）</li>
+</ul>
+</li>
+<li>建立後會拿到一個 <strong>Client ID</strong>（格式：<code>xxxxxxx.apps.googleusercontent.com</code>）</li>
+</ol>
+<h3 id="重要特性">重要特性</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否為 secret</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不是。Client ID 會出現在前端程式碼中，本來就是公開的</td>
+</tr>
+<tr>
+<td>後端也需要嗎？</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 後端驗證 ID Token 時，需要知道 Client ID 來確認 token 是發給你的應用</td>
+</tr>
+<tr>
+<td>白名單怎麼做？</td>
+<td>白名單不在 Google 設定，是我們自己在後端用 <code>ALLOWED_EMAILS</code> 環境變數控制</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="2-Service-Account--伺服器讀寫-Sheet">2. Service Account — 伺服器讀寫 Sheet</h2>
+<h3 id="是什麼-2">是什麼？</h3>
+<p>Service Account 是一個「機器人帳號」，有自己的 email 地址和 private key。你的伺服器用它來代表應用程式存取 Google API，完全不需要使用者登入或授權。</p>
+<h3 id="在-Google-Cloud-Console-怎麼設定-2">在 Google Cloud Console 怎麼設定？</h3>
+<ol>
+<li>前往 <strong>IAM &amp; Admin → Service Accounts</strong></li>
+<li>點 <strong>Create Service Account</strong></li>
+<li>取個名字（例如 <code>revenue-dashboard</code>），建立</li>
+<li>進入該 Service Account → <strong>Keys → Add Key → Create new key</strong></li>
+<li>選 <strong>JSON</strong>，下載金鑰檔案</li>
+</ol>
+<p>下載的 JSON 大概長這樣：</p>
+<pre><code class="language-json">{
+  "type": "service_account",
+  "project_id": "your-project-id",
+  "private_key_id": "...",
+  "private_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
+  "client_email": "revenue-dashboard@your-project.iam.gserviceaccount.com",
+  "client_id": "...",
+  ...
+}
+</code></pre>
+<h3 id="還要做什麼">還要做什麼？</h3>
+<p><strong>啟用 Google Sheets API</strong>：</p>
+<ul>
+<li>前往 <strong>APIs &amp; Services → Library</strong></li>
+<li>搜尋「Google Sheets API」→ 點 <strong>Enable</strong></li>
+</ul>
+<p><strong>把 Service Account 加為 Sheet 編輯者</strong>：</p>
+<ul>
+<li>打開你的 Google Sheet</li>
+<li>點右上角「共用」</li>
+<li>貼上 Service Account 的 email（JSON 裡的 <code>client_email</code>）</li>
+<li>權限選「編輯者」</li>
+</ul>
+<h3 id="重要特性-2">重要特性</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否為 secret</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 是！private key 等同密碼，外洩就等於任何人都能讀寫你的 Sheet</td>
+</tr>
+<tr>
+<td>跟使用者有關嗎？</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 完全無關。Service Account 是伺服器對伺服器的認證</td>
+</tr>
+<tr>
+<td>需要使用者授權嗎？</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不需要。只要 Sheet 有共用給 Service Account email 就能存取</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="3-兩者的關係">3. 兩者的關係</h2>
+<p>OAuth Client ID 和 Service Account 是<strong>完全獨立</strong>的兩套機制，互不依賴：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>OAuth Client ID</th>
+<th>Service Account</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰在用</td>
+<td>使用者（前端瀏覽器）</td>
+<td>伺服器（後端 API）</td>
+</tr>
+<tr>
+<td>做什麼</td>
+<td>驗證「這個人是誰」</td>
+<td>讀寫 Google Sheet</td>
+</tr>
+<tr>
+<td>是否 secret</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 公開的</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 絕對保密</td>
+</tr>
+<tr>
+<td>在哪裡設定</td>
+<td>Credentials → OAuth</td>
+<td>IAM → Service Accounts</td>
+</tr>
+</tbody>
+</table></div>
+<p>它們搭配起來的效果：</p>
+<pre><code>使用者 → Google 登入（OAuth Client ID）→ 白名單驗證 → 允許操作
+                                                          ↓
+                                        伺服器用 Service Account → 讀寫 Sheet
+</code></pre>
+<p><strong>OAuth 確保只有白名單的人能操作，Service Account 確保操作能實際寫進 Sheet。</strong></p>
+
+<h2 id="4-Vercel-環境變數設定">4. Vercel 環境變數設定</h2>
+<p>在 Vercel Dashboard → 你的專案 → <strong>Settings → Environment Variables</strong> 設定以下變數：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>變數名</th>
+<th>值</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GOOGLE_SERVICE_ACCOUNT_KEY</code></td>
+<td>整份 JSON 金鑰內容</td>
+<td>下載的 JSON 檔全文貼上</td>
+</tr>
+<tr>
+<td><code>GOOGLE_SHEET_ID</code></td>
+<td>Sheet 網址中的 ID</td>
+<td><code>/d/</code> 和 <code>/edit</code> 之間那段字串</td>
+</tr>
+<tr>
+<td><code>GOOGLE_CLIENT_ID</code></td>
+<td>OAuth Client ID</td>
+<td>格式：<code>xxxxx.apps.googleusercontent.com</code></td>
+</tr>
+<tr>
+<td><code>ALLOWED_EMAILS</code></td>
+<td>email 清單</td>
+<td>逗號分隔，例如 <code>alice@gmail.com,bob@gmail.com</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="常見問題">常見問題</h3>
+<p><strong>Q：<code>GOOGLE_SERVICE_ACCOUNT_KEY</code> 太長，Vercel 貼得進去嗎？</strong>
+A：可以。Vercel 支援多行值。直接把整份 JSON 貼上即可。</p>
+<p><strong>Q：<code>private_key</code> 中的 <code>\n</code> 會不會有問題？</strong>
+A：有時候會。如果部署後 API 報錯 <code>error:0909006C:PEM routines</code>，通常是 <code>\n</code> 被 escape 成 <code>\\n</code>。確認 Vercel 環境變數中的換行是真正的換行。</p>
+<p><strong>Q：本地開發怎麼設定？</strong>
+A：在專案根目錄建立 <code>.env.local</code>，貼上同樣的變數。這個檔案已被 <code>.gitignore</code> 排除，不會被 commit。</p>
+<p><strong>Q：白名單要改怎麼辦？</strong>
+A：修改 Vercel 上的 <code>ALLOWED_EMAILS</code> 環境變數，然後 <strong>Redeploy</strong> 即可生效。不需要改程式碼。</p>
+
+<h2 id="5-Google-Cloud-Console-設定清單">5. Google Cloud Console 設定清單</h2>
+<p>總結所有需要在 Google Cloud Console 做的事：</p>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 建立專案（或使用既有專案）</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 啟用 Google Sheets API</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 建立 OAuth Client ID（Web application），加入授權網域</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 建立 Service Account，下載 JSON 金鑰</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 在 Google Sheet 共用設定中，加入 Service Account email 為編輯者</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+<script src="../assets/doc/site.js" defer></script>
+
+</body>
+</html>

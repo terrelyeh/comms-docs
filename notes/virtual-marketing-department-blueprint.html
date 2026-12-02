@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="virtual-marketing-department-blueprint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虛擬行銷部門 — AI Agent 參考架構藍圖 — Comms Docs</title>
+<meta name="description" content="修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>虛擬行銷部門 — AI Agent 參考架構藍圖</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-06-03(修正版)</dd><dt>對象</dt><dd>AI FDE / 為客戶建置 AI agent 架構的人</dd><dt>目的</dt><dd>一套可重複部署、再依客戶客製的「虛擬行銷部門」架構。標準化底盤 + 用 skills 客製。</dd><dt>底盤</dt><dd>Paperclip(治理)+ Hermes(員工)+ MCP / Skills(能力)</dd></dl>
+  
+</header>
+
+<h2 id="設計原則照-workflow-拆不照人類職稱拆">設計原則:照 workflow 拆,不照人類職稱拆</h2>
+<p>AI agent 的編制不該複製人類組織圖。用三個準則切分,編制自然乾淨:</p>
+<ul>
+<li><strong>一段連貫的 workflow</strong>(輸入 → 產出是一條完整流程)</li>
+<li><strong>一組共用的工具面</strong>(MCP / skills 集中)</li>
+<li><strong>一種一致的審批風險</strong>(例如「會花錢」要獨立成一個審批邊界)</li>
+</ul>
+<div class="note">
+<p>依此原則,舊版的「Digital Marketing」被<strong>拆解</strong> —— 它本來就是涵蓋 SEO/付費/email 的傘,跟旗下項目重疊。它真正獨有的價值(量測與追蹤治理)獨立成 Analytics &amp; MarTech Ops,其餘回歸各 owner。</p>
+</div>
+
+<h2 id="核心心法架構統一客製只動三個旋鈕">核心心法:架構統一,客製只動三個旋鈕</h2>
+<ol>
+<li><strong>Skills</strong> — 把客戶流程、品牌語氣、SOP、定位封裝成 skills(每客戶一個私有 repo / Hermes tap)。FDE 的核心交付物與 IP。</li>
+<li><strong>MCP 接線</strong> — 接客戶既有工具棧(CRM、分析、廣告後台)。</li>
+<li><strong>組織設定</strong> — Paperclip 的 org chart、各職位 persona、預算上限、審批關卡。</li>
+</ol>
+
+<h2 id="三層架構總覽">三層架構總覽</h2>
+<pre><code>Paperclip(治理層:org chart / 預算上限 / 審批 / 稽核)
+ ├── 策略 &amp; 產品行銷 Hermes + 定位 skills(大腦)
+ ├── Organic Growth Hermes + SEO/內容 skills + Ahrefs/Search Console MCP
+ ├── Paid / Demand Gen Hermes + 廣告 skills(預算上限由 Paperclip 鎖)
+ ├── Lifecycle / CRM Hermes + email/自動化 skills + HubSpot/Klaviyo MCP
+ ├── Creative Studio Hermes + 文案/視覺/影片 skills + Canva/Remotion MCP
+ └── Analytics &amp; Ops Hermes + 報表 skills + GA/Amplitude/Supermetrics MCP
+ ▲
+ 行銷總監(human):最終審核、人類把關
+</code></pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>角色</th>
+<th>工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>治理層</td>
+<td>主管 / HR / 財務</td>
+<td>Paperclip</td>
+</tr>
+<tr>
+<td>員工層</td>
+<td>各職能 agent</td>
+<td>Hermes(常駐、模型不限、Skills 系統)</td>
+</tr>
+<tr>
+<td>能力層</td>
+<td>各職能專業</td>
+<td>客製 skills + 客戶 MCP + Claude World Studio MCP</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="6-職能編制同層最小重疊">6 職能編制(同層、最小重疊)</h2>
+<h3 id="1-策略--產品行銷--大腦--品牌單一事實來源">1. 策略 &amp; 產品行銷 — 大腦 + 品牌單一事實來源</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>定位、訊息架構、競品/市場情報、GTM 策略、<strong>目標拆解與派 brief</strong></td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>message-guide-*</code> pipeline、<code>competitive-brief</code>、<code>message-guide-review</code></td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Web 研究、Similarweb、文件(Drive/Notion)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>產品 brief / HQ guide / 競品 → 定位卡、Message Guide、季度策略、各職能 brief</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外訊息與策略定稿需人類核可</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>下游全部吃這份定位;同時是拆解目標、派工的大腦</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-Organic-Growth--owned--earned-一條龍">2. Organic Growth — owned / earned 一條龍</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>SEO(關鍵字、技術巡檢、on-page)+ 內容(部落格/案例/電子報內容)+ 自然社群</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>seo-audit</code>、<code>draft-content</code>、<code>eg-content-repurpose</code>、<code>internal-comms</code>、自建 keyword-research</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Ahrefs、Similarweb、Search Console、Claude World Studio(trend-pulse/cf-browser)、發布工具</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>定位 + 關鍵字機會 → 內容行事曆、SEO 優化內容、自然流量成長</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外發布、網站結構改動需核可</td>
+</tr>
+<tr>
+<td>排程</td>
+<td>每週 SEO 巡檢 + 選題(Hermes cron)</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>SEO 與 Content 合併,避免「內容行事曆誰擁有」打架</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-Paid--Demand-Gen--最高風險職能">3. Paid / Demand Gen — 最高風險職能</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>付費搜尋/社群、受眾、出價策略<strong>建議</strong>、A/B、需求開發 campaign</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>campaign-plan</code>、自建 ad-copy / audience-research</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Supermetrics、Meta / Google Ads(<strong>唯讀報表</strong>)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>目標 / 預算上限 / 受眾 → 廣告文案、受眾建議、出價建議、成效分析</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td><strong>實際投放 / 動用預算一律人類執行</strong>;agent 只給建議。Paperclip 鎖月預算上限</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-Lifecycle--CRM--owned-audience-經營">4. Lifecycle / CRM — owned audience 經營</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>email、nurture 流程、行銷自動化、名單分群、留存 / 再行銷</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>email-sequence</code>、<code>campaign-plan</code>(lifecycle 版)、自建 segmentation</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>HubSpot、Klaviyo、客戶 CRM</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>名單 + 旅程目標 → nurture 序列、自動化流程、留存 campaign、名單健康報告</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外寄送(EDM)前需核可</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="5-Creative-Studio--服務全部門的產能">5. Creative Studio — 服務全部門的產能</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>文案、視覺 / 設計、影片、品牌素材(供應所有職能)</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>youtube-script</code>、<code>storyboard-generator</code>、<code>remotion</code>、<code>draft-content</code>(copy)</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>nanobanana(生圖)、Canva、Remotion(render)、NotebookLM、Figma</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>各職能 creative brief + 品牌素材 → 文案、圖、影片、成片</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>對外發布前需核可</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>共用產能,吃同一份品牌 skill,避免風格分裂</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="6-Analytics--MarTech-Ops--量測層AI-最擅長">6. Analytics &amp; MarTech Ops — 量測層(AI 最擅長)</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>職責</td>
+<td>數據彙整、儀表板、歸因分析、UTM / 追蹤治理、MarTech 串接健康</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>performance-report</code>、<code>dashboard-builder</code>、UTM 指南、ShortLink</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Amplitude、Supermetrics、GA、HubSpot(讀)</td>
+</tr>
+<tr>
+<td>輸入 → 輸出</td>
+<td>各渠道數據 → 統一儀表板、歸因報告、UTM 規範、洞察回饋給策略</td>
+</tr>
+<tr>
+<td>審批點</td>
+<td>多為唯讀分析;追蹤規範變更需協調</td>
+</tr>
+<tr>
+<td>備註</td>
+<td>把成效回饋給策略,形成閉環</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="職責邊界--RACI">職責邊界 / RACI</h2>
+<p><strong>核心心法</strong>:#5 Creative Studio 是「內部設計外包(產能)」;#2/#3/#4 是「渠道老闆」。老闆決定 what/when/why、負責成效與發布;Studio 只把素材做漂亮。</p>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>活動</th>
+<th>策略</th>
+<th>Organic</th>
+<th>Paid</th>
+<th>Life</th>
+<th>Creative</th>
+<th>Ops</th>
+<th>人類</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定位 / 訊息架構</td>
+<td>R</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>C</td>
+<td><strong>A</strong></td>
+</tr>
+<tr>
+<td>內容行事曆 / 選題</td>
+<td>C</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>I</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>社群貼文(文字)</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>社群素材(圖/影片)</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>SEO 技術 / on-page</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>C</td>
+<td>–</td>
+</tr>
+<tr>
+<td>付費廣告(受眾/文案/出價建議)</td>
+<td>C</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>C</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>廣告投放 / 動用預算（高風險）</td>
+<td>–</td>
+<td>–</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+<td>I</td>
+<td><strong>A</strong></td>
+</tr>
+<tr>
+<td>Email / nurture(分群·發送)</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>C</td>
+<td>I</td>
+<td>–</td>
+</tr>
+<tr>
+<td>素材設計(文案/視覺/影片)</td>
+<td>–</td>
+<td>C</td>
+<td>C</td>
+<td>C</td>
+<td><strong>A</strong></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>UTM / 追蹤規範</td>
+<td>I</td>
+<td>C</td>
+<td>C</td>
+<td>C</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+</tr>
+<tr>
+<td>成效報表 / 歸因</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>I</td>
+<td>–</td>
+<td><strong>A</strong></td>
+<td>–</td>
+</tr>
+<tr>
+<td>對外發布審批</td>
+<td>–</td>
+<td>R</td>
+<td>R</td>
+<td>R</td>
+<td>–</td>
+<td>–</td>
+<td><strong>A</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><strong>R</strong> 執行 · <strong>A</strong> 當責(拍板,每列僅一個)· <strong>C</strong> 諮詢 · <strong>I</strong> 告知 · – 不涉入。<strong>人類拿到 A 的列 = 審批關卡</strong>(定位定稿、花錢、對外發布)。</p>
+</div>
+<p><strong>Handoff(寫進各 skill,避免搶事/互等):</strong></p>
+<ul>
+<li>渠道 owner(#2/#3/#4):需要素材時產 creative brief 交給 Creative Studio,收回後<strong>由我發布</strong>。</li>
+<li>Creative Studio(#5):<strong>只交付素材,不對外發布</strong>;發布權在渠道 owner。</li>
+</ul>
+
+<h2 id="依客戶規模縮放6-不是魔法數字">依客戶規模縮放(6 不是魔法數字)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>客戶規模</th>
+<th>agent 數</th>
+<th>編制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小型 / SMB</td>
+<td><strong>3</strong></td>
+<td>策略 / Growth(organic+paid 合)/ Creative+Ops 合</td>
+</tr>
+<tr>
+<td>中型</td>
+<td><strong>6</strong></td>
+<td>上面六職能</td>
+</tr>
+<tr>
+<td>大型 / Enterprise</td>
+<td><strong>8–10</strong></td>
+<td>再拆出 Social/Community、Localization、CRO、PR</td>
+</tr>
+</tbody>
+</table></div>
+<p>FDE 賣法:<strong>baseline 給 6,Discovery 後依客戶縮放</strong>(小客戶合併、大客戶展開)。</p>
+
+<h2 id="跨職能協作流程">跨職能協作流程</h2>
+<pre><code>策略 &amp; 產品行銷(大腦:定位 + 目標拆解 + 派 brief)
+ │ 定位卡 / Message Guide(品牌單一事實來源)
+ ┌────┼─────────────────┬───────────────┐
+ ▼ ▼ ▼ ▼
+Organic Growth Paid/Demand Gen Lifecycle/CRM
+(SEO+內容+社群) (付費·預算) (email·自動化·留存)
+ └────────┬──────────────┴───────────────┘
+ │ 共用 creative brief
+ ▼
+ Creative Studio(文案 / 視覺 / 影片 → 供應全部門)
+ │
+ ▼
+ Analytics &amp; MarTech Ops(統一量測 · 歸因 · UTM 治理)
+ │ 成效回饋
+ ▼
+ 策略 &amp; 產品行銷(迭代定位)←── 閉環
+</code></pre>
+
+<h2 id="治理層Paperclip與紅線">治理層(Paperclip)與紅線</h2>
+<ul>
+<li><strong>org chart</strong>:6 職能 + 回報給「行銷總監(human)」</li>
+<li><strong>每個 agent 設月預算上限</strong>(Paid / Demand Gen 尤其重要,超支自動暫停)</li>
+<li><strong>審批關卡</strong>:對外發布、廣告花費、EDM 寄送、網站結構改動</li>
+<li><strong>immutable audit log</strong>:所有決策與 tool call 可追溯</li>
+<li><strong>品牌單一事實來源</strong>:全部產出吃同一份 message guide + <code>.impeccable</code></li>
+</ul>
+<h3 id="幫別人建特別要顧的紅線">幫別人建,特別要顧的紅線</h3>
+<ol>
+<li><strong>花錢 / 投放絕不自動化</strong> — 一律走人類審批,合約寫清責任歸屬。</li>
+<li><strong>資料與密鑰隔離</strong> — 每客戶獨立部署,各自 API key 走 secrets 管理。</li>
+<li><strong>成熟度風險</strong> — 工具都還新,先 pilot 一個職能再擴成整個部門。</li>
+<li><strong>品牌一致性</strong> — 同一份品牌 skill,避免多 agent 風格分裂。</li>
+</ol>
+
+<h2 id="導入路線分階段">導入路線(分階段)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Phase 1 · Pilot</strong></td>
+<td>挑 1 個高價值職能(Organic Growth 或 Analytics/Ops),跑出成效</td>
+</tr>
+<tr>
+<td><strong>Phase 2 · 擴編</strong></td>
+<td>加到 3–4 個常駐職能,串起協作流程</td>
+</tr>
+<tr>
+<td><strong>Phase 3 · 治理</strong></td>
+<td>疊 Paperclip:org chart、預算上限、審批、稽核,交付客戶 GUI</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="FDE-可重複資產Starter-Kit">FDE 可重複資產(Starter Kit)</h2>
+<ul>
+<li>標準 org 模板(6 職能 + 預算 / 審批預設)</li>
+<li>Baseline skill pack(6 職能通用 skill,客戶版覆寫)</li>
+<li>MCP 接線 playbook</li>
+<li>Discovery 問卷 + 交接文件模板</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

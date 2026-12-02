@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="access-control-options">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>內部工具的存取控制方案評估 — Comms Docs</title>
+<meta name="description" content="靜態密碼、Google 登入、Supabase 使用者管理等多種方案比較">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>內部工具的存取控制方案評估</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-03-28</dd><dt>目的</dt><dd>內部討論用，評估如何保護綁定 API Key 的工具類網站</dd></dl>
+  
+</header>
+
+<h2 id="為什麼需要存取控制">為什麼需要存取控制？</h2>
+<p>當內部工具綁定了 API Key 或涉及付費服務，就需要存取控制來管理誰能使用。沒有身份驗證代表：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>風險</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>費用風險</td>
+<td>任何人都能呼叫付費 API，費用由我們承擔</td>
+</tr>
+<tr>
+<td>無法追蹤</td>
+<td>不知道是誰在使用、用了多少</td>
+</tr>
+<tr>
+<td>無法管理</td>
+<td>無法停用特定人的存取權限</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><strong>API Key 安全說明：</strong> API Key 存放在 Vercel 環境變數中，只在 Serverless Function 內使用，不會暴露到前端瀏覽器。以下所有方案都維持這個架構不變。</p>
+</div>
+
+<h2 id="方案一靜態密碼保護">方案一：靜態密碼保護</h2>
+<p><strong>最快上線 · 約 30 分鐘實作</strong></p>
+<h3 id="概念">概念</h3>
+<p>所有使用者共用一組密碼。打開網站時需要先輸入密碼才能使用，密碼存在瀏覽器中，下次不用再輸。</p>
+<h3 id="運作流程">運作流程</h3>
+<pre><code>使用者打開網站 → 顯示密碼輸入頁 → 輸入密碼，存入瀏覽器
+→ 每次呼叫 API 時帶上密碼 → 後端比對密碼 → 正確才執行
+</code></pre>
+<h3 id="需要什麼">需要什麼</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外部服務</td>
+<td>無</td>
+</tr>
+<tr>
+<td>資料庫</td>
+<td>無</td>
+</tr>
+<tr>
+<td>環境變數</td>
+<td><code>SITE_PASSWORD</code>（存在 Vercel）</td>
+</tr>
+<tr>
+<td>前端改動</td>
+<td>新增密碼輸入頁面 + 每次 API 請求帶密碼 header</td>
+</tr>
+<tr>
+<td>後端改動</td>
+<td>每個 API function 開頭加一行密碼驗證</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="實作方式">實作方式</h3>
+<p><strong>Vercel 環境變數</strong>設定一組密碼：</p>
+<pre><code>SITE_PASSWORD=你設定的密碼
+</code></pre>
+<p><strong>後端</strong>：每個 <code>api/*.ts</code> 開頭加入驗證：</p>
+<pre><code class="language-typescript">const password = req.headers['x-site-password'];
+if (password !== process.env.SITE_PASSWORD) {
+  return res.status(401).json({ error: 'Unauthorized' });
+}
+</code></pre>
+<p><strong>前端</strong>：新增密碼輸入畫面，通過後將密碼存入 <code>localStorage</code>，之後每次 API 請求在 header 帶上 <code>x-site-password</code>。</p>
+<h3 id="管理方式">管理方式</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>怎麼做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>換密碼</td>
+<td>去 Vercel 改環境變數 → 重新部署 → 通知所有人新密碼</td>
+</tr>
+<tr>
+<td>加人</td>
+<td>直接把密碼告訴對方</td>
+</tr>
+<tr>
+<td>移除人</td>
+<td>換一組新密碼，通知其他人（無法只停用一個人）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="好處">好處</h3>
+<ul>
+<li>實作最快，30 分鐘內上線</li>
+<li>不依賴任何外部服務</li>
+<li>不需要資料庫</li>
+<li>使用者體驗簡單，輸入一次就好</li>
+</ul>
+<h3 id="限制">限制</h3>
+<ul>
+<li>所有人共用同一組密碼</li>
+<li>無法辨識是誰在使用</li>
+<li>無法停用特定人</li>
+<li>密碼可能被轉傳給不該有權限的人</li>
+<li>無法追蹤個人用量</li>
+</ul>
+<h3 id="適用時機">適用時機</h3>
+<p>只有 1–3 人使用，或是需要最快速度先保護起來，之後再升級到更完整的方案。</p>
+
+<h2 id="方案二Google-登入--Email-白名單">方案二：Google 登入 + Email 白名單</h2>
+<p><strong>不需要資料庫 · 約 3–4 小時實作</strong></p>
+<h3 id="概念-2">概念</h3>
+<p>使用者用自己的 Google 帳號登入，後端驗證身份後比對 email 是否在白名單內。白名單存在 Vercel 環境變數中，不需要任何資料庫。</p>
+<h3 id="運作流程-2">運作流程</h3>
+<pre><code>使用者打開網站 → 顯示 Google 登入按鈕
+→ Google 登入成功，回傳 ID Token（含 email）
+→ 前端將 Token 帶在 API 請求 header
+→ 後端向 Google 驗證 Token 真偽
+→ 取出 email，比對白名單 → 在白名單上才放行
+</code></pre>
+<h3 id="需要什麼-2">需要什麼</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外部服務</td>
+<td>Google Cloud Console（免費）</td>
+</tr>
+<tr>
+<td>資料庫</td>
+<td>無</td>
+</tr>
+<tr>
+<td>環境變數</td>
+<td><code>GOOGLE_CLIENT_ID</code> + <code>ALLOWED_EMAILS</code></td>
+</tr>
+<tr>
+<td>前端改動</td>
+<td>Google Sign-In 按鈕 + Token 管理</td>
+</tr>
+<tr>
+<td>後端改動</td>
+<td>每個 API function 驗證 Google ID Token + 比對白名單</td>
+</tr>
+<tr>
+<td>前置設定</td>
+<td>Google Cloud Console 建立 OAuth Client ID（一次性，約 15 分鐘）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="實作方式-2">實作方式</h3>
+<p><strong>1. Google Cloud Console 設定</strong>（一次性）：</p>
+<pre><code>建立 GCP 專案 → 啟用 Google Identity Services
+→ 建立 OAuth 2.0 Client ID（Web application）
+→ 設定 Authorized JavaScript origins
+→ 取得 Client ID
+</code></pre>
+<p><strong>2. Vercel 環境變數：</strong></p>
+<pre><code>GOOGLE_CLIENT_ID=xxxxxxxxxxxx.apps.googleusercontent.com
+ALLOWED_EMAILS=user1@gmail.com,user2@company.com,user3@company.com
+</code></pre>
+<p><strong>3. 後端驗證</strong>：使用 <code>google-auth-library</code> 驗證 Token 真偽，取出 email 後比對環境變數中的白名單。</p>
+<h3 id="管理方式-2">管理方式</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>怎麼做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加人</td>
+<td>Vercel Dashboard → 在 <code>ALLOWED_EMAILS</code> 加入新 email → Redeploy</td>
+</tr>
+<tr>
+<td>移除人</td>
+<td>Vercel Dashboard → 從 <code>ALLOWED_EMAILS</code> 刪除該 email → Redeploy</td>
+</tr>
+<tr>
+<td>查看誰有權限</td>
+<td>查看 <code>ALLOWED_EMAILS</code> 環境變數</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="好處-2">好處</h3>
+<ul>
+<li>不需要資料庫</li>
+<li>使用者不用記密碼（用自己的 Google 帳號）</li>
+<li>可以辨識是誰在使用</li>
+<li>Google 負責身份驗證的安全性</li>
+<li>Token 有過期機制（約 1 小時），比靜態密碼安全</li>
+</ul>
+<h3 id="限制-2">限制</h3>
+<ul>
+<li>每次加人/移除人都要改環境變數 + 重新部署</li>
+<li>沒有角色區分（所有人權限一樣）</li>
+<li>無法追蹤個人用量（除非另外加 log）</li>
+<li>白名單變長時環境變數會比較難管理</li>
+<li>需要設定 Google Cloud Console（一次性）</li>
+</ul>
+<h3 id="適用時機-2">適用時機</h3>
+<p>團隊 3–15 人、人員異動不頻繁、使用者都有 Google 帳號、需要知道「誰」在用但不需要細緻的權限管理。</p>
+
+<h2 id="方案三Google-登入--Supabase-使用者管理">方案三：Google 登入 + Supabase 使用者管理</h2>
+<p><strong>完整角色管理 · 約半天實作</strong></p>
+<h3 id="概念-3">概念</h3>
+<p>使用者用 Google 帳號登入，身份驗證和使用者管理都交給 Supabase。管理者可以在 Supabase Dashboard 即時管理使用者、角色、停用權限，不需要重新部署。</p>
+<h3 id="運作流程-3">運作流程</h3>
+<pre><code>使用者打開網站 → 顯示 Google 登入按鈕
+→ 透過 Supabase Auth 導向 Google OAuth
+→ 登入成功，Supabase 發出 JWT
+→ 前端將 JWT 帶在 API 請求 header
+→ 後端驗證 JWT + 查詢資料庫確認角色 → 通過才放行
+</code></pre>
+<h3 id="需要什麼-3">需要什麼</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外部服務</td>
+<td>Google Cloud Console（免費）+ Supabase（免費額度 50,000 MAU）</td>
+</tr>
+<tr>
+<td>資料庫</td>
+<td>Supabase PostgreSQL（profiles table）</td>
+</tr>
+<tr>
+<td>環境變數</td>
+<td><code>GOOGLE_CLIENT_ID</code> + <code>SUPABASE_URL</code> + <code>SUPABASE_ANON_KEY</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code></td>
+</tr>
+<tr>
+<td>前端改動</td>
+<td>Supabase Auth UI + AuthContext + Protected Route</td>
+</tr>
+<tr>
+<td>後端改動</td>
+<td>每個 API function 驗證 Supabase JWT + 查詢角色</td>
+</tr>
+<tr>
+<td>npm 套件</td>
+<td><code>@supabase/supabase-js</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="角色設計建議">角色設計（建議）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>可以做什麼</th>
+<th>適用對象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td>所有功能 + 未來的管理頁面</td>
+<td>管理者</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>所有操作功能</td>
+<td>一般使用者</td>
+</tr>
+<tr>
+<td><code>viewer</code></td>
+<td>只能瀏覽，不能執行付費操作（省 API 費用）</td>
+<td>主管、需要看成果的人</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="資料庫結構">資料庫結構</h3>
+<pre><code>email                      role      is_active
+─────────────────────────────────────────────────
+admin@company.com          admin     true
+colleague1@company.com     user      true
+colleague2@company.com     viewer    true
+ex-employee@company.com    user      false    ← 已停用
+</code></pre>
+<h3 id="管理方式-3">管理方式</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>怎麼做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加人</td>
+<td>使用者用 Google 登入 → 自動出現在 profiles table → 管理者啟用</td>
+</tr>
+<tr>
+<td>移除人</td>
+<td>Supabase Dashboard → 把 <code>is_active</code> 改 false，<strong>即時生效，不需要重新部署</strong></td>
+</tr>
+<tr>
+<td>改角色</td>
+<td>Supabase Dashboard → 修改 <code>role</code> 欄位，即時生效</td>
+</tr>
+<tr>
+<td>查看所有使用者</td>
+<td>Supabase Dashboard → Table Editor → profiles</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="好處-3">好處</h3>
+<ul>
+<li>加人/移除人/改角色即時生效，不需要重新部署</li>
+<li>可以區分角色（admin / user / viewer）</li>
+<li>可以追蹤個人用量</li>
+<li>Supabase 免費額度充裕（50,000 MAU）</li>
+<li>未來可擴展（用量統計、計費、Admin 頁面）</li>
+<li>Google 登入體驗佳，使用者不用記密碼</li>
+</ul>
+<h3 id="限制-3">限制</h3>
+<ul>
+<li>多一個外部依賴（Supabase）</li>
+<li>初始設定較複雜（Google OAuth + Supabase + DB）</li>
+<li>需要處理 JWT refresh 邏輯</li>
+<li>新使用者首次登入後可能需要管理者手動啟用</li>
+</ul>
+<h3 id="適用時機-3">適用時機</h3>
+<p>團隊 10+ 人或人員頻繁變動、需要角色區分、想追蹤個人用量、未來可能開放給更多部門或外部合作夥伴。</p>
+
+<h2 id="更多驗證方式">更多驗證方式</h2>
+<h3 id="自建帳號管理不依賴-Google">自建帳號管理（不依賴 Google）</h3>
+<p>如果不想讓使用者透過 Google 登入，Supabase Auth 也支援以下幾種自建帳號的方式。後端驗證邏輯都和方案三完全相同（驗 JWT → 查 profiles table），差別只在「使用者怎麼登入」。</p>
+<h4 id="Email--密碼自建帳密">Email + 密碼（自建帳密）</h4>
+<p>管理者在 Supabase 手動建立帳號（email + 密碼），把帳密發給使用者。完全不經過 Google，你掌控所有帳號。適合需要最高控制權的場景。</p>
+<h4 id="Invite-Code-邀請碼邀請制">Invite Code 邀請碼（邀請制）</h4>
+<p>管理者產生邀請碼 → 發給新使用者 → 使用者用邀請碼 + 自訂密碼完成註冊 → 邀請碼用過即失效。嚴格控制誰能註冊，不需要管理者逐一建帳。</p>
+<h4 id="Magic-Link-魔法連結無密碼">Magic Link 魔法連結（無密碼）</h4>
+<p>使用者輸入 email → 信箱收到一封登入連結 → 點連結直接登入，不需要密碼。Supabase Auth 原生支援，體驗接近 Google 登入。</p>
+<h4 id="Email-OTP-驗證碼無密碼">Email OTP 驗證碼（無密碼）</h4>
+<p>使用者輸入 email → 信箱收到 6 位數驗證碼 → 輸入驗證碼登入。比 Magic Link 更快（不用切到信箱點連結），Supabase Auth 原生支援。</p>
+<div class="note">
+<p><strong>關鍵優勢：</strong> 以上所有方式都基於 Supabase Auth，後端驗證邏輯完全一樣（驗 JWT → 查 profiles → 確認角色）。你可以同時開啟多種登入方式，讓使用者自己選最方便的。未來要加新的登入方式，只要在 Supabase Dashboard 開一個 Provider，不需要改後端程式碼。</p>
+</div>
+
+<h2 id="平台層級保護零程式碼">平台層級保護（零程式碼）</h2>
+<p>除了在應用內實作驗證，也可以在「請求到達你的 App 之前」就擋住未授權的人，完全不需要修改程式碼。</p>
+<h3 id="Vercel-Password-Protection">Vercel Password Protection</h3>
+<p>Vercel Pro Plan（$20/月）→ Settings → Password Protection → 開啟。整個網站（含所有 API routes）都被保護，訪客會看到 Vercel 原生的密碼頁。本質上和方案一類似，但零程式碼。</p>
+<h3 id="Cloudflare-AccessZero-Trust">Cloudflare Access（Zero Trust）</h3>
+<p>把網站放到 Cloudflare 後面，在網路層攔截未授權請求。可設定 email 白名單、Google 登入、甚至企業 SSO。免費額度 50 人。需要把 DNS 搬到 Cloudflare。</p>
+<p><strong>適用時機：</strong> 不想改程式碼、或者想在應用層驗證之外再多一層防護。Vercel Password Protection 適合臨時保護；Cloudflare Access 適合長期、安全性要求高的場景。</p>
+
+<h2 id="其他第三方登入選項">其他第三方登入選項</h2>
+<p>如果選擇 Supabase Auth 作為驗證底層，除了 Google 之外，還可以開啟以下第三方登入。在 Supabase Dashboard 開啟 Provider 即可，後端驗證邏輯完全不用改。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>登入方式</th>
+<th>適用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LINE Login</strong></td>
+<td>台灣團隊幾乎人人有 LINE，登入門檻最低</td>
+</tr>
+<tr>
+<td><strong>Microsoft / Azure AD</strong></td>
+<td>公司使用 Microsoft 365 時，員工可以用公司帳號直接登入</td>
+</tr>
+<tr>
+<td><strong>GitHub</strong></td>
+<td>技術團隊適用，開發者都有 GitHub 帳號</td>
+</tr>
+<tr>
+<td><strong>Facebook</strong></td>
+<td>消費端使用者常用，但企業內部較少用</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><strong>可以混搭：</strong> Supabase Auth 允許同時開啟多個 Provider。例如同時開啟 Google + LINE，使用者在登入頁自己選。所有 Provider 登入後都拿到同一種 JWT，後端驗證邏輯不變。</p>
+</div>
+
+<h2 id="三方案總覽比較">三方案總覽比較</h2>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>方案一：靜態密碼</th>
+<th>方案二：Google + 白名單</th>
+<th>方案三：Google + Supabase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>實作時間</strong></td>
+<td>~30 分鐘</td>
+<td>~3–4 小時</td>
+<td>~半天</td>
+</tr>
+<tr>
+<td><strong>外部服務</strong></td>
+<td>無</td>
+<td>Google Cloud</td>
+<td>Google Cloud + Supabase</td>
+</tr>
+<tr>
+<td><strong>資料庫</strong></td>
+<td>不需要</td>
+<td>不需要</td>
+<td>需要（Supabase 免費）</td>
+</tr>
+<tr>
+<td><strong>辨識使用者</strong></td>
+<td>不能</td>
+<td>能（email）</td>
+<td>能（email + profile）</td>
+</tr>
+<tr>
+<td><strong>角色管理</strong></td>
+<td>無</td>
+<td>無</td>
+<td>有（自訂角色）</td>
+</tr>
+<tr>
+<td><strong>加人/移除人</strong></td>
+<td>改密碼通知所有人</td>
+<td>改環境變數 + 重新部署</td>
+<td>改 DB，即時生效</td>
+</tr>
+<tr>
+<td><strong>追蹤用量</strong></td>
+<td>不能</td>
+<td>不能</td>
+<td>能</td>
+</tr>
+<tr>
+<td><strong>安全性</strong></td>
+<td>低</td>
+<td>中</td>
+<td>高</td>
+</tr>
+<tr>
+<td><strong>維護成本</strong></td>
+<td>極低</td>
+<td>低</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>適合人數</strong></td>
+<td>1–3 人</td>
+<td>3–15 人</td>
+<td>10+ 人</td>
+</tr>
+<tr>
+<td><strong>擴展性</strong></td>
+<td>低</td>
+<td>低</td>
+<td>高</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="建議的升級路徑">建議的升級路徑</h2>
+<p>如果不確定要選哪個，可以分階段升級。每一階段都可以獨立運作，往下一階段升級時直接替換驗證邏輯，不影響其他功能。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>方案</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase 1 · 現在</td>
+<td>靜態密碼</td>
+<td>先保護起來，30 分鐘上線。適合開發和內部初期測試階段。</td>
+</tr>
+<tr>
+<td>Phase 2 · 試用期</td>
+<td>Google + 白名單</td>
+<td>電商部門開始試用時升級，知道誰在用，不需要額外基礎設施。</td>
+</tr>
+<tr>
+<td>Phase 3 · 正式推廣</td>
+<td>Google + Supabase</td>
+<td>需要管理更多人、追蹤用量、區分角色時再升級到完整方案。</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="附註">附註</h2>
+<ul>
+<li>以上所有方案的 API Key 都維持存在 Vercel 環境變數、只在 server-side 使用，不會暴露到前端</li>
+<li>Google Cloud Console 的 OAuth 設定是免費的，不會產生費用</li>
+<li>Supabase 免費方案包含 50,000 月活躍使用者、500MB 資料庫，對內部工具綽綽有餘</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

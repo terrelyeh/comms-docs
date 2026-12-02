@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="multi-account-supabase-setup">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多個 Supabase 帳號共存的開發環境設定 — Comms Docs</title>
+<meta name="description" content="PAT × shell function × chpwd auto-switch × terminal title × supabase link">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>多個 Supabase 帳號共存的開發環境設定</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-04-23</dd><dt>目的</dt><dd>整理在同一台 Mac 上管理<strong>多個 Supabase 帳號</strong>的完整設定方案。涵蓋 <code>~/.zshrc</code> 配置、Personal Access Token、<code>supabase link</code>、terminal 自動切換等實作細節。</dd></dl>
+  
+</header>
+
+<h2 id="為什麼會有多個-Supabase-帳號">為什麼會有多個 Supabase 帳號</h2>
+<p>Supabase 免費方案每個帳號<strong>最多 2 個 project</strong>。當手上同時有 3 個以上 project 時，只能申請多個帳號來分配。例如：</p>
+<pre><code>Account A：DS Generator EG + Mailchimp Dashboard
+Account B：營收儀表板 + WiFi Regulation Checker
+Account C：MKT ShortLink
+</code></pre>
+<p>每個帳號都需要能用 CLI 操作（gen types、migration、db push 等），但 <strong>Supabase CLI 一次只認一個身份</strong> — 這就是多帳號管理要解的問題。</p>
+
+<h2 id="預備知識-zshrc-是什麼">預備知識：<code>~/.zshrc</code> 是什麼</h2>
+<p>macOS Catalina 之後預設 shell 是 <strong>Zsh</strong>，每次開 terminal 時會自動讀取 <code>~/.zshrc</code> 跑一次。這個檔案放：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>類別</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>環境變數</td>
+<td><code>export NODE_ENV=development</code></td>
+</tr>
+<tr>
+<td>PATH 擴充</td>
+<td><code>export PATH="$HOME/.local/bin:$PATH"</code></td>
+</tr>
+<tr>
+<td>指令別名</td>
+<td><code>alias gs='git status'</code></td>
+</tr>
+<tr>
+<td>自訂函式</td>
+<td><code>myfunc() { ... }</code></td>
+</tr>
+<tr>
+<td>工具載入</td>
+<td><code>source /opt/homebrew/opt/nvm/nvm.sh</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>生效時機</strong>：改完 <code>~/.zshrc</code> 要<strong>開新 terminal</strong> 或 <code>source ~/.zshrc</code> 才會套用到當前 session。</p>
+<p><code>.</code> 開頭是隱藏檔，<code>ls</code> 看不到，要 <code>ls -a</code>。</p>
+
+<h2 id="Supabase-CLI-的身份驗證機制">Supabase CLI 的身份驗證機制</h2>
+<p>每次 <code>supabase</code> 指令執行時，它檢查身份的順序：</p>
+<pre><code>1. 環境變數  SUPABASE_ACCESS_TOKEN        ← 最優先
+2. 檔案      ~/.supabase/access-token      ← 其次
+3. 都沒有 → 提示「請先 supabase login」
+</code></pre>
+<ul>
+<li><code>supabase login</code> 會透過 OAuth 把 token 寫入 <code>~/.supabase/access-token</code>（一次一個帳號）</li>
+<li><code>supabase logout</code> 會刪除那個檔案</li>
+<li><strong>關鍵洞察</strong>：使用 <code>SUPABASE_ACCESS_TOKEN</code> <strong>環境變數</strong>時，<strong>不同 terminal 可以有不同身份</strong>，因為環境變數是 per-shell 的</li>
+</ul>
+<p>這是多帳號共存的核心機制。</p>
+
+<h2 id="方案比較">方案比較</h2>
+<p>四種可行做法，各有取捨：</p>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>切換方式</th>
+<th>優點</th>
+<th>缺點</th>
+<th>適用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Shell function</strong></td>
+<td>打 <code>sb-a</code> / <code>sb-b</code></td>
+<td>一行切換，零依賴</td>
+<td>Token 明文寫 dotfile</td>
+<td>切換不頻繁、dotfile 不上 git</td>
+</tr>
+<tr>
+<td><strong>2. per-project <code>.env.local</code></strong></td>
+<td>進 repo 後 source 檔案</td>
+<td>身份綁專案</td>
+<td>要手動載入</td>
+<td>多 repo、固定對應</td>
+</tr>
+<tr>
+<td><strong>3. direnv</strong></td>
+<td><code>cd</code> 自動切換</td>
+<td>完全自動</td>
+<td>多裝一個工具</td>
+<td>重度開發者</td>
+</tr>
+<tr>
+<td><strong>4. macOS Keychain</strong></td>
+<td>搭配 function</td>
+<td>Token 存系統鑰匙圈</td>
+<td>略多步驟</td>
+<td>Dotfile 備份到雲端</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>本文採用：方案 1 + <code>chpwd</code> hook 擴充</strong>（結合方案 1 的簡單和方案 3 的自動切換），完全用原生 Zsh 功能，不裝額外工具。</p>
+
+<h2 id="完整設定步驟">完整設定步驟</h2>
+<h3 id="Step-1取得-Personal-Access-Tokens">Step 1：取得 Personal Access Tokens</h3>
+<p>對每個 Supabase 帳號<strong>各做一次</strong>：</p>
+<ol>
+<li>開瀏覽器（建議用無痕視窗避免 session 衝突）登入該帳號</li>
+<li>到 https://supabase.com/dashboard/account/tokens</li>
+<li>按 <strong>Generate new token</strong></li>
+<li>命名建議：<code>cli-&lt;帳號描述&gt;</code>（例如 <code>cli-work</code>、<code>cli-personal</code>、<code>cli-marketing</code>）</li>
+<li>複製 <code>sbp_xxxxxxxxxxxxxxxx...</code>（50+ 字元）— <strong>只顯示一次</strong>，關掉就看不到</li>
+</ol>
+<p>假設你拿到 3 個：</p>
+<pre><code>cli-work      sbp_aaaa...
+cli-personal  sbp_bbbb...
+cli-marketing sbp_cccc...
+</code></pre>
+<hr/>
+<h3 id="Step-2設定-zshrc">Step 2：設定 <code>~/.zshrc</code></h3>
+<p>打開 <code>~/.zshrc</code>（用 VS Code、TextEdit、nano 都可以）：</p>
+<pre><code class="language-bash"># VS Code 打開
+code ~/.zshrc
+
+# 或 macOS 內建 TextEdit
+open -e ~/.zshrc
+</code></pre>
+<p>在<strong>檔案最下方</strong>貼上這整段（記得把 <code>sbp_REPLACE_WITH_...</code> 替換成你真的 token，帳號名稱也改成你自己取的）：</p>
+<pre><code class="language-bash"># ============================================================
+# Supabase — 多帳號切換（Personal Access Tokens）
+# ------------------------------------------------------------
+# Token 來自 https://supabase.com/dashboard/account/tokens
+#
+#   sb-a              # 切到 cli-work
+#   sb-b              # 切到 cli-personal
+#   sb-c              # 切到 cli-marketing
+#   sb-who            # 查當前身份 + projects list
+#   sb-clear          # 清空當前 session 的 token
+#
+# 切換是 per-shell 的：不同 terminal 視窗可以切到不同帳號。
+# ============================================================
+
+# Helper：設 terminal 分頁標題。ESC ]0; ... BEL 是 xterm / Terminal.app / iTerm2
+# 都支援的視窗 + 分頁標題控制碼。
+_sb_set_title() { print -Pn "\e]0;[$1] %n — %~\a"; }
+
+sb-a() {
+  export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-work_TOKEN"
+  _sb_set_title "cli-work"
+  echo "→ Supabase switched to: cli-work"
+}
+
+sb-b() {
+  export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-personal_TOKEN"
+  _sb_set_title "cli-personal"
+  echo "→ Supabase switched to: cli-personal"
+}
+
+sb-c() {
+  export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-marketing_TOKEN"
+  _sb_set_title "cli-marketing"
+  echo "→ Supabase switched to: cli-marketing"
+}
+
+# 顯示當前使用哪個 token + 列出該帳號下的 projects
+sb-who() {
+  if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+    echo "→ No SUPABASE_ACCESS_TOKEN in shell. Falling back to ~/.supabase/access-token (supabase login)."
+  else
+    echo "→ Active token: ${SUPABASE_ACCESS_TOKEN:0:12}…${SUPABASE_ACCESS_TOKEN: -4}"
+  fi
+  echo "→ Projects visible to this identity:"
+  supabase projects list 2&gt;&amp;1 | head -20
+}
+
+# 清掉目前 shell 的 token（不影響 ~/.supabase/access-token）
+sb-clear() {
+  unset SUPABASE_ACCESS_TOKEN
+  print -Pn "\e]0;%n — %~\a"     # 清掉 [cli-xxx] 標題前綴
+  echo "→ Cleared SUPABASE_ACCESS_TOKEN from this shell."
+}
+
+# ------------------------------------------------------------
+# 自動根據當前資料夾切換 Supabase 身份（chpwd hook）
+# ------------------------------------------------------------
+_sb_auto_switch() {
+  case "$PWD" in
+    # cli-work — 把這個帳號下的 repo 路徑模式寫在這
+    */work-project-A|*/work-project-A/*|*/work-project-B|*/work-project-B/*)
+      export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-work_TOKEN"
+      _sb_set_title "cli-work"
+      ;;
+    # cli-personal
+    */personal-project-A|*/personal-project-A/*)
+      export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-personal_TOKEN"
+      _sb_set_title "cli-personal"
+      ;;
+    # cli-marketing
+    */marketing-project|*/marketing-project/*)
+      export SUPABASE_ACCESS_TOKEN="sbp_REPLACE_WITH_cli-marketing_TOKEN"
+      _sb_set_title "cli-marketing"
+      ;;
+  esac
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _sb_auto_switch
+_sb_auto_switch  # 開 terminal 時立刻對當前資料夾跑一次
+</code></pre>
+<p>存檔後：</p>
+<pre><code class="language-bash">source ~/.zshrc    # 或直接開新 terminal 分頁
+</code></pre>
+<hr/>
+<h3 id="Step-3驗證">Step 3：驗證</h3>
+<pre><code class="language-bash">sb-a                         # 切到 Account A
+sb-who                       # 會列出該帳號可見的所有 projects
+</code></pre>
+<p>如果看到正確的 projects 清單，就設定成功。</p>
+<p>切到其他帳號：</p>
+<pre><code class="language-bash">sb-b
+sb-who
+</code></pre>
+<hr/>
+<h3 id="Step-4綁定每個-repo-到對應的-project">Step 4：綁定每個 repo 到對應的 project</h3>
+<p>這步驟讓 repo 知道自己對應哪個 Supabase project，以後下指令可以用 <code>--linked</code> 簡寫，不用每次記 project ID。</p>
+<p>對每個 repo 做一次：</p>
+<pre><code class="language-bash">cd &lt;repo 路徑&gt;
+sb-a                                                    # 切到 repo 所屬的帳號
+supabase link --project-ref &lt;project-reference-id&gt;
+</code></pre>
+<p><code>project-reference-id</code> 是 20 字元字串，從 <code>supabase projects list</code> 的 <strong>REFERENCE ID</strong> 欄位複製。</p>
+<p><strong>記得把 <code>supabase/.temp/</code> 加進 <code>.gitignore</code></strong>（link 會在 repo 建立這個資料夾暫存 link 狀態，不應 commit）：</p>
+<pre><code class="language-bash">echo "" &gt;&gt; .gitignore
+echo "# Supabase CLI (local link cache — not for commit)" &gt;&gt; .gitignore
+echo "supabase/.temp/" &gt;&gt; .gitignore
+</code></pre>
+
+<h2 id="使用方式">使用方式</h2>
+<h3 id="一次切換一個-terminal">一次切換一個 terminal</h3>
+<pre><code class="language-bash">sb-a                                         # 切帳號
+supabase projects list                       # 看該帳號能看到的 projects
+supabase gen types typescript --linked       # 對當前 repo 綁定的 project 產生 types
+</code></pre>
+<h3 id="三個-terminal-同時用三個帳號">三個 terminal 同時用三個帳號</h3>
+<p>每個 terminal 視窗/分頁<strong>獨立</strong>，環境變數互不影響：</p>
+<pre><code>┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+│ Terminal 1       │  │ Terminal 2       │  │ Terminal 3       │
+│                  │  │                  │  │                  │
+│ $ sb-a           │  │ $ sb-b           │  │ $ sb-c           │
+│   → cli-work     │  │   → cli-personal │  │   → cli-marketing│
+│                  │  │                  │  │                  │
+│ TOKEN=sbp_aa...  │  │ TOKEN=sbp_bb...  │  │ TOKEN=sbp_cc...  │
+└──────────────────┘  └──────────────────┘  └──────────────────┘
+      獨立                   獨立                   獨立
+</code></pre>
+<h3 id="進-repo-自動切換">進 repo 自動切換</h3>
+<p>如果你在 Step 2 有設定 <code>_sb_auto_switch</code>（chpwd hook），那以後 <strong><code>cd</code> 進任何一個 linked repo，自動切到對的帳號</strong>：</p>
+<pre><code class="language-bash">cd ~/Projects/work-project-A     # → 自動切到 cli-work，標題變 [cli-work]
+cd ~/Projects/marketing-project  # → 自動切到 cli-marketing，標題變 [cli-marketing]
+cd ~                             # → 身份不變（不在 linked repo）
+</code></pre>
+<p>Terminal 分頁標題會即時顯示當前身份，不會搞錯。</p>
+<h3 id="常用指令">常用指令</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>動作</th>
+<th>指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切帳號</td>
+<td><code>sb-a</code> / <code>sb-b</code> / <code>sb-c</code></td>
+</tr>
+<tr>
+<td>查當前身份</td>
+<td><code>sb-who</code></td>
+</tr>
+<tr>
+<td>清當前 session 身份</td>
+<td><code>sb-clear</code></td>
+</tr>
+<tr>
+<td>列出可見 projects</td>
+<td><code>supabase projects list</code></td>
+</tr>
+<tr>
+<td>產生 DB types</td>
+<td><code>supabase gen types typescript --linked &gt; types.ts</code></td>
+</tr>
+<tr>
+<td>查 migrations</td>
+<td><code>supabase migration list</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="附錄免費方案-7-天閒置會被-pause">附錄：免費方案 7 天閒置會被 pause</h2>
+<p>Supabase 免費方案如果 <strong>7 天內沒有任何 API 請求</strong>，project 會進入 paused 狀態。被 pause 的 project 無法操作，要到 Dashboard 按 Restore 才能恢復（通常幾分鐘）。</p>
+<p><strong>什麼算「活動」</strong>：任何 API call（REST、GraphQL、Realtime）、auth 事件、DB query 都算。</p>
+<h3 id="防止-pause-的三種方案">防止 pause 的三種方案</h3>
+<p><strong>方案 A：Vercel Cron 每日打一次 API</strong></p>
+<p>如果 project 已有 Vercel 部署，<code>vercel.json</code> 加 cron：</p>
+<pre><code class="language-json">{
+  "crons": [{ "path": "/api/ping", "schedule": "0 0 */3 * *" }]
+}
+</code></pre>
+<p><code>/api/ping</code> 寫一個最小的 DB query（例如 <code>SELECT 1</code>），每 3 天自動打一次就保活。</p>
+<p><strong>方案 B：GitHub Actions 集中管理多 project</strong></p>
+<p>用一個 repo 跑 cron workflow，對多個 project 依序打 API：</p>
+<pre><code class="language-yaml"># .github/workflows/keepalive.yml
+on:
+  schedule:
+    - cron: '0 0 */3 * *'
+jobs:
+  ping:
+    steps:
+      - run: |
+          curl "https://$P1.supabase.co/rest/v1/..." -H "apikey: $KEY1"
+          curl "https://$P2.supabase.co/rest/v1/..." -H "apikey: $KEY2"
+</code></pre>
+<p><strong>方案 C：Supabase 內建 pg_cron（最乾淨）</strong></p>
+<p>免費方案也支援 <code>pg_cron</code> 擴充，直接在 DB 排程：</p>
+<pre><code class="language-sql">-- 在 Supabase SQL Editor 執行
+create extension if not exists pg_cron;
+
+select cron.schedule(
+  'keepalive',
+  '0 0 */3 * *',         -- 每 3 天跑一次
+  $$ select 1; $$        -- 最小 query
+);
+</code></pre>
+<p>完全不用外部服務，每個 project 各自跑一次這個 SQL 就好。</p>
+<h3 id="推薦">推薦</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Project 性質</th>
+<th>推薦方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 Vercel 部署 + 日常有活動（如每日 cron）</td>
+<td><strong>不用做</strong>（已有活動）</td>
+</tr>
+<tr>
+<td>靜態/低流量專案</td>
+<td><strong>方案 C</strong>（pg_cron）最省事</td>
+</tr>
+<tr>
+<td>想集中管理多個</td>
+<td><strong>方案 B</strong>（GitHub Actions）</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="進階提升安全性">進階：提升安全性</h2>
+<p>如果你的 dotfile（<code>~/.zshrc</code>）會備份到 git / 雲端，把 token 明文寫在裡面不夠安全。這時改用 <strong>macOS Keychain</strong>：</p>
+<pre><code class="language-bash"># 存 token 到系統鑰匙圈
+security add-generic-password -a "$USER" -s "sb-work" -w "sbp_aaaa..."
+security add-generic-password -a "$USER" -s "sb-personal" -w "sbp_bbbb..."
+security add-generic-password -a "$USER" -s "sb-marketing" -w "sbp_cccc..."
+
+# 改寫 ~/.zshrc 的 function
+sb-a() {
+  export SUPABASE_ACCESS_TOKEN=$(security find-generic-password -a "$USER" -s "sb-work" -w)
+  _sb_set_title "cli-work"
+  echo "→ cli-work"
+}
+# sb-b / sb-c 同樣改寫
+</code></pre>
+<p>這樣 <code>~/.zshrc</code> 不含任何 token 字串，安全很多。</p>
+
+<h2 id="總結">總結</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>關鍵要點</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多帳號靠 <code>SUPABASE_ACCESS_TOKEN</code> 環境變數</td>
+<td>每個 terminal 獨立</td>
+</tr>
+<tr>
+<td>Personal Access Token 到 dashboard 拿</td>
+<td>一次只顯示，務必存好</td>
+</tr>
+<tr>
+<td><code>supabase link</code> 綁定 repo</td>
+<td>以後用 <code>--linked</code> 簡寫</td>
+</tr>
+<tr>
+<td><code>supabase/.temp/</code> 要 gitignore</td>
+<td>避免誤 commit 本機 cache</td>
+</tr>
+<tr>
+<td><code>chpwd</code> hook 自動切換</td>
+<td>進 repo 不用手動切</td>
+</tr>
+<tr>
+<td>Terminal title 顯示身份</td>
+<td>多分頁時避免搞錯</td>
+</tr>
+<tr>
+<td>7 天閒置會 pause</td>
+<td>用 pg_cron 或 Vercel cron 保活</td>
+</tr>
+</tbody>
+</table></div>
+<p>這套設定大約 15 分鐘可以完成，之後多帳號切換完全無感。</p>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+</body>
+</html>
