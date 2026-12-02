@@ -55,8 +55,8 @@ OAuth Client ID 是讓你的網站可以顯示「Sign in with Google」按鈕的
 
 | 項目 | 說明 |
 |------|------|
-| 是否為 secret | ❌ 不是。Client ID 會出現在前端程式碼中，本來就是公開的 |
-| 後端也需要嗎？ | ✅ 後端驗證 ID Token 時，需要知道 Client ID 來確認 token 是發給你的應用 |
+| 是否為 secret | :no: 不是。Client ID 會出現在前端程式碼中，本來就是公開的 |
+| 後端也需要嗎？ | :ok: 後端驗證 ID Token 時，需要知道 Client ID 來確認 token 是發給你的應用 |
 | 白名單怎麼做？ | 白名單不在 Google 設定，是我們自己在後端用 `ALLOWED_EMAILS` 環境變數控制 |
 
 ---
@@ -104,9 +104,9 @@ Service Account 是一個「機器人帳號」，有自己的 email 地址和 pr
 
 | 項目 | 說明 |
 |------|------|
-| 是否為 secret | ✅ 是！private key 等同密碼，外洩就等於任何人都能讀寫你的 Sheet |
-| 跟使用者有關嗎？ | ❌ 完全無關。Service Account 是伺服器對伺服器的認證 |
-| 需要使用者授權嗎？ | ❌ 不需要。只要 Sheet 有共用給 Service Account email 就能存取 |
+| 是否為 secret | :ok: 是！private key 等同密碼，外洩就等於任何人都能讀寫你的 Sheet |
+| 跟使用者有關嗎？ | :no: 完全無關。Service Account 是伺服器對伺服器的認證 |
+| 需要使用者授權嗎？ | :no: 不需要。只要 Sheet 有共用給 Service Account email 就能存取 |
 
 ---
 
@@ -118,7 +118,7 @@ OAuth Client ID 和 Service Account 是**完全獨立**的兩套機制，互不�
 |---|---|---|
 | 誰在用 | 使用者（前端瀏覽器） | 伺服器（後端 API） |
 | 做什麼 | 驗證「這個人是誰」 | 讀寫 Google Sheet |
-| 是否 secret | ❌ 公開的 | ✅ 絕對保密 |
+| 是否 secret | :no: 公開的 | :ok: 絕對保密 |
 | 在哪裡設定 | Credentials → OAuth | IAM → Service Accounts |
 
 它們搭配起來的效果：

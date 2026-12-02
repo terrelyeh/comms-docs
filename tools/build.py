@@ -6,6 +6,7 @@
 需要：  pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml
 輸出檔名、網址和原本一樣（<name>.html）。改內容請改 <name>.md，再重新跑這支。
 樣式在 assets/doc/doc.css（版面寬度：--content-width）和 assets/doc/site.css（主色等）。
+內容與介面不使用 emoji；需要圖示時用 tools/icons.py 的 Font Awesome Free 內嵌 SVG。
 """
 import html, json, re, subprocess, sys
 from pathlib import Path
@@ -14,9 +15,15 @@ from markdown_it import MarkdownIt
 from mdit_py_plugins.tasklists import tasklists_plugin
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tools.icons import svg, SHORTCODES
+
 SITE = 'Comms Docs'
 PAGES = json.loads((ROOT / 'tools' / 'pages.json').read_text())
 BY_FILE = {p['file']: p for p in PAGES}
+FA_ATTR = ('<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com '
+           'License: https://fontawesome.com/license/free '
+           '(Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->')
 
 FONTS = ('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700'
          '&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700'
@@ -73,10 +80,35 @@ def parse_meta(lines):
     return meta
 
 
-CALL = [('⚠', 'caution', '注意'), ('🚨', 'caution', '注意'), ('❗', 'caution', '注意'),
-        ('💡', 'note', '說明'), ('ℹ', 'note', '說明'), ('📌', 'note', '說明'),
-        ('✅', 'tip', '提示'), ('👍', 'tip', '提示'),
-        ('❌', 'dont', '不要'), ('🚫', 'dont', '不要'), ('⛔', 'dont', '不要')]
+# Blockquote prefixes in the Markdown (no emoji). First match wins.
+CALL = [
+    (r'^(注意|警告)[:：]?\s*', 'caution', '注意', 'triangle-exclamation'),
+    (r'^(說明|備註|補充)[:：]?\s*', 'note', '說明', 'circle-info'),
+    (r'^(提示|建議|附帶說明)[:：]?\s*', 'tip', '提示', 'circle-check'),
+    (r'^(不要|不可|禁止)[:：]?\s*', 'dont', '不要', 'circle-xmark'),
+]
+
+SC_RE = re.compile(r':(ok|no|green|yellow|red|auto|user|wait):')
+
+
+def expand_shortcodes(root, soup):
+    """Turn :ok: / :no: / :green: … in text nodes into inline SVG (skip code)."""
+    nodes = [n for n in root.find_all(string=True)
+             if SC_RE.search(str(n)) and getattr(n.parent, 'name', None) not in ('code', 'pre', 'script')]
+    for node in nodes:
+        text = str(node)
+        last = 0
+        for m in SC_RE.finditer(text):
+            if m.start() > last:
+                node.insert_before(text[last:m.start()])
+            name, css, label = SHORTCODES[m.group(1)]
+            tag = BeautifulSoup(svg(name, css=css, label=label), 'html.parser').svg
+            node.insert_before(tag)
+            last = m.end()
+        if last < len(text):
+            node.insert_before(text[last:])
+        node.extract()
+
 
 
 def convert(body_html, name, headings_md):
@@ -130,20 +162,26 @@ def convert(body_html, name, headings_md):
     for bq in root.find_all('blockquote'):
         first = bq.find('p')
         txt = first.get_text() if first else ''
-        kind = None
-        for emo, k, label in CALL:
-            if txt.startswith(emo):
-                kind, lab = k, label
-                # 去掉開頭 emoji（含變體選擇字元）
-                for node in first.descendants:
-                    if isinstance(node, str) and node.strip():
-                        node.replace_with(re.sub(r'^[^\w\s*「（(\[]*\uFE0F?\s*', '', str(node), count=1))
-                        break
-                break
+        kind = lab = ic = None
+        for pat, k, label, icname in CALL:
+            m = re.match(pat, txt)
+            if not m:
+                continue
+            kind, lab, ic = k, label, icname
+            # Strip the matched prefix (注意：/說明：/…) from the start of the first paragraph.
+            for node in first.descendants:
+                if isinstance(node, str) and node.strip():
+                    s = str(node)
+                    node.replace_with(re.sub(r'^[\s]*' + re.escape(m.group(1)) + r'[:：]?[\s]*', '', s, count=1))
+                    break
+            break
         div = soup.new_tag('div')
         if kind:
             div['class'] = ['callout', kind]
-            t = soup.new_tag('p', **{'class': 'callout-t'}); t.string = lab; div.append(t)
+            title = soup.new_tag('p', **{'class': 'callout-t'})
+            title.append(BeautifulSoup(svg(ic, label=lab), 'html.parser').svg)
+            title.append(' ' + lab)
+            div.append(title)
         else:
             div['class'] = ['note']
         for c in list(bq.children):
@@ -157,6 +195,7 @@ def convert(body_html, name, headings_md):
         for inp in ul.find_all('input'):
             if inp.has_attr('disabled'):
                 del inp['disabled']
+    expand_shortcodes(root, soup)
     return root, soup
 
 
@@ -203,6 +242,7 @@ def render_page(path: Path):
 <title>{html.escape(title)} — {SITE}</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="color-scheme" content="light dark">
+{FA_ATTR}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -245,9 +285,10 @@ def render_index():
     for g in ['AI 顧問與 Agent', '行銷工具操作指南', '工具開發與部署']:
         cards = []
         for p in [x for x in PAGES if x['group'] == g]:
-            star = '<span class="star">★ 從這開始</span>' if p['start'] else ''
+            star = ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
+                    + ' 從這開始</span>') if p['start'] else ''
             cards.append(f'''<a class="card-link" href="{p['file']}">
-  <span class="ico" aria-hidden="true">{p['icon']}</span>{star}
+  <span class="ico">{svg(p['icon'])}</span>{star}
   <h3 class="t">{html.escape(p['title'])}</h3>
   <p class="d">{html.escape(p['desc'])}</p>
   <p class="m">{html.escape(p['date'])}</p>
@@ -261,6 +302,7 @@ def render_index():
 <title>{SITE} — 工作溝通文件彙整</title>
 <meta name="description" content="工作溝通文件彙整：AI 顧問與 Agent、行銷工具操作指南、工具開發與部署。">
 <meta name="color-scheme" content="light dark">
+{FA_ATTR}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">

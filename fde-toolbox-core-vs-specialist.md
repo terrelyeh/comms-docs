@@ -40,7 +40,7 @@ Claude Code 是 session 式、Paperclip 是駕駛艙。Hermes 補的是 **① 24
 |---|---|
 | 內容量很大的客戶 | 近乎開箱即用的內容工廠 |
 | 要 podcast/影片/簡報 | 用它的 NotebookLM 整合 |
-| ⭐ 只借它的 MCP(最實際) | 把 `trend-pulse`/`notebooklm`/`cf-browser` 插進客戶 Paperclip 的 Content agent,不用整個 App |
+| 只借它的 MCP（最實際） | 把 `trend-pulse`/`notebooklm`/`cf-browser` 插進客戶 Paperclip 的 Content agent,不用整個 App |
 | Threads 經營 | 原生支援發布 |
 
 **觸發訊號**:客戶內容/社群/影片導向 → 優先「借 MCP」而非用整套。

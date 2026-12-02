@@ -69,11 +69,11 @@ requested → in-progress → delivered → closed
 ## 實證(dogfood,2026-06-07)
 
 在 Claude Code 上實際跑過一輪(EnGenius 情境,主題:中小企業 WiFi 佈建指南):
-- 黑板全程唯一事實來源,每職能只寫自己 section ✅
-- handoff HO-0007 走完 requested → in-progress → delivered → closed ✅
-- RACI 邊界守住:Organic 沒自己做圖、Creative 只交付不發布 ✅
-- **真實產物**:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 ✅
-- 審批關卡守住:文章卡在「待核可」,人類核可前不發布 ✅
+- 黑板全程唯一事實來源,每職能只寫自己 section :ok:
+- handoff HO-0007 走完 requested → in-progress → delivered → closed :ok:
+- RACI 邊界守住:Organic 沒自己做圖、Creative 只交付不發布 :ok:
+- **真實產物**:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 :ok:
+- 審批關卡守住:文章卡在「待核可」,人類核可前不發布 :ok:
 
 ![dogfood 跑出的部落格主視覺:暖中性底、teal 訊號波、無純黑](assets/coordination-dogfood-hero.png "↑ 這張主視覺是「Organic 開 handoff → Creative 用 nanobanana 接單 → Organic 收回嵌入」整條協調流程跑出來的真實產物。色彩吃中品牌(暖中性 / teal / 無純黑 / 無紫色)。")
 

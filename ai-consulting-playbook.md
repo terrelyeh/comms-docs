@@ -84,7 +84,7 @@
 
 ---
 
-## 6. Obsidian 對應(你的顧問底稿 ↔ Paperclip)
+## 6. Obsidian 對應(你的顧問底稿  /  Paperclip)
 
 ```
 工作/顧問/客戶X/
@@ -93,7 +93,7 @@
        ├── 00-品牌核心/  = agent KB ─┐
        └── skills/       = 客製職能 ─┼─→ 餵/import ─→ Paperclip company「客戶X」
 ```
-- 一個 vault 多資料夾(別每客戶開獨立 vault);**Paperclip company ↔ 顧問/客戶X ↔ company skill library**
+- 一個 vault 多資料夾(別每客戶開獨立 vault);**Paperclip company  /  顧問/客戶X  /  company skill library**
 - 觸發:「新增顧問客戶:X」(Tier 1/2)/「把 X 升級成 AI 部門」(Tier 3)
 
 ---
@@ -122,5 +122,5 @@
 
 ## 9. 現在的進度 & 下一步
 
-- ✅ 已驗:輕量協調閉環(dogfood)、Paperclip live 跑通(EnGenius + Organic Growth skill)、Obsidian 顧問體系 + 模組
-- ▶️ 下一步:① 多職能 dogfood 跑完整閉環 ② 接第一個外部 Tier 3 客戶 ③ 把 demo/代營運搬上 VPS
+- :ok: 已驗:輕量協調閉環(dogfood)、Paperclip live 跑通(EnGenius + Organic Growth skill)、Obsidian 顧問體系 + 模組
+-  下一步:① 多職能 dogfood 跑完整閉環 ② 接第一個外部 Tier 3 客戶 ③ 把 demo/代營運搬上 VPS

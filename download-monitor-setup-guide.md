@@ -107,10 +107,10 @@ GA4 有收到 `file_download` 事件（三月份約 1.4K 次），但 **file_nam
 6. 回到下載頁面，把原本的 S3 直連替換成：`https://www.engeniustech.com/?download={ID}`
 7. 用**無痕視窗測試**，確認能下載且計數有 +1
 
-> ⚠️ **只做想追蹤的檔案就好**
+> **注意：** 只做想追蹤的檔案就好
 > 不需要把所有下載都搬進來。建議先做最新版（v1.8.8）的 Windows + Linux 即可。
 
-> 💡 **Linux wget 指令的限制**
+> **說明：** Linux wget 指令的限制
 > Linux 區域顯示的是 `wget` 指令，使用者在終端執行不經過瀏覽器。Download Monitor 和 GA4 都無法追蹤這種行為，除非把 wget URL 也換成追蹤連結。
 
 ---

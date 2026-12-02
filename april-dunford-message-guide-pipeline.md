@@ -171,10 +171,10 @@ Render skill 產出的每個產品頁面是 4 個 tab：
 
 | Tab | 內容 | 受眾 |
 |---|---|---|
-| 📄 **Input** | PM Brief 原文（含 Google Doc URL）+ optional HQ Guide | PMM / PM 追溯起點 |
-| 📊 **Diagnostic** | Phase 3.5 異常診斷（條件出現） | 內部 audit |
-| 🔧 **Internal** | narrative.html 完整推理（折疊預設關閉，含內部術語警告） | PMM 學習 / 將來複用 |
-| 🌐 **Outbound** ★ | 對外文件（default active）| 通路 / 業務 / PR / SI |
+| **Input** | PM Brief 原文（含 Google Doc URL）+ optional HQ Guide | PMM / PM 追溯起點 |
+| **Diagnostic** | Phase 3.5 異常診斷（條件出現） | 內部 audit |
+| **Internal** | narrative.html 完整推理（折疊預設關閉，含內部術語警告） | PMM 學習 / 將來複用 |
+| **Outbound**（預設） | 對外文件（default active）| 通路 / 業務 / PR / SI |
 
 設計理念：**每個產品自成一頁，含完整 pipeline trace**。
 - 通路 / 業務 / PR → default 看 Tab 4
@@ -185,7 +185,7 @@ Render skill 產出的每個產品頁面是 4 個 tab：
 
 ## 八、什麼情境適合用
 
-### ✅ 很適合
+### 很適合
 
 - B2B 科技產品（特別是 SaaS、網通、企業軟硬體）
 - 產品功能多、不知道怎麼講重點
@@ -194,7 +194,7 @@ Render skill 產出的每個產品頁面是 4 個 tab：
 - 定價上不去、覺得被當 commodity
 - 跨團隊（PM / PMM / 業務 / PR）訊息不一致
 
-### ⚠️ 不太適合
+### 不太適合
 
 - 純 B2C 大眾消費品（情感品牌驅動為主）
 - 還沒有產品、還沒有客戶的早期構想階段
@@ -223,7 +223,7 @@ Render skill 產出的每個產品頁面是 4 個 tab：
 | Stage 2 Build | 30-45 分鐘 | `message-guide-content.md`（Part A-E） |
 | Stage 3 Render | 5-10 分鐘 | Multi-tab HTML + metadata JSON + Vercel 上線 |
 
-每個 stage 之間都有 🔴 確認點，要 PMM / Lulu 拍板才往下走。
+每個 stage 之間都有確認點，要 PMM / Lulu 拍板才往下走。
 
 ---
 
@@ -253,10 +253,10 @@ Tab 4 (Outbound) 是 default active，**通路打開就看到對外清版**。Ta
 
 ## 十一、相關連結
 
-- 📦 GitHub repo：`terrelyeh/product-message-guide`（含 4 個 skill + context + examples）
-- 🌐 內部成品站：`eg-message-guide.vercel.app`（密碼保護）
-- 🌐 方法論說明站：`message-guide-methodology.vercel.app`（Lulu 維護）
-- 📚 推薦閱讀：April Dunford《Obviously Awesome》、《Sales Pitch》
+- GitHub repo：`terrelyeh/product-message-guide`（含 4 個 skill + context + examples）
+- 內部成品站：`eg-message-guide.vercel.app`（密碼保護）
+- 方法論說明站：`message-guide-methodology.vercel.app`（Lulu 維護）
+- 推薦閱讀：April Dunford《Obviously Awesome》、《Sales Pitch》
 
 ---
 

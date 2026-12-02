@@ -31,14 +31,14 @@ AI agent 的編制不該複製人類組織圖。用三個準則切分,編制自�
 
 ```
 Paperclip(治理層:org chart / 預算上限 / 審批 / 稽核)
-   ├── 策略 & 產品行銷   Hermes + 定位 skills(大腦)
-   ├── Organic Growth   Hermes + SEO/內容 skills + Ahrefs/Search Console MCP
-   ├── Paid / Demand Gen Hermes + 廣告 skills(預算上限由 Paperclip 鎖)
-   ├── Lifecycle / CRM   Hermes + email/自動化 skills + HubSpot/Klaviyo MCP
-   ├── Creative Studio   Hermes + 文案/視覺/影片 skills + Canva/Remotion MCP
-   └── Analytics & Ops   Hermes + 報表 skills + GA/Amplitude/Supermetrics MCP
-            ▲
-   行銷總監(human):最終審核、人類把關
+ ├── 策略 & 產品行銷 Hermes + 定位 skills(大腦)
+ ├── Organic Growth Hermes + SEO/內容 skills + Ahrefs/Search Console MCP
+ ├── Paid / Demand Gen Hermes + 廣告 skills(預算上限由 Paperclip 鎖)
+ ├── Lifecycle / CRM Hermes + email/自動化 skills + HubSpot/Klaviyo MCP
+ ├── Creative Studio Hermes + 文案/視覺/影片 skills + Canva/Remotion MCP
+ └── Analytics & Ops Hermes + 報表 skills + GA/Amplitude/Supermetrics MCP
+ ▲
+ 行銷總監(human):最終審核、人類把關
 ```
 
 | 層 | 角色 | 工具 |
@@ -72,14 +72,14 @@ Paperclip(治理層:org chart / 預算上限 / 審批 / 稽核)
 | 排程 | 每週 SEO 巡檢 + 選題(Hermes cron) |
 | 備註 | SEO 與 Content 合併,避免「內容行事曆誰擁有」打架 |
 
-### 3. Paid / Demand Gen — 最高風險職能 🚨
+### 3. Paid / Demand Gen — 最高風險職能
 | 欄位 | 內容 |
 |---|---|
 | 職責 | 付費搜尋/社群、受眾、出價策略**建議**、A/B、需求開發 campaign |
 | Skills | `campaign-plan`、自建 ad-copy / audience-research |
 | MCP | Supermetrics、Meta / Google Ads(**唯讀報表**) |
 | 輸入 → 輸出 | 目標 / 預算上限 / 受眾 → 廣告文案、受眾建議、出價建議、成效分析 |
-| 審批點 | 🚨 **實際投放 / 動用預算一律人類執行**;agent 只給建議。Paperclip 鎖月預算上限 |
+| 審批點 | **實際投放 / 動用預算一律人類執行**;agent 只給建議。Paperclip 鎖月預算上限 |
 
 ### 4. Lifecycle / CRM — owned audience 經營
 | 欄位 | 內容 |
@@ -124,7 +124,7 @@ Paperclip(治理層:org chart / 預算上限 / 審批 / 稽核)
 | 社群素材(圖/影片) | – | **A** | – | – | R | – | – |
 | SEO 技術 / on-page | – | **A** | – | – | – | C | – |
 | 付費廣告(受眾/文案/出價建議) | C | – | **A** | – | C | I | – |
-| 廣告投放 / 動用預算 🚨 | – | – | R | – | – | I | **A** |
+| 廣告投放 / 動用預算（高風險） | – | – | R | – | – | I | **A** |
 | Email / nurture(分群·發送) | – | – | – | **A** | C | I | – |
 | 素材設計(文案/視覺/影片) | – | C | C | C | **A** | – | – |
 | UTM / 追蹤規範 | I | C | C | C | – | **A** | – |
@@ -155,21 +155,21 @@ FDE 賣法:**baseline 給 6,Discovery 後依客戶縮放**(小客戶合併、大
 
 ```
 策略 & 產品行銷(大腦:定位 + 目標拆解 + 派 brief)
-        │  定位卡 / Message Guide(品牌單一事實來源)
-   ┌────┼─────────────────┬───────────────┐
-   ▼    ▼                 ▼               ▼
-Organic Growth      Paid/Demand Gen   Lifecycle/CRM
-(SEO+內容+社群)      (付費·預算)        (email·自動化·留存)
-   └────────┬──────────────┴───────────────┘
-            │  共用 creative brief
-            ▼
-     Creative Studio(文案 / 視覺 / 影片 → 供應全部門)
-            │
-            ▼
-   Analytics & MarTech Ops(統一量測 · 歸因 · UTM 治理)
-            │  成效回饋
-            ▼
-     策略 & 產品行銷(迭代定位)◀── 閉環
+ │ 定位卡 / Message Guide(品牌單一事實來源)
+ ┌────┼─────────────────┬───────────────┐
+ ▼ ▼ ▼ ▼
+Organic Growth Paid/Demand Gen Lifecycle/CRM
+(SEO+內容+社群) (付費·預算) (email·自動化·留存)
+ └────────┬──────────────┴───────────────┘
+ │ 共用 creative brief
+ ▼
+ Creative Studio(文案 / 視覺 / 影片 → 供應全部門)
+ │
+ ▼
+ Analytics & MarTech Ops(統一量測 · 歸因 · UTM 治理)
+ │ 成效回饋
+ ▼
+ 策略 & 產品行銷(迭代定位)←── 閉環
 ```
 
 ---
@@ -182,7 +182,7 @@ Organic Growth      Paid/Demand Gen   Lifecycle/CRM
 - **immutable audit log**:所有決策與 tool call 可追溯
 - **品牌單一事實來源**:全部產出吃同一份 message guide + `.impeccable`
 
-### ⚠️ 幫別人建,特別要顧的紅線
+### 幫別人建,特別要顧的紅線
 1. **花錢 / 投放絕不自動化** — 一律走人類審批,合約寫清責任歸屬。
 2. **資料與密鑰隔離** — 每客戶獨立部署,各自 API key 走 secrets 管理。
 3. **成熟度風險** — 工具都還新,先 pilot 一個職能再擴成整個部門。

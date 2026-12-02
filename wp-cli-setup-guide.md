@@ -52,9 +52,9 @@ sudo mv wp-cli.phar /usr/local/bin/wp
 wp --version
 ```
 
-> 💡 **前置需求：** PHP 7.4 以上版本，且 WordPress 已安裝並可正常運作。
+> **說明：** 前置需求：PHP 7.4 以上版本，且 WordPress 已安裝並可正常運作。
 
-> ⚠️ **注意：** 如果 WordPress 安裝在非標準路徑，執行 WP-CLI 指令時請務必加上 `--path=/your/wp/path` 參數。
+> **注意：** 如果 WordPress 安裝在非標準路徑，執行 WP-CLI 指令時請務必加上 `--path=/your/wp/path` 參數。
 
 ### 2-2 建立 SSH 使用者（建議）
 
@@ -105,7 +105,7 @@ wp core version
 wp plugin list
 ```
 
-> ✅ 如果兩個指令都能正常輸出結果，表示伺服器端設定完成。請對所有 5 台伺服器重複以上步驟。
+> :ok: 如果兩個指令都能正常輸出結果，表示伺服器端設定完成。請對所有 5 台伺服器重複以上步驟。
 
 ---
 
@@ -176,7 +176,7 @@ Host site-e
     Port 22
 ```
 
-> ⚠️ **重要提醒：**
+> **注意：** 重要提醒：
 > - 將 `HostName` 替換為實際的 IP 位址或網域名稱
 > - 將 `User` 替換為實際的 SSH 使用者名稱
 > - `Port` 通常是 22，如果不同請向工程師確認

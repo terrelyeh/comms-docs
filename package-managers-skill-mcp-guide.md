@@ -76,7 +76,7 @@
 | JavaScript / TypeScript | npm registry | `npm` / `npx` |
 | Python | PyPI | `pip` / `uv` / `uvx` |
 
-➡️ npm 裝不了 Python 套件,pip 也裝不了 JS 套件——**兩個平行宇宙**。作者用什麼語言寫,你就用對應工具裝。
+→ npm 裝不了 Python 套件,pip 也裝不了 JS 套件——**兩個平行宇宙**。作者用什麼語言寫,你就用對應工具裝。
 
 ### 最容易誤會的點:很多 skill 根本不裝套件
 

@@ -12,7 +12,7 @@
 ```
 Company（= 一個客戶）
   ├── Agents（員工:role / budget / skills / permissions),用 Org chart + Teams 組織
-  └── Skills library（★ company 層級:每間公司各有一套)
+  └── Skills library（公司層級：每間公司各有一套)
 ```
 - 1 client = 1 Paperclip company。skills 是 company-scoped → 天然支援「每客戶客製」。
 - agent 跑在 **Claude Code adapter**(claude_local)上,Paperclip 負責治理/展示。
@@ -23,7 +23,7 @@ Company（= 一個客戶）
 
 - **Node 20+**(有 corepack,Node 自帶)
 - **git**
-- ⚠️ macOS 注意:若 `node` 裝在 `/usr/local`(系統/Homebrew),corepack 建 shim 會權限不足 → 用使用者目錄(見下)
+- **注意：** 若 `node` 裝在 `/usr/local`（系統/Homebrew），corepack 建 shim 會權限不足，請改用使用者目錄（見下）。
 
 ---
 
@@ -51,7 +51,7 @@ pnpm dev                         # 啟動 → http://127.0.0.1:3100
 
 - `onboard --yes` 會**立即啟動服務**(常駐),屬正常。
 - doctor 全綠代表:config 有效、Agent JWT、secrets、storage、DB、auth mode 都 OK。
-- ⚠️ **沒跑 onboard → 後續 agent 建不起來**(會看到 `Agent JWT missing`)。
+- **注意：** 沒跑 onboard → 後續 agent 建不起來（會看到 `Agent JWT missing`）。
 
 ## 4. 建立 Company → Agent → Task(UI:127.0.0.1:3100)
 
@@ -106,7 +106,7 @@ pnpm paperclipai skills list --company-id $CID
 ```
 你的機器 = demo 沙盒(一套共用,放範例 company 給客戶看)
 客戶機器 = 真正部署(各自 config / 資料 / 金鑰 → 天然隔離,不需多 profile)
-對應鏈:Paperclip company ↔ Obsidian「顧問/客戶X」資料夾 ↔ 該 company 的 skill library
+對應鏈:Paperclip company  /  Obsidian「顧問/客戶X」資料夾  /  該 company 的 skill library
 ```
 
 ---

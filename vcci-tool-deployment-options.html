@@ -6,6 +6,7 @@
 <title>VCCI 工具網頁化部署方案評估 — Comms Docs</title>
 <meta name="description" content="三方案比較、Mac mini 自架決定、7 個設計決策、同事使用流程">
 <meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -53,9 +54,9 @@
 <thead>
 <tr>
 <th></th>
-<th>🟢 A：PDF 收件頁</th>
-<th>🟡 B：Mac mini 自架</th>
-<th>🔴 C：完整 SaaS</th>
+<th><svg aria-label="綠" class="icon icon-circle green" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> A：PDF 收件頁</th>
+<th><svg aria-label="黃" class="icon icon-circle yellow" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> B：Mac mini 自架</th>
+<th><svg aria-label="紅" class="icon icon-circle red" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> C：完整 SaaS</th>
 </tr>
 </thead>
 <tbody>
@@ -160,7 +161,7 @@
 </ul>
 
 <h2 id="同事會怎麼使用5-個真實情境">同事會怎麼使用：5 個真實情境</h2>
-<h3 id="-情境-1日本-PM-有新產品要送">🎬 情境 1：日本 PM 有新產品要送</h3>
+<h3 id="情境-1日本-PM-有新產品要送">情境 1：日本 PM 有新產品要送</h3>
 <p>上午 9:30 收到 Test Report PDF：</p>
 <ol>
 <li>打開 <code>http://mini.office:8000</code>，Google 帳號登入</li>
@@ -172,26 +173,26 @@
 <li>9:36 收到送件完成 email（Report No. 已記錄到系統）</li>
 </ol>
 <p><strong>總時間：4 分鐘，Terrel 完全沒介入</strong></p>
-<h3 id="-情境-2業務秒查XX-可以出日本嗎">🎬 情境 2：業務秒查「XX 可以出日本嗎？」</h3>
+<h3 id="情境-2業務秒查XX-可以出日本嗎">情境 2：業務秒查「XX 可以出日本嗎？」</h3>
 <ul>
 <li>客戶詢問 → 業務打開 Vercel dashboard → 搜尋型號</li>
-<li>看 Status badge（🟢 綠色 = 可出貨 / 🟡 黃色 = 審核中 / 🔴 紅色 = 被退）</li>
+<li>看 Status badge（<svg aria-label="綠" class="icon icon-circle green" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> 綠色 = 可出貨 / <svg aria-label="黃" class="icon icon-circle yellow" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> 黃色 = 審核中 / <svg aria-label="紅" class="icon icon-circle red" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> 紅色 = 被退）</li>
 <li>20 秒搞定，不用找 Terrel、不用翻 Excel</li>
 </ul>
-<h3 id="-情境-3週五早上批次檢查審核狀態">🎬 情境 3：週五早上批次檢查審核狀態</h3>
+<h3 id="情境-3週五早上批次檢查審核狀態">情境 3：週五早上批次檢查審核狀態</h3>
 <ul>
-<li>Admin 打開 dashboard 首頁，點「🔄 Sync VCCI Status」</li>
+<li>Admin 打開 dashboard 首頁，點「Sync VCCI Status」</li>
 <li>系統 30 秒內抓回所有新核發的 Acceptance No.</li>
 <li>通過的型號自動變綠燈；有核發的會自動寄 email 通知</li>
 </ul>
-<h3 id="-情境-4VCCI-session-過期--Admin-遠端登入">🎬 情境 4：VCCI session 過期 → Admin 遠端登入</h3>
+<h3 id="情境-4VCCI-session-過期--Admin-遠端登入">情境 4：VCCI session 過期 → Admin 遠端登入</h3>
 <ul>
 <li>同事按送出 → 系統偵測到要重登，顯示「session 已過期，admin 已被通知」</li>
 <li>Terrel 手機收到 email：「有同事在等送件，請遠端登入 Mac mini」</li>
 <li>Terrel 從任何地方（捷運、家裡）用 MacBook + Tailscale 遠端 Screen Sharing 到 Mac mini</li>
 <li>5 分鐘內登入完成、服務恢復、同事的送件繼續跑</li>
 </ul>
-<h3 id="-情境-5一天要送-5-件">🎬 情境 5：一天要送 5 件</h3>
+<h3 id="情境-5一天要送-5-件">情境 5：一天要送 5 件</h3>
 <ul>
 <li>同事一次上傳 5 份 PDF</li>
 <li>系統排成 queue，逐件顯示「排隊中 / 送件中 / 等 review」</li>
@@ -259,11 +260,11 @@
 <h2 id="時程與下一步">時程與下一步</h2>
 <h3 id="現況">現況</h3>
 <ul>
-<li>✅ 三方案評估完成</li>
-<li>✅ 7 個設計決策鎖定</li>
-<li>✅ 使用者流程走過（5 個情境）</li>
-<li>✅ Phase 分階段拆解（0.5 / 1 / 2）</li>
-<li>⏳ <strong>Mac mini 8 月到貨</strong></li>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 三方案評估完成</li>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 7 個設計決策鎖定</li>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 使用者流程走過（5 個情境）</li>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> Phase 分階段拆解（0.5 / 1 / 2）</li>
+<li><svg aria-label="等待" class="icon icon-hourglass-half wait" role="img" viewbox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path d="M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64l0 11c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437l0 11c-17.7 0-32 14.3-32 32s14.3 32 32 32l32 0 256 0 32 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l0-11c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.9-67.9c30-30 46.9-70.7 46.9-113.1l0-11c17.7 0 32-14.3 32-32s-14.3-32-32-32L320 0 64 0 32 0zM96 75l0-11 192 0 0 11c0 19-5.6 37.4-16 53L112 128c-10.3-15.6-16-34-16-53zm16 309c3.5-5.3 7.6-10.3 12.1-14.9L192 301.3l67.9 67.9c4.6 4.6 8.6 9.6 12.1 14.9L112 384z" fill="currentColor"></path></svg> <strong>Mac mini 8 月到貨</strong></li>
 </ul>
 <h3 id="未來行程">未來行程</h3>
 <div class="tablewrap"><table>

@@ -6,6 +6,7 @@
 <title>Google Apps Script 七種發布形式 — Comms Docs</title>
 <meta name="description" content="Menu / Sidebar / Modal / Web App / Add-on / API Executable / Library — 差別、適用情境、決策樹">
 <meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -93,11 +94,11 @@
 <p><strong>範例</strong>（cancan 團購系統）：</p>
 <pre><code class="language-js">function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('🛒 整理團購')
-    .addItem('📊 開啟即時面板', 'showSidebar')
-    .addItem('✨ 全部重新整理', 'rebuildAll')
+    .createMenu('整理團購')
+    .addItem('開啟即時面板', 'showSidebar')
+    .addItem('全部重新整理', 'rebuildAll')
     .addSeparator()
-    .addItem('🔔 安裝即時通知', 'installTriggers')
+    .addItem('安裝即時通知', 'installTriggers')
     .addToUi();
 }
 </code></pre>
@@ -181,9 +182,9 @@ function getOpsPanelData() {
 </tr>
 <tr>
 <td>阻擋 sheet 操作</td>
-<td>❌ 不擋</td>
-<td>✅ 擋（必須關掉）</td>
-<td>❌ 不擋</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不擋</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 擋（必須關掉）</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不擋</td>
 </tr>
 <tr>
 <td>位置</td>
@@ -255,7 +256,7 @@ function getOpsPanelData() {
 <ul>
 <li>第一次用「新增部署作業」→ 取得 URL</li>
 <li>之後修改 code 要更新已部署版本，必須用「<strong>管理部署作業 → 編輯 → 新版本</strong>」</li>
-<li>⚠️ <strong>不要用「新增部署作業」</strong>（會產生新 URL，所有舊連結會壞掉）</li>
+<li><strong>注意：</strong> 不要用「新增部署作業」（會產生新 URL，所有舊連結會壞掉）</li>
 <li>URL 建議 hardcode 進 CONFIG，不要靠 <code>ScriptApp.getService().getUrl()</code> auto-detect（多 deployment 會抓錯）</li>
 </ul>
 <hr/>
@@ -418,17 +419,17 @@ function processOrder(row) {
 </thead>
 <tbody>
 <tr>
-<td>「🛒 整理團購」選單</td>
+<td>「整理團購」選單</td>
 <td>Menu</td>
 <td>觸發批次重整、安裝觸發器</td>
 </tr>
 <tr>
-<td>「📊 開啟即時面板」</td>
+<td>「開啟即時面板」</td>
 <td>Sidebar</td>
 <td>持續顯示營運狀況、搜尋客人</td>
 </tr>
 <tr>
-<td>「🤖 設定 Telegram Bot Token」</td>
+<td>「設定 Telegram Bot Token」</td>
 <td>Modal Dialog (Prompt)</td>
 <td>一次性敏感資訊輸入</td>
 </tr>
@@ -443,7 +444,7 @@ function processOrder(row) {
 <td>自動執行</td>
 </tr>
 <tr>
-<td>點訂單明細「📄 開啟」打開出貨單</td>
+<td>點訂單明細「開啟」打開出貨單</td>
 <td><strong>Web App</strong> (<code>doGet</code>)</td>
 <td>給瀏覽器訪問、客戶不需要 Google 帳號</td>
 </tr>
@@ -451,9 +452,9 @@ function processOrder(row) {
 </table></div>
 <p>cancan <strong>沒有用到</strong>的形式：</p>
 <ul>
-<li>❌ Workspace Add-on（沒打算對外發布）</li>
-<li>❌ API Executable（沒有外部系統要呼叫）</li>
-<li>❌ Library（只有一個 Apps Script 專案，沒有共用需求）</li>
+<li><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> Workspace Add-on（沒打算對外發布）</li>
+<li><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> API Executable（沒有外部系統要呼叫）</li>
+<li><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> Library（只有一個 Apps Script 專案，沒有共用需求）</li>
 </ul>
 <p>這也說明了一件事 — <strong>大部分 Apps Script 專案只需要前 4 種</strong>。後 3 種是進階情境才會用到。</p>
 

@@ -49,11 +49,11 @@ Apps Script 的學習曲線很奇怪 — 入門很簡單（綁試算表寫個函
 ```js
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('🛒 整理團購')
-    .addItem('📊 開啟即時面板', 'showSidebar')
-    .addItem('✨ 全部重新整理', 'rebuildAll')
+    .createMenu('整理團購')
+    .addItem('開啟即時面板', 'showSidebar')
+    .addItem('全部重新整理', 'rebuildAll')
     .addSeparator()
-    .addItem('🔔 安裝即時通知', 'installTriggers')
+    .addItem('安裝即時通知', 'installTriggers')
     .addToUi();
 }
 ```
@@ -135,7 +135,7 @@ function openSettings() {
 | 維度 | Sidebar | Modal | Modeless |
 |---|---|---|---|
 | 寬度 | 鎖 300px | 自由（建議 400-800px） | 自由 |
-| 阻擋 sheet 操作 | ❌ 不擋 | ✅ 擋（必須關掉） | ❌ 不擋 |
+| 阻擋 sheet 操作 | :no: 不擋 | :ok: 擋（必須關掉） | :no: 不擋 |
 | 位置 | 固定右側 | 螢幕中央 | 浮動，可拖動 |
 | 適合 | 持續工具列 | 一次性決策 / 表單 | 跟 sidebar 類似但要更寬 |
 
@@ -187,7 +187,7 @@ function doGet(e) {
 **部署注意事項**（坑點）：
 - 第一次用「新增部署作業」→ 取得 URL
 - 之後修改 code 要更新已部署版本，必須用「**管理部署作業 → 編輯 → 新版本**」
-- ⚠️ **不要用「新增部署作業」**（會產生新 URL，所有舊連結會壞掉）
+- **注意：** 不要用「新增部署作業」（會產生新 URL，所有舊連結會壞掉）
 - URL 建議 hardcode 進 CONFIG，不要靠 `ScriptApp.getService().getUrl()` auto-detect（多 deployment 會抓錯）
 
 ---
@@ -329,17 +329,17 @@ cancan 用到的所有形式，可以驗證上面的決策邏輯：
 
 | 元件 | 形式 | 為什麼用這個 |
 |---|---|---|
-| 「🛒 整理團購」選單 | Menu | 觸發批次重整、安裝觸發器 |
-| 「📊 開啟即時面板」 | Sidebar | 持續顯示營運狀況、搜尋客人 |
-| 「🤖 設定 Telegram Bot Token」 | Modal Dialog (Prompt) | 一次性敏感資訊輸入 |
+| 「整理團購」選單 | Menu | 觸發批次重整、安裝觸發器 |
+| 「開啟即時面板」 | Sidebar | 持續顯示營運狀況、搜尋客人 |
+| 「設定 Telegram Bot Token」 | Modal Dialog (Prompt) | 一次性敏感資訊輸入 |
 | 客人按下 form 送出 | Installable Trigger (`onFormSubmit`) | 自動執行 |
 | 同仁填後五碼自動同步 | Simple Trigger (`onEdit`) | 自動執行 |
-| 點訂單明細「📄 開啟」打開出貨單 | **Web App** (`doGet`) | 給瀏覽器訪問、客戶不需要 Google 帳號 |
+| 點訂單明細「開啟」打開出貨單 | **Web App** (`doGet`) | 給瀏覽器訪問、客戶不需要 Google 帳號 |
 
 cancan **沒有用到**的形式：
-- ❌ Workspace Add-on（沒打算對外發布）
-- ❌ API Executable（沒有外部系統要呼叫）
-- ❌ Library（只有一個 Apps Script 專案，沒有共用需求）
+- :no: Workspace Add-on（沒打算對外發布）
+- :no: API Executable（沒有外部系統要呼叫）
+- :no: Library（只有一個 Apps Script 專案，沒有共用需求）
 
 這也說明了一件事 — **大部分 Apps Script 專案只需要前 4 種**。後 3 種是進階情境才會用到。
 

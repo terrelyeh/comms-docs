@@ -41,3 +41,18 @@ pre { overflow-x: auto; }
 
 /* 刊頭資訊（建立日期、目的…）不截斷：這些文件的「目的」「更新紀錄」常常超過兩行，全部要看得到 */
 header dl.spec dd { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+
+/* Font Awesome Free inline SVG icons (see tools/icons.py and FONT-AWESOME-LICENSE.txt) */
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; flex: none; }
+.ico { display: inline-flex; color: var(--brand); }
+.ico .icon { width: 1.25rem; height: 1.25rem; }
+.callout-t { display: flex; align-items: center; gap: 0.45em; }
+.callout-t .icon { width: 1.05em; height: 1.05em; }
+.star { display: inline-flex; align-items: center; gap: 0.35em; }
+.star .icon { width: 0.9em; height: 0.9em; }
+.icon.ok, .icon-circle-check.ok { color: var(--st-ok); }
+.icon.no, .icon-circle-xmark.no { color: var(--st-bad); }
+.icon.green { color: var(--st-ok); }
+.icon.yellow { color: var(--st-warn); }
+.icon.red { color: var(--st-bad); }
+.icon.auto, .icon.user, .icon.wait { color: var(--ink-2); }

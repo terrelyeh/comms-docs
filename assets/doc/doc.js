@@ -11,7 +11,7 @@
    頁面自己的 script 改了 hidden（自製分頁、展開收合）時，目錄會自動重建；
    其他會改變標題的動態內容，改完呼叫 docJS.rebuildOutline()。
    Artifact／單檔 HTML：整份貼進 script 標籤（放在 body 最後，或加 defer）。
-   ⚠️ 這個檔案不可以出現 script 的結束標籤字串。 */
+   注意：這個檔案不可以出現 script 的結束標籤字串。 */
 (function () {
   'use strict';
   var root = document.documentElement;

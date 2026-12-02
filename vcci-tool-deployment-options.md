@@ -33,7 +33,7 @@ VCCI（日本電波障害自主規制協議會）申請是每一款賣到日本�
 
 ## 三個方案的比較
 
-| | 🟢 A：PDF 收件頁 | 🟡 B：Mac mini 自架 | 🔴 C：完整 SaaS |
+| | :green: A：PDF 收件頁 | :yellow: B：Mac mini 自架 | :red: C：完整 SaaS |
 |---|---|---|---|
 | **內容** | 同事上傳 PDF → Terrel 本機跑工具 → 回報結果 | Mac mini 常駐 server，同事透過瀏覽器走完全流程 | 完整產品：PostgreSQL + 多租戶 + RBAC |
 | **開發時間** | 1 天 | 1 週（7 工時）| 1–2 人月 |
@@ -110,7 +110,7 @@ VCCI（日本電波障害自主規制協議會）申請是每一款賣到日本�
 
 ## 同事會怎麼使用：5 個真實情境
 
-### 🎬 情境 1：日本 PM 有新產品要送
+### 情境 1：日本 PM 有新產品要送
 
 上午 9:30 收到 Test Report PDF：
 1. 打開 `http://mini.office:8000`，Google 帳號登入
@@ -123,26 +123,26 @@ VCCI（日本電波障害自主規制協議會）申請是每一款賣到日本�
 
 **總時間：4 分鐘，Terrel 完全沒介入**
 
-### 🎬 情境 2：業務秒查「XX 可以出日本嗎？」
+### 情境 2：業務秒查「XX 可以出日本嗎？」
 
 - 客戶詢問 → 業務打開 Vercel dashboard → 搜尋型號
-- 看 Status badge（🟢 綠色 = 可出貨 / 🟡 黃色 = 審核中 / 🔴 紅色 = 被退）
+- 看 Status badge（:green: 綠色 = 可出貨 / :yellow: 黃色 = 審核中 / :red: 紅色 = 被退）
 - 20 秒搞定，不用找 Terrel、不用翻 Excel
 
-### 🎬 情境 3：週五早上批次檢查審核狀態
+### 情境 3：週五早上批次檢查審核狀態
 
-- Admin 打開 dashboard 首頁，點「🔄 Sync VCCI Status」
+- Admin 打開 dashboard 首頁，點「Sync VCCI Status」
 - 系統 30 秒內抓回所有新核發的 Acceptance No.
 - 通過的型號自動變綠燈；有核發的會自動寄 email 通知
 
-### 🎬 情境 4：VCCI session 過期 → Admin 遠端登入
+### 情境 4：VCCI session 過期 → Admin 遠端登入
 
 - 同事按送出 → 系統偵測到要重登，顯示「session 已過期，admin 已被通知」
 - Terrel 手機收到 email：「有同事在等送件，請遠端登入 Mac mini」
 - Terrel 從任何地方（捷運、家裡）用 MacBook + Tailscale 遠端 Screen Sharing 到 Mac mini
 - 5 分鐘內登入完成、服務恢復、同事的送件繼續跑
 
-### 🎬 情境 5：一天要送 5 件
+### 情境 5：一天要送 5 件
 
 - 同事一次上傳 5 份 PDF
 - 系統排成 queue，逐件顯示「排隊中 / 送件中 / 等 review」
@@ -171,11 +171,11 @@ VCCI（日本電波障害自主規制協議會）申請是每一款賣到日本�
 
 ### 現況
 
-- ✅ 三方案評估完成
-- ✅ 7 個設計決策鎖定
-- ✅ 使用者流程走過（5 個情境）
-- ✅ Phase 分階段拆解（0.5 / 1 / 2）
-- ⏳ **Mac mini 8 月到貨**
+- :ok: 三方案評估完成
+- :ok: 7 個設計決策鎖定
+- :ok: 使用者流程走過（5 個情境）
+- :ok: Phase 分階段拆解（0.5 / 1 / 2）
+- :wait: **Mac mini 8 月到貨**
 
 ### 未來行程
 

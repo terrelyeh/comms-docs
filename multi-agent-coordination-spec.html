@@ -6,6 +6,7 @@
 <title>多 Agent 協調規格 — Blackboard + RACI(輕量版) — Comms Docs</title>
 <meta name="description" content="marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證">
 <meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -124,11 +125,11 @@
 <h2 id="實證dogfood2026-06-07">實證(dogfood,2026-06-07)</h2>
 <p>在 Claude Code 上實際跑過一輪(EnGenius 情境,主題:中小企業 WiFi 佈建指南):</p>
 <ul>
-<li>黑板全程唯一事實來源,每職能只寫自己 section ✅</li>
-<li>handoff HO-0007 走完 requested → in-progress → delivered → closed ✅</li>
-<li>RACI 邊界守住:Organic 沒自己做圖、Creative 只交付不發布 ✅</li>
-<li><strong>真實產物</strong>:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 ✅</li>
-<li>審批關卡守住:文章卡在「待核可」,人類核可前不發布 ✅</li>
+<li>黑板全程唯一事實來源,每職能只寫自己 section <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>handoff HO-0007 走完 requested → in-progress → delivered → closed <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>RACI 邊界守住:Organic 沒自己做圖、Creative 只交付不發布 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li><strong>真實產物</strong>:用 nanobanana 產出主視覺(吃中品牌:暖中性 / teal / 無純黑)→ 流過 handoff → 嵌入文章 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
+<li>審批關卡守住:文章卡在「待核可」,人類核可前不發布 <svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg></li>
 </ul>
 <figure><img alt="dogfood 跑出的部落格主視覺:暖中性底、teal 訊號波、無純黑" loading="lazy" src="assets/coordination-dogfood-hero.png"/><figcaption>↑ 這張主視覺是「Organic 開 handoff → Creative 用 nanobanana 接單 → Organic 收回嵌入」整條協調流程跑出來的真實產物。色彩吃中品牌(暖中性 / teal / 無純黑 / 無紫色)。</figcaption></figure>
 <h3 id="閉環量測--回饋--迭代W23--W24">閉環:量測 → 回饋 → 迭代(W23 → W24)</h3>
