@@ -26,7 +26,7 @@ BASE_URL = 'https://comms-docs-terrel.vercel.app'
 FA_URL = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/svgs/solid/{}.svg'
 DEFAULT_ICON = {'doc': 'book', 'article': 'newspaper', 'guide': 'list-check',
                 'compare': 'table-columns', 'brief': 'bolt', 'html': 'window-maximize'}
-RESERVED = {'index', 'readme', 'assets', 'tools', 'middleware', 'api', 'vercel', 'package', 'node_modules'}
+RESERVED = {'index', 'readme', 'assets', 'tools', 'middleware', 'api', 'vercel', 'package', 'node_modules', 'gallery'}
 FONTS = ('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700'
          '&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700'
          '&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap')

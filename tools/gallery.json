@@ -1,0 +1,114 @@
+{
+  "next": {
+    "engenius": 9
+  },
+  "retired": [],
+  "items": [
+    {
+      "id": "EG-001",
+      "project": "engenius",
+      "title": "台灣入口首頁橫幅：Wi-Fi 7／ECW536",
+      "date": "2026-11-20",
+      "tags": [
+        "示意圖",
+        "素材"
+      ],
+      "note": "Partners 入口草稿，文案為「看見未來無線的速度」。",
+      "source": "banner-assets/TW-Portal-HomeBanner-WiFi7-ECW536-draftB-920x400.png",
+      "file": "assets/gallery/engenius/EG-001.png",
+      "thumb": "assets/gallery/engenius/EG-001.thumb.jpg"
+    },
+    {
+      "id": "EG-002",
+      "project": "engenius",
+      "title": "台灣入口首頁橫幅：Edge AI Box／E5-NA08",
+      "date": "2026-11-18",
+      "tags": [
+        "素材"
+      ],
+      "note": "Partners 入口草稿，主題是邊緣 AI 現場推論。",
+      "source": "banner-assets/TW-Portal-HomeBanner-EdgeAI-E5NA08-draft-920x400.png",
+      "file": "assets/gallery/engenius/EG-002.png",
+      "thumb": "assets/gallery/engenius/EG-002.thumb.jpg"
+    },
+    {
+      "id": "EG-003",
+      "project": "engenius",
+      "title": "ECW536 Wi-Fi 7 三頻示意",
+      "date": "2026-11-12",
+      "tags": [
+        "示意圖",
+        "產品圖"
+      ],
+      "note": "產品與 Wi-Fi 7 Tri-Band 訊號示意並排。",
+      "source": "banner-assets/ECW536-hero.jpg",
+      "file": "assets/gallery/engenius/EG-003.jpg",
+      "thumb": "assets/gallery/engenius/EG-003.thumb.jpg"
+    },
+    {
+      "id": "EG-004",
+      "project": "engenius",
+      "title": "ECW536 商品圖（白底）",
+      "date": "2026-11-10",
+      "tags": [
+        "產品圖"
+      ],
+      "note": "白底正面，帶藍色指示燈與倒影。",
+      "source": "banner-assets/ECW536-store.jpg",
+      "file": "assets/gallery/engenius/EG-004.jpg",
+      "thumb": "assets/gallery/engenius/EG-004.thumb.jpg"
+    },
+    {
+      "id": "EG-005",
+      "project": "engenius",
+      "title": "E5-NA08 Edge AI Box 正面",
+      "date": "2026-10-08",
+      "tags": [
+        "產品圖"
+      ],
+      "note": "顯示電源、USB、LAN 與 GPIO 接孔標示。",
+      "source": "banner-assets/src2/E5-NA08_front.jpg",
+      "file": "assets/gallery/engenius/EG-005.jpg",
+      "thumb": "assets/gallery/engenius/EG-005.thumb.jpg"
+    },
+    {
+      "id": "EG-006",
+      "project": "engenius",
+      "title": "ECW526 正面產品圖",
+      "date": "2026-10-05",
+      "tags": [
+        "產品圖"
+      ],
+      "note": "雲端管理 Wi-Fi 7 室內基地台正面。",
+      "source": "banner-assets/ECW526-front.jpg",
+      "file": "assets/gallery/engenius/EG-006.jpg",
+      "thumb": "assets/gallery/engenius/EG-006.thumb.jpg"
+    },
+    {
+      "id": "EG-007",
+      "project": "engenius",
+      "title": "ECC500 半球攝影機",
+      "date": "2026-09-22",
+      "tags": [
+        "產品圖"
+      ],
+      "note": "深底產品圖，鏡頭朝向斜下方。",
+      "source": "banner-assets/src2/Camera-ECC500.png",
+      "file": "assets/gallery/engenius/EG-007.png",
+      "thumb": "assets/gallery/engenius/EG-007.thumb.jpg"
+    },
+    {
+      "id": "EG-008",
+      "project": "engenius",
+      "title": "ECC100 半球攝影機",
+      "date": "2026-09-20",
+      "tags": [
+        "產品圖"
+      ],
+      "note": "深底產品圖，可見雲台護罩與品牌標誌。",
+      "source": "banner-assets/src2/Camera-ECC100.png",
+      "file": "assets/gallery/engenius/EG-008.png",
+      "thumb": "assets/gallery/engenius/EG-008.thumb.jpg"
+    }
+  ]
+}

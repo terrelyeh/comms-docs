@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Comms Docs — 由 .md 原稿產生每一頁 .html 和 index.html。
 
-用法：  python3 tools/build.py            # 產生全部（含首頁與各專案 index.html）
+用法：  python3 tools/build.py            # 產生全部（含首頁、各專案 index.html 與 gallery.html）
         python3 tools/build.py vcci-automation   # 只產生一頁（依 slug 找）
         python3 tools/build.py --check    # 只檢查（emoji、版型、圖示），不寫檔
 需要：  pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml
@@ -27,6 +27,7 @@ from tools.meta import (
     load_projects, project_by_id, href, posix, ROOT as META_ROOT,
 )
 from tools.emoji import find_emoji
+from tools.gallery import items_for_project, all_tags, group_by_month, month_label, check_manifest
 
 SITE = 'Comms Docs'
 PAGES = load_pages()
@@ -520,6 +521,132 @@ def render_root_index():
     (ROOT / page_file).write_text(out)
 
 
+def gallery_nav(page_file, proj, *, current=False):
+    """Docbar link to this project's gallery (always present, even if empty)."""
+    n = len(items_for_project(proj['id']))
+    label = '圖庫' if n == 0 else f'圖庫（{n}）'
+    icon = svg('images')
+    if current:
+        return f'<span class="gallery-nav" aria-current="page">{icon} {html.escape(label)}</span>'
+    url = href(page_file, f"{proj['id']}/gallery.html")
+    return f'<a class="gallery-nav" href="{html.escape(url)}">{icon} {html.escape(label)}</a>'
+
+
+def _gallery_card(page_file, it):
+    src = href(page_file, it['file'])
+    thumb = href(page_file, it.get('thumb') or it['file'])
+    fn = Path(it['file']).name
+    tags_attr = '|'.join(it.get('tags') or [])
+    note = it.get('note') or ''
+    note_html = f'<p class="n">{html.escape(note)}</p>' if note else ''
+    return (
+        f'<a class="gallery-card" href="#{html.escape(it["id"])}" id="{html.escape(it["id"])}" '
+        f'data-id="{html.escape(it["id"])}" data-src="{html.escape(src, quote=True)}" '
+        f'data-title="{html.escape(it["title"])}" data-date="{html.escape(it.get("date") or "")}" '
+        f'data-note="{html.escape(note)}" data-tags="{html.escape(tags_attr, quote=True)}" '
+        f'data-filename="{html.escape(fn, quote=True)}">'
+        f'<span class="thumb"><img src="{html.escape(thumb, quote=True)}" alt=""></span>'
+        f'<div class="meta">'
+        f'<span class="id">{html.escape(it["id"])}</span>'
+        f'<h3 class="t">{html.escape(it["title"])}</h3>'
+        f'<p class="d">{html.escape(it.get("date") or "")}</p>'
+        f'{note_html}'
+        f'</div></a>'
+    )
+
+
+def _gallery_lightbox(js):
+    close = svg('xmark', label='關閉')
+    dl = svg('download')
+    return (
+        '<dialog class="gallery-lb" id="gallery-lightbox" aria-labelledby="gallery-lb-title">'
+        '<div class="gallery-lb-in">'
+        f'<button type="button" class="gallery-lb-close" data-lb="close">{close}</button>'
+        '<div class="gallery-lb-stage">'
+        '<button type="button" class="gallery-lb-nav gallery-lb-prev" data-lb="prev" aria-label="上一張">&#8592;</button>'
+        '<img src="" alt="">'
+        '<button type="button" class="gallery-lb-nav gallery-lb-next" data-lb="next" aria-label="下一張">&#8594;</button>'
+        '</div>'
+        '<div class="gallery-lb-info">'
+        '<p class="id" data-lb="id"></p>'
+        '<h2 class="t" id="gallery-lb-title" data-lb="title"></h2>'
+        '<p class="d" data-lb="date"></p>'
+        '<p class="tags" data-lb="tags"></p>'
+        '<p class="n" data-lb="note"></p>'
+        '<div class="gallery-lb-actions">'
+        f'<a data-lb="download" href="#">{dl} 下載原圖</a>'
+        '</div></div></div></dialog>\n'
+        f'<script src="{html.escape(js, quote=True)}" defer></script>\n'
+    )
+
+
+def render_gallery(proj):
+    """Per-project image gallery (no left TOC). Always written, even if empty."""
+    pid = proj['id']
+    items = items_for_project(pid)
+    page_file = f'{pid}/gallery.html'
+    root_href = href(page_file, 'index.html')
+    index_href = href(page_file, f'{pid}/index.html')
+    js = href(page_file, 'assets/doc/gallery.js')
+    n = len(items)
+    desc = proj.get('desc') or ''
+    prefix = (html.escape(desc) + ('' if desc.endswith('。') else '。')) if desc else ''
+    lead = prefix + (f'圖庫共 {n} 張，每張都有編號。' if n else '圖庫目前沒有圖片。')
+
+    if items:
+        chips = ['<button type="button" data-tag="" aria-pressed="true">全部</button>']
+        for tag in all_tags(items):
+            chips.append(
+                f'<button type="button" data-tag="{html.escape(tag, quote=True)}">{html.escape(tag)}</button>'
+            )
+        filters = (
+            '<div class="gallery-filters" role="group" aria-label="依標籤篩選">\n'
+            + '\n'.join(chips) + '\n</div>'
+        )
+        groups = []
+        for ym, chunk in group_by_month(items):
+            heading = (
+                f'<h2 class="gallery-month group-title">{html.escape(month_label(ym))}</h2>\n'
+                if ym else ''
+            )
+            wall = '<div class="gallery-wall">\n' + '\n'.join(
+                _gallery_card(page_file, it) for it in chunk
+            ) + '\n</div>'
+            groups.append('<div class="gallery-group">\n' + heading + wall + '\n</div>')
+        main = filters + '\n' + '\n'.join(groups) + '\n<p class="gallery-empty-filter">這個標籤目前沒有圖片。</p>'
+        lightbox = _gallery_lightbox(js)
+    else:
+        main = (
+            '<div class="empty">\n'
+            '  <p>目前還沒有圖片。</p>\n'
+            '  <p class="hint">把圖交給 bot，說明專案、標籤和一句說明，就會編號上架。</p>\n'
+            '</div>'
+        )
+        lightbox = ''
+
+    out = page_chrome(
+        page_file,
+        title=f'{proj["title"]}圖庫 — {SITE}',
+        desc=f'{proj["title"]}的圖庫。每張圖都有穩定編號。',
+    )
+    nav = gallery_nav(page_file, proj, current=True)
+    out += (
+        f'<div class="docbar">\n  <div class="docbar-in">\n'
+        f'    <div class="crumb"><a href="{root_href}"><b>{SITE}</b></a> · '
+        f'<a href="{index_href}">{html.escape(proj["title"])}</a> · 圖庫</div>\n'
+        f'    {nav}\n  </div>\n</div>\n'
+        f'<div class="doc gallery">\n<header>\n'
+        f'  <span class="eyebrow">{html.escape(proj["title"])}</span>\n'
+        f'  <h1>圖庫</h1>\n  <p class="lead">{lead}</p>\n</header>\n'
+        f'{main}\n'
+        f'<footer class="source"><p><a href="{index_href}">← 回到{html.escape(proj["title"])}</a></p></footer>\n'
+        f'</div>\n{lightbox}</body>\n</html>\n'
+    )
+    dest = ROOT / page_file
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(out)
+
+
 def render_project_index(proj):
     """一個專案的文件列表（或尚無文件的空狀態）。"""
     pid = proj['id']
@@ -556,9 +683,11 @@ def render_project_index(proj):
         lead = html.escape(proj.get('desc') or '目前還沒有文件。')
     out = page_chrome(page_file, title=f'{proj["title"]} — {SITE}',
                       desc=proj.get('desc') or f'{proj["title"]}的溝通文件。')
+    nav = gallery_nav(page_file, proj)
     out += f'''<div class="docbar">
   <div class="docbar-in">
     <div class="crumb"><a href="{root_href}"><b>{SITE}</b></a> · {html.escape(proj['title'])}</div>
+    {nav}
   </div>
 </div>
 <div class="doc index">
@@ -582,7 +711,9 @@ def render_indexes():
     render_root_index()
     for proj in load_projects():
         render_project_index(proj)
+        render_gallery(proj)
         print(f"{proj['id']}/index.html")
+        print(f"{proj['id']}/gallery.html")
     print('index.html')
 
 
@@ -657,11 +788,20 @@ if __name__ == '__main__':
                     check_emoji(p['file'], hp.read_text(), errors)
                 else:
                     errors.append(f'{p["file"]}: pages.json 有這一頁，但檔案不存在')
+        check_manifest(errors)
+        for extra in ['assets/doc/gallery.js', 'tools/gallery.py']:
+            ep = ROOT / extra
+            if ep.exists():
+                check_emoji(extra, ep.read_text(), errors)
+        for proj in load_projects():
+            gp = ROOT / proj['id'] / 'gallery.html'
+            if gp.exists():
+                check_emoji(posix(gp.relative_to(ROOT)), gp.read_text(), errors)
     if errors:
         print('不可以有 emoji（改用 tools/icons.py 的 SVG 圖示）：', *errors, sep='\n  ')
         sys.exit(1)
     if check_only:
-        print(f'OK：{len(mds)} 份 .md、{sum(1 for p in PAGES if p.get("layout") == "html")} 份獨立頁面，沒有 emoji')
+        print(f'OK：{len(mds)} 份 .md、{sum(1 for p in PAGES if p.get("layout") == "html")} 份獨立頁面，沒有 emoji；圖庫清單已檢查')
         sys.exit(0)
     for f in mds:
         print(*render_page(f))

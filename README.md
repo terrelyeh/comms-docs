@@ -17,11 +17,29 @@
 | `/misc/` | 其他 | 不屬於以上專案的文件 |
 | `/notes/` | 學習筆記 | 個人的學習、方法與工具筆記 |
 
-每個專案有自己的 `index.html`（列出該專案的分類與文件；沒有文件時顯示空狀態）。頁面檔案放在對應資料夾，例如 `/notes/vcci-automation.html`。
+每個專案有自己的 `index.html`（列出該專案的分類與文件；沒有文件時顯示空狀態），以及圖庫頁 `/<project>/gallery.html`（從專案頁右上角「圖庫」進去）。頁面檔案放在對應資料夾，例如 `/notes/vcci-automation.html`。
 
 舊網址（例如 `/vcci-automation.html`）會轉向到新路徑：`vercel.json` 在 Vercel 上做 308 轉向；根目錄也留了 HTML 轉向頁，給 GitHub Pages 和本機預覽用。全站 slug 不可重複，以免轉向衝突。
 
 版型範例仍在根目錄：`/layout-doc.html` 等，標了 `unlisted: true`，不出現在專案選擇頁或專案列表。
+
+
+## 圖庫
+
+每個專案都有自己的圖庫頁（例如 `/engenius/gallery.html`），沒有左側目錄。頁頂是標籤篩選（圖表、示意圖、截圖、素材、產品圖等），下面是 3–4 欄縮圖牆；卡片看得到編號、標題、日期和一行說明。點開是大圖，可下載原圖。新的在前面，數量多時按月份分組。
+
+每一張圖有一個穩定編號，方便跟 bot 溝通：`EG`（engenius）、`WL`（wanderland）、`AK`（aikyo）、`MC`（mingchu）、`MS`（misc）、`NT`（notes），例如 `EG-001`。刪掉的編號會列入 `retired`，之後不會重用。沒有管理頁；要刪圖就告訴 bot 編號，它跑下面的 `remove` 再重新建置。
+
+清單在 `tools/gallery.json`（`id`、`project`、`title`、`date`、`tags`、`note`、`source`、`file`、`thumb`）。原圖與縮圖在 `assets/gallery/<project>/`。
+
+```
+python3 tools/gallery.py add --project engenius --file photo.jpg \
+  --title "標題" --tag 素材 --note "一句說明" --date 2026-12-02
+python3 tools/gallery.py remove EG-001
+python3 tools/gallery.py list [--project engenius]
+```
+
+`add` 會自動給下一個編號、複製原圖、用 Pillow 做縮圖，預設再跑一次 `build.py`。請把分到的編號回報給 Terrel。需要：`pip install Pillow`（與發布工具的依賴可以裝在同一個環境；box 上用 `/workspace/comms-docs-style/venv/bin/python`）。
 
 ## 圖示與 emoji
 
@@ -76,7 +94,7 @@
 
 ### 發布一頁
 
-需要 Python 3.9 以上和：`pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml`（發布圖示時要連網路，從 Font Awesome Free 補圖示路徑）。
+需要 Python 3.9 以上和：`pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml Pillow`（發布圖示時要連網路，從 Font Awesome Free 補圖示路徑；Pillow 給圖庫縮圖用）。
 
 ```
 python3 tools/publish.py --list-projects                  # 現有專案
