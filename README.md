@@ -1,6 +1,6 @@
 # Comms Docs
 
-個人的工作溝通文件站。原稿是各頁的 `.md`，用 `python3 tools/build.py` 產生對應的 `.html`（檔名與網址不變）。
+個人的工作溝通文件站。原稿是各頁的 `.md`，用 `python3 tools/build.py` 產生對應的 `.html`（檔名與網址不變）。發布新頁請用 `tools/publish.py`（見下面「版型與發布」）。
 
 樣式是 [design-guidelines-yoyoyo](https://github.com/terrelyeh/design-guidelines-yoyoyo) 的 doc.css 2.0，搭配 CanCan 手冊的 serif 標題與朱紅主色。版面寬度只改 `assets/doc/doc.css` 裡的 `--content-width`。
 
@@ -17,3 +17,71 @@
 圖示預設帶雙色效果（`html.icons-duotone`：滿色 Solid 圖示 + 同色約 16% 透明的圓角方底，模擬 Duotone 的兩層，只用 Free 圖示）。要還原單色，從 `tools/build.py` 兩個 `<html>` 標籤去掉 `icons-duotone` 這個 class，再跑一次建置。
 
 改完 `.md` 後重新跑 `python3 tools/build.py`。不要把 emoji 加回原稿或模板。
+
+## 版型與發布
+
+所有版型共用同一套字體（Source Serif 4／思源宋體標題、Noto Sans 內文）、顏色、字級和行高，只有「欄寬」和「結構元件」不同。不是每一頁都該有左側目錄，依內容挑版型：
+
+| layout | 欄寬 | 什麼時候用 | 特色 |
+|---|---|---|---|
+| `doc`（預設） | 1100 | 長篇參考文件、手冊、架構與評估報告 | 章節 5 個以上自動出現左側目錄；`toc: true／false` 可強制 |
+| `article` | 720 | 短文、想法筆記、決策紀錄 | 單欄置中、沒有目錄；一般引用變大引言 |
+| `guide` | 880 | SOP、操作步驟、設定教學 | `## 1. 標題` 或 `## 步驟 1 標題` 變成編號步驟，頁首自動有「步驟一覽」；最上層編號清單是圓形數字；`- [ ]` 是可勾選清單卡 |
+| `compare` | 1280 | 方案比較、選項矩陣、功能對照 | 寬表格（斑馬紋、首欄粗體）；front matter `recommend: 3` 把第 3 欄標成推薦欄；卡片並排 |
+| `brief` | 1100 | 一個螢幕看完的摘要、週報、決策結論 | 大標題、`::: stats` 數字卡、每個 `##` 變成兩欄面板；建議最多 6 段、約 2400 字 |
+| `html` | 原樣 | 別的 bot／工具做好的完整 HTML（例如 claude.ai artifact） | 頁面原封不動，左下角加「回到 Comms Docs」小標籤；`--normalize-fonts` 可統一成站台字體 |
+
+每個版型都有範例頁（分類「版型範例」）：`layout-doc`、`layout-article`、`layout-guide`、`layout-compare`、`layout-brief`、`layout-html`。它們的 `.md` 原稿可以直接複製來改。
+
+### Markdown 寫法
+
+- front matter（發布工具會幫你寫，手寫也可以）：`title`、`description`、`group`、`icon`、`date`、`layout`，可選 `start: true`、`toc`、`recommend`。沒寫 `layout` 就是 `doc`。
+- 提示框、狀態短碼 `:ok:` `:no:` `:wait:`、勾選清單、mermaid 圖：所有版型通用，寫法見上面「圖示與 emoji」。
+- 卡片（所有版型）：
+  ```
+  ::: cards
+  ### 標題
+  說明文字
+  ### 另一張
+  說明文字
+  :::
+  ```
+- 數字卡（所有版型，`brief` 最常用）：
+  ```
+  ::: stats
+  - **42%** 轉換率提升
+  - **3 天** 上線時間
+  :::
+  ```
+
+### 發布一頁
+
+需要 Python 3.9 以上和：`pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml`（發布圖示時要連網路，從 Font Awesome Free 補圖示路徑）。
+
+```
+python3 tools/publish.py --list-groups        # 現有分類與版型
+python3 tools/publish.py --list-icons         # 已內建的圖示
+
+python3 tools/publish.py --src <檔案.md|檔案.html> --group "<分類>" --name <slug> --layout <doc|article|guide|compare|brief|html> \
+    [--new-group "新分類名"] [--title "..."] [--description "..."] [--icon <fa名稱>] [--date YYYY-MM-DD] \
+    [--protect] [--strip-emoji] [--normalize-fonts] [--no-bar] [--asset 圖片檔 ...] [--overwrite] [--check]
+```
+
+- `--group` 一定要用現有分類，要新分類用 `--new-group`。**先問使用者要放哪個分類**，不要自己猜。
+- `--name` 是網址：`--name my-note` → `/my-note.html`。小寫英數與連字號。
+- `--layout` 省略時：`.md` 是 `doc`、`.html` 是 `html`。
+- `--check` 只檢查（emoji、圖示、分類、檔名），不寫任何檔案。
+- 來源有 emoji 會直接失敗；加 `--strip-emoji` 才會自動移除。圖示用 `--icon`（Font Awesome Free solid 的名稱，例如 `book`、`list-check`）；不在 `tools/icons.py` 的 Free 圖示會自動補進去，不是 Free 的會失敗。
+- `--protect` 把這一頁加進 `middleware.js` 的 `PROTECTED`（要有密碼才能看）。
+- 工具會：寫入 `<name>.md`（加 front matter）或 `<name>.html`、更新 `tools/pages.json`／`tools/groups.json`、重建該頁與 `index.html`、印出上線後的網址。出錯會還原設定檔。
+- **不會 commit 也不會 push。** 發布後自己 `git add -A && git commit`，推到分支會有預覽網址，合併到 `main` 才是正式站。
+- 圖片：外部網址直接用；本機圖片用 `--asset`，會放進 `assets/pages/<name>/`，原稿裡的連結寫成 `assets/pages/<name>/檔名.png`。
+
+整站檢查：`python3 tools/build.py --check`（掃所有原稿與獨立頁面的 emoji）。
+
+### 新增版型
+
+1. 在 `assets/doc/layouts.css` 加 `.layout-<名稱>` 的樣式（欄寬寫在 `body.layout-<名稱> { --w-text: …; }`）。
+2. 在 `tools/meta.py` 的 `LAYOUTS` 加一行；需要自動生成的結構（像 guide 的步驟一覽）寫在 `tools/build.py` 的 `convert()`。
+3. 在 `tools/publish.py` 的 `DEFAULT_ICON` 加預設圖示，再做一個 `layout-<名稱>` 範例頁。
+

@@ -1,173 +1,233 @@
 [
- {
-  "file": "ai-consulting-playbook.html",
-  "icon": "book",
-  "title": "AI 顧問服務 Playbook(總覽)",
-  "desc": "端到端方法論:賣什麼 × 流程 × 工具地圖 × 客戶分層 × 建置/部署/營運 × 紅線 × Starter Kit 索引",
-  "date": "2026-06-08",
-  "start": true,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "fde-toolbox-core-vs-specialist.html",
-  "icon": "toolbox",
-  "title": "FDE 工具箱:核心 vs 專用",
-  "desc": "核心(Paperclip+Claude Code+Obsidian)vs 專用(Hermes/CWS)× 觸發訊號 × agent adapter 混編 × 台灣 SMB 建議",
-  "date": "2026-06-07",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "paperclip-deployment-sop.html",
-  "icon": "paperclip",
-  "title": "Paperclip 部署 SOP(FDE 用)",
-  "desc": "安裝(corepack 免 sudo)× onboard/doctor × 建 company/agent/task × 匯入客製 skill × 實戰踩坑 × per-client 模型",
-  "date": "2026-06-07",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "multi-agent-coordination-spec.html",
-  "icon": "puzzle-piece",
-  "title": "多 Agent 協調規格 — Blackboard + RACI",
-  "desc": "marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證",
-  "date": "2026-06-07",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "virtual-marketing-department-blueprint.html",
-  "icon": "sitemap",
-  "title": "虛擬行銷部門 — AI Agent 參考架構藍圖",
-  "desc": "修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製",
-  "date": "2026-06-03",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "package-managers-skill-mcp-guide.html",
-  "icon": "box",
-  "title": "套件安裝方式 & Skill/MCP 安裝避坑指南",
-  "desc": "uv tool install / uv pip install / uvx / npm / npx 對照、為何 skill/MCP 用不同管理器、知識型 skill 其實不裝套件",
-  "date": "2026-06-03",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "april-dunford-message-guide-pipeline.html",
-  "icon": "bullseye",
-  "title": "April Dunford 定位方法論 × Message Guide Skill Pipeline",
-  "desc": "5(+1) 構件 × 3 商業角色 × 四階段 AI 工作流 × V/A/P 紀律 × Multi-tab 對外輸出",
-  "date": "2026-05-14",
-  "start": false,
-  "group": "AI 顧問與 Agent"
- },
- {
-  "file": "apps-script-deployment-forms.html",
-  "icon": "gear",
-  "title": "Google Apps Script 七種發布形式",
-  "desc": "Menu / Sidebar / Modal / Web App / Add-on / API Executable / Library — 差別、適用情境、決策樹",
-  "date": "2026-05-14",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "vcci-tool-deployment-options.html",
-  "icon": "display",
-  "title": "VCCI 工具網頁化部署方案評估",
-  "desc": "三方案比較、Mac mini 自架決定、7 個設計決策、同事使用流程",
-  "date": "2026-04-24",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "multi-account-supabase-setup.html",
-  "icon": "shuffle",
-  "title": "多個 Supabase 帳號共存的開發環境設定",
-  "desc": "PAT × shell function × chpwd auto-switch × terminal title × supabase link",
-  "date": "2026-04-23",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "vcci-automation.html",
-  "icon": "robot",
-  "title": "VCCI 日本認證登錄自動化",
-  "desc": "送件 × 狀態同步 × 線上 Dashboard 的完整生命週期工具",
-  "date": "2026-04-19（更新）",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "shortlink-tool-guide.html",
-  "icon": "link",
-  "title": "EnGenius ShortLink 操作指南",
-  "desc": "工具操作手冊：5 分鐘上手、連結管理、QR、社群分享預覽、垃圾桶、活動啟動器與批次建立、Campaign 駕駛艙、分析與分享報告、常見 FAQ",
-  "date": "2026-11-18 更新",
-  "start": false,
-  "group": "行銷工具操作指南"
- },
- {
-  "file": "utm-parameters-guide.html",
-  "icon": "bullseye",
-  "title": "UTM 參數使用指南",
-  "desc": "五大欄位意義、Medium × Source 對照、命名規範、常見錯誤與 Best Practice",
-  "date": "2026-04-18",
-  "start": false,
-  "group": "行銷工具操作指南"
- },
- {
-  "file": "revenue-dashboard-guide.html",
-  "icon": "chart-column",
-  "title": "MINGCHU 營收儀表板使用指南",
-  "desc": "KPI 計算邏輯、專案階段 Pipeline、收入類型對應、填寫 Best Practice",
-  "date": "2026-04-05",
-  "start": false,
-  "group": "行銷工具操作指南"
- },
- {
-  "file": "google-auth-sheets-setup.html",
-  "icon": "lock",
-  "title": "Google 登入 + Sheets API 設定指南",
-  "desc": "OAuth Client ID 與 Service Account 的關係、GCP 設定、Vercel 環境變數",
-  "date": "2026-04-05",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "frontend-tool-architecture-guide.html",
-  "icon": "helmet-safety",
-  "title": "小工具架構選型指南",
-  "desc": "資料來源、框架、部署平台與資料庫的選擇邏輯",
-  "date": "2026-04-01",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "download-monitor-setup-guide.html",
-  "icon": "download",
-  "title": "檔案下載追蹤方案",
-  "desc": "官網架構現況、GTM/GA4 盤點、追蹤方案比較與建議",
-  "date": "2026-03-25",
-  "start": false,
-  "group": "行銷工具操作指南"
- },
- {
-  "file": "wp-cli-setup-guide.html",
-  "icon": "wrench",
-  "title": "用 AI 編程工具管理 WordPress 網站",
-  "desc": "WP-CLI + SSH 前置設定指南",
-  "date": "2026-03-26",
-  "start": false,
-  "group": "工具開發與部署"
- },
- {
-  "file": "access-control-options.html",
-  "icon": "shield-halved",
-  "title": "內部工具的存取控制方案評估",
-  "desc": "靜態密碼、Google 登入、Supabase 使用者管理等多種方案比較",
-  "date": "2026-03-28",
-  "start": false,
-  "group": "工具開發與部署"
- }
+  {
+    "file": "ai-consulting-playbook.html",
+    "icon": "book",
+    "title": "AI 顧問服務 Playbook(總覽)",
+    "desc": "端到端方法論:賣什麼 × 流程 × 工具地圖 × 客戶分層 × 建置/部署/營運 × 紅線 × Starter Kit 索引",
+    "date": "2026-06-08",
+    "start": true,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "fde-toolbox-core-vs-specialist.html",
+    "icon": "toolbox",
+    "title": "FDE 工具箱:核心 vs 專用",
+    "desc": "核心(Paperclip+Claude Code+Obsidian)vs 專用(Hermes/CWS)× 觸發訊號 × agent adapter 混編 × 台灣 SMB 建議",
+    "date": "2026-06-07",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "paperclip-deployment-sop.html",
+    "icon": "paperclip",
+    "title": "Paperclip 部署 SOP(FDE 用)",
+    "desc": "安裝(corepack 免 sudo)× onboard/doctor × 建 company/agent/task × 匯入客製 skill × 實戰踩坑 × per-client 模型",
+    "date": "2026-06-07",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "multi-agent-coordination-spec.html",
+    "icon": "puzzle-piece",
+    "title": "多 Agent 協調規格 — Blackboard + RACI",
+    "desc": "marketing-state.md 黑板 × RACI 角色契約 × handoff 狀態機 × 人類審批關卡 × dogfood 實證",
+    "date": "2026-06-07",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "virtual-marketing-department-blueprint.html",
+    "icon": "sitemap",
+    "title": "虛擬行銷部門 — AI Agent 參考架構藍圖",
+    "desc": "修正版:Paperclip 治理 + Hermes 員工 + MCP/Skills 能力 × 6 同層職能 × 職責邊界/RACI × 依規模縮放 × 協作流程 × 治理紅線 × FDE 客製",
+    "date": "2026-06-03",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "package-managers-skill-mcp-guide.html",
+    "icon": "box",
+    "title": "套件安裝方式 & Skill/MCP 安裝避坑指南",
+    "desc": "uv tool install / uv pip install / uvx / npm / npx 對照、為何 skill/MCP 用不同管理器、知識型 skill 其實不裝套件",
+    "date": "2026-06-03",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "april-dunford-message-guide-pipeline.html",
+    "icon": "bullseye",
+    "title": "April Dunford 定位方法論 × Message Guide Skill Pipeline",
+    "desc": "5(+1) 構件 × 3 商業角色 × 四階段 AI 工作流 × V/A/P 紀律 × Multi-tab 對外輸出",
+    "date": "2026-05-14",
+    "start": false,
+    "group": "AI 顧問與 Agent"
+  },
+  {
+    "file": "apps-script-deployment-forms.html",
+    "icon": "gear",
+    "title": "Google Apps Script 七種發布形式",
+    "desc": "Menu / Sidebar / Modal / Web App / Add-on / API Executable / Library — 差別、適用情境、決策樹",
+    "date": "2026-05-14",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "vcci-tool-deployment-options.html",
+    "icon": "display",
+    "title": "VCCI 工具網頁化部署方案評估",
+    "desc": "三方案比較、Mac mini 自架決定、7 個設計決策、同事使用流程",
+    "date": "2026-04-24",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "multi-account-supabase-setup.html",
+    "icon": "shuffle",
+    "title": "多個 Supabase 帳號共存的開發環境設定",
+    "desc": "PAT × shell function × chpwd auto-switch × terminal title × supabase link",
+    "date": "2026-04-23",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "vcci-automation.html",
+    "icon": "robot",
+    "title": "VCCI 日本認證登錄自動化",
+    "desc": "送件 × 狀態同步 × 線上 Dashboard 的完整生命週期工具",
+    "date": "2026-04-19（更新）",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "shortlink-tool-guide.html",
+    "icon": "link",
+    "title": "EnGenius ShortLink 操作指南",
+    "desc": "工具操作手冊：5 分鐘上手、連結管理、QR、社群分享預覽、垃圾桶、活動啟動器與批次建立、Campaign 駕駛艙、分析與分享報告、常見 FAQ",
+    "date": "2026-11-18 更新",
+    "start": false,
+    "group": "行銷工具操作指南"
+  },
+  {
+    "file": "utm-parameters-guide.html",
+    "icon": "bullseye",
+    "title": "UTM 參數使用指南",
+    "desc": "五大欄位意義、Medium × Source 對照、命名規範、常見錯誤與 Best Practice",
+    "date": "2026-04-18",
+    "start": false,
+    "group": "行銷工具操作指南"
+  },
+  {
+    "file": "revenue-dashboard-guide.html",
+    "icon": "chart-column",
+    "title": "MINGCHU 營收儀表板使用指南",
+    "desc": "KPI 計算邏輯、專案階段 Pipeline、收入類型對應、填寫 Best Practice",
+    "date": "2026-04-05",
+    "start": false,
+    "group": "行銷工具操作指南"
+  },
+  {
+    "file": "google-auth-sheets-setup.html",
+    "icon": "lock",
+    "title": "Google 登入 + Sheets API 設定指南",
+    "desc": "OAuth Client ID 與 Service Account 的關係、GCP 設定、Vercel 環境變數",
+    "date": "2026-04-05",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "frontend-tool-architecture-guide.html",
+    "icon": "helmet-safety",
+    "title": "小工具架構選型指南",
+    "desc": "資料來源、框架、部署平台與資料庫的選擇邏輯",
+    "date": "2026-04-01",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "download-monitor-setup-guide.html",
+    "icon": "download",
+    "title": "檔案下載追蹤方案",
+    "desc": "官網架構現況、GTM/GA4 盤點、追蹤方案比較與建議",
+    "date": "2026-03-25",
+    "start": false,
+    "group": "行銷工具操作指南"
+  },
+  {
+    "file": "wp-cli-setup-guide.html",
+    "icon": "wrench",
+    "title": "用 AI 編程工具管理 WordPress 網站",
+    "desc": "WP-CLI + SSH 前置設定指南",
+    "date": "2026-03-26",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "access-control-options.html",
+    "icon": "shield-halved",
+    "title": "內部工具的存取控制方案評估",
+    "desc": "靜態密碼、Google 登入、Supabase 使用者管理等多種方案比較",
+    "date": "2026-03-28",
+    "start": false,
+    "group": "工具開發與部署"
+  },
+  {
+    "file": "layout-doc.html",
+    "icon": "book",
+    "title": "版型範例：長文件（doc）",
+    "desc": "長篇參考文件，章節多時左側自動出現目錄。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "doc"
+  },
+  {
+    "file": "layout-article.html",
+    "icon": "newspaper",
+    "title": "版型範例：文章（article）",
+    "desc": "單欄置中、沒有目錄，適合短文與想法筆記。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "article"
+  },
+  {
+    "file": "layout-guide.html",
+    "icon": "list-check",
+    "title": "版型範例：步驟指南（guide）",
+    "desc": "編號步驟、步驟一覽與可勾選清單，適合 SOP。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "guide"
+  },
+  {
+    "file": "layout-compare.html",
+    "icon": "table-columns",
+    "title": "版型範例：比較（compare）",
+    "desc": "寬版面，放比較表、功能矩陣和並排卡片。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "compare"
+  },
+  {
+    "file": "layout-brief.html",
+    "icon": "bolt",
+    "title": "版型範例：單頁摘要（brief）",
+    "desc": "一螢幕看完：大標題、數字卡、兩欄短段落。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "brief"
+  },
+  {
+    "file": "layout-html.html",
+    "icon": "window-maximize",
+    "title": "版型範例：獨立頁面（html）",
+    "desc": "其他 bot 做好的完整 HTML，原樣收進來並加上回首頁標籤。",
+    "date": "2026-12-02",
+    "start": false,
+    "group": "版型範例",
+    "layout": "html"
+  }
 ]

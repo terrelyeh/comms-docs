@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版型範例：獨立頁面（html）</title>
+<style>
+  body { margin: 0; font-family: Georgia, serif; background: #f3efe6; color: #222; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 2.4rem; margin: 0 0 12px; }
+  p { line-height: 1.7; font-size: 1.05rem; }
+  .box { background: #fff; border: 1px solid #d9d2c3; padding: 20px 24px; border-radius: 8px; margin-top: 24px; }
+  code { background: #eee; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+</style>
+<!-- comms-docs:begin -->
+<link rel="stylesheet" href="assets/doc/embed.css">
+<!-- comms-docs:end -->
+</head>
+<body>
+<!-- comms-docs:begin -->
+<a class="cd-pill" href="index.html">← Comms Docs</a>
+<!-- comms-docs:end -->
+
+<main>
+  <h1>獨立頁面（html）</h1>
+  <p>這是另一個 bot 或工具做好的完整 HTML，例如 claude.ai 的 artifact。發布時頁面本身原封不動，只加上左下角一個「回到 Comms Docs」的小標籤，並檢查有沒有 emoji。</p>
+  <div class="box">
+    <p>這一頁自己的字體是 Georgia。發布時加上 <code>--normalize-fonts</code>，內文會換成站台字體（Noto Sans），標題換成 Source Serif 4。</p>
+  </div>
+  <p>什麼時候用：內容已經有自己的版面（互動圖表、儀表板、簡報），不適合重排成 Markdown。</p>
+</main>
+</body>
+</html>

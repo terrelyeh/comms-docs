@@ -12,20 +12,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/doc/doc.css">
 <link rel="stylesheet" href="assets/doc/site.css">
+<link rel="stylesheet" href="assets/doc/layouts.css">
 </head>
-<body>
+<body class="layout-doc">
 <div class="docbar outline">
   <div class="docbar-in">
     <div class="crumb"><a href="index.html"><b>Comms Docs</b></a> · 文件</div>
     <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
   </div>
 </div>
-<div class="doc outline">
+<div class="doc layout-doc outline">
 <header>
   <span class="eyebrow">Comms Docs</span>
   <h1>套件安裝方式 &amp; Skill/MCP 安裝避坑指南</h1>
   
+  
   <dl class="spec"><dt>建立日期</dt><dd>2026-06-03</dd><dt>對象</dt><dd>內部技術團隊／同事</dd><dt>目的</dt><dd>建立共同認知,減少 <code>pip</code> / <code>uv</code> / <code>npm</code> / <code>npx</code> / <code>curl|bash</code> 混用造成的踩坑</dd><dt>適用環境</dt><dd>macOS (Apple Silicon),Python 用 <code>uv</code>、Node 用 <code>nvm</code></dd></dl>
+  
 </header>
 
 <h2 id="TLDR先記這三句">TL;DR(先記這三句)</h2>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="layout-guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版型範例：步驟指南（guide） — Comms Docs</title>
+<meta name="description" content="編號步驟、步驟一覽與可勾選清單，適合 SOP。">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/doc/doc.css">
+<link rel="stylesheet" href="assets/doc/site.css">
+<link rel="stylesheet" href="assets/doc/layouts.css">
+</head>
+<body class="layout-guide">
+<div class="docbar">
+  <div class="docbar-in">
+    <div class="crumb"><a href="index.html"><b>Comms Docs</b></a> · 步驟指南</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-guide">
+<header>
+  <span class="eyebrow">Comms Docs</span>
+  <h1>版型範例：步驟指南（guide）</h1>
+  <p class="lead">照著做的 SOP。編號步驟、頁首的步驟一覽、可勾選的檢查清單。</p>
+  
+  
+  <nav class="step-nav" aria-label="步驟一覽"><p class="label">步驟一覽</p><ol><li><a href="#前置準備"><span class="n dot"></span><span class="t">前置準備</span></a></li><li><a href="#1-準備原稿"><span class="n">1</span><span class="t">準備原稿</span></a></li><li><a href="#2-發布"><span class="n">2</span><span class="t">發布</span></a></li><li><a href="#3-檢查預覽"><span class="n">3</span><span class="t">檢查預覽</span></a></li><li><a href="#4-上線"><span class="n">4</span><span class="t">上線</span></a></li><li><a href="#常見問題"><span class="n dot"></span><span class="t">常見問題</span></a></li></ol></nav>
+</header>
+<h2 id="前置準備">前置準備</h2>
+<p>開始前先確認這幾件事。清單可以直接在頁面上勾，狀態只存在你的瀏覽器裡。</p>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 有 GitHub 帳號並已登入</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 本機裝好 Python 3.9 以上</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 已經知道這頁要放在哪個分類</li>
+</ul>
+<h2 class="step-h" id="1-準備原稿"><span class="step-n">1</span><span class="step-t">準備原稿</span></h2>
+<p>把內容寫成 Markdown 檔。標題寫成「1. 標題」或「步驟 1 標題」的 h2，會自動變成編號步驟，頁首的步驟一覽也會自動產生。</p>
+<p>最上層的編號清單會變成圓形數字：</p>
+<ol>
+<li>打開編輯器，寫好內容。</li>
+<li>存成 <code>.md</code> 檔。</li>
+<li>確認裡面沒有 emoji。</li>
+</ol>
+<h2 class="step-h" id="2-發布"><span class="step-n">2</span><span class="step-t">發布</span></h2>
+<p>用發布工具，一行指令就好。</p>
+<pre><code class="language-bash">python3 tools/publish.py --src note.md --group "行銷工具操作指南" --name my-note --layout guide
+</code></pre>
+<div class="callout caution"><p class="callout-t"><svg aria-label="注意" class="icon icon-triangle-exclamation" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" fill="currentColor"></path></svg> 注意</p>
+<p><strong></strong> 發布工具不會 commit 或 push，只會改本機的檔案。</p>
+</div>
+<h2 class="step-h" id="3-檢查預覽"><span class="step-n">3</span><span class="step-t">檢查預覽</span></h2>
+<p>推到分支後，Vercel 會自動產生預覽網址。檢查這幾點：</p>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 標題和說明正確</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 圖示顯示正常</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> 手機寬度看起來沒問題</li>
+</ul>
+<h2 class="step-h" id="4-上線"><span class="step-n">4</span><span class="step-t">上線</span></h2>
+<p>確認沒問題，合併到 main，正式站會自動更新。</p>
+<h2 id="常見問題">常見問題</h2>
+<p>步驟以外的 h2（像這一節）不會有編號，但還是會出現在頁首的步驟一覽裡。</p>
+
+<footer class="source"><p><a href="index.html">← 回到文件列表</a></p></footer>
+</div>
+<script src="assets/doc/doc.js" defer></script>
+<script src="assets/doc/site.js" defer></script>
+
+</body>
+</html>

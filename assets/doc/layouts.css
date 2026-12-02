@@ -1,0 +1,120 @@
+/* Comms Docs — 版型（layout）樣式
+   所有版型共用 doc.css / site.css 的字體、顏色、字級（--step-*）、行高（--lh-*）、間距（--sp-*），
+   這裡只決定「欄寬」和「結構元件」的外觀。載入順序：doc.css → site.css → layouts.css。
+   版型由 <body class="layout-X"> 與 <div class="doc layout-X"> 決定：
+     doc      長文件，左側目錄（內容欄 --content-width，預設 1100）
+     article  單欄置中，沒有目錄（內容欄 720）
+     guide    步驟指南：編號步驟、步驟一覽、勾選清單（內容欄 880）
+     compare  寬版：比較表、選項矩陣、卡片（內容欄 1280）
+     brief    單頁摘要：主視覺、數字卡、短段落（內容欄 1100）
+   欄寬改成 body 層級的 --w-text（doc.css 的 .doc 與 .docbar 都吃這個變數）。 */
+
+body.layout-article { --w-text: 720px; --w-wide: calc(720px + var(--wide-extra)); }
+body.layout-guide   { --w-text: 880px; --w-wide: calc(880px + var(--wide-extra)); }
+body.layout-compare { --w-text: 1280px; --w-wide: 1280px; }
+
+/* ── 共用元件（任何版型都能用）────────────────────────────── */
+
+/* ::: stats  數字卡：清單每項「**數字** 說明」 */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-4); margin-top: var(--sp-6);
+}
+.stat {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--surface); border: 1px solid var(--hair); border-top: 3px solid var(--brand);
+  border-radius: var(--radius);
+}
+.stat .num { font-family: var(--f-display); font-weight: 700; font-size: var(--step-4); line-height: 1.1; color: var(--brand); font-variant-numeric: tabular-nums; }
+.stat .lbl { font-size: var(--step--1); color: var(--ink-2); line-height: 1.5; }
+
+.byline { margin: var(--sp-3) 0 0; font-size: var(--step--1); color: var(--muted); }
+
+/* ── article：單欄置中 ───────────────────────────────────── */
+.layout-article > header .lead { font-size: var(--step-1); }
+.layout-article > header dl.spec { margin-top: var(--sp-3); }
+.layout-article .note {
+  background: none; border: none; border-left: 3px solid var(--brand); border-radius: 0;
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-5);
+  font-family: var(--f-display); font-size: var(--step-1); color: var(--ink-2);
+}
+
+/* ── guide：步驟 ─────────────────────────────────────────── */
+.step-nav { margin-top: var(--sp-5); }
+.step-nav .label { margin: 0 0 var(--sp-2); color: var(--muted); }
+.step-nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.step-nav li { margin: 0; }
+.step-nav a {
+  display: inline-flex; align-items: center; gap: .55em;
+  padding: 4px 14px 4px 4px; border: 1px solid var(--hair); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); text-decoration: none; font-size: var(--step--1); line-height: 1.5;
+}
+.step-nav a:hover { border-color: var(--brand); color: var(--brand); }
+.step-nav .n {
+  display: inline-grid; place-items: center; min-width: 1.8em; height: 1.8em; padding: 0 .3em;
+  border-radius: 999px; background: var(--brand); color: var(--surface);
+  font-size: var(--step--2); font-weight: 700; line-height: 1;
+}
+.step-nav .n.dot { min-width: 0; width: .5em; height: .5em; margin: 0 .65em; padding: 0; background: var(--muted); }
+.doc > h2.step-h {
+  display: flex; align-items: flex-start; gap: var(--sp-4);
+  margin-top: var(--sp-7); padding-top: var(--sp-6); border-top: 1px solid var(--hair);
+}
+.step-h .step-n {
+  flex: none; display: grid; place-items: center; min-width: 2.1em; height: 2.1em; padding: 0 .3em;
+  border-radius: 999px; background: var(--brand); color: var(--surface);
+  font-family: var(--f-body); font-size: var(--step-0); font-weight: 700; line-height: 1;
+  margin-top: -.05em;
+}
+.step-h .step-t { padding-top: .1em; }
+/* 最上層的編號清單：圓形數字 */
+.layout-guide > ol { list-style: none; padding-left: 0; counter-reset: gstep; }
+.layout-guide > ol > li { counter-increment: gstep; position: relative; padding-left: 2.6em; margin-bottom: var(--sp-3); }
+.layout-guide > ol > li::before {
+  content: counter(gstep); position: absolute; left: 0; top: .22em;
+  display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 999px;
+  background: color-mix(in oklab, var(--brand) 14%, transparent); color: var(--brand);
+  font-size: var(--step--1); font-weight: 700; line-height: 1;
+}
+/* 勾選清單：一張清單卡 */
+.layout-guide ul.tasks {
+  margin-top: var(--sp-4); padding: var(--sp-2) var(--sp-5);
+  background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius);
+}
+.layout-guide ul.tasks li { margin: 0; padding: var(--sp-3) 0; border-bottom: 1px solid var(--hair); }
+.layout-guide ul.tasks li:last-child { border-bottom: none; }
+.layout-guide ul.tasks li:has(input:checked) { color: var(--muted); text-decoration: line-through; }
+
+/* ── compare：寬版比較 ───────────────────────────────────── */
+.doc.layout-compare, .doc.layout-compare:has(> .wide) { --shift: 0px; }
+.doc.layout-compare > .wide { grid-column: text; max-width: none; }
+.layout-compare .tablewrap {
+  background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius);
+}
+.layout-compare .tablewrap > table { min-width: 720px; }
+.layout-compare th, .layout-compare td { padding: 14px 20px; }
+.layout-compare th { background: var(--sunk); color: var(--ink); border-bottom-width: 1px; }
+.layout-compare tbody tr:nth-child(even) td { background: color-mix(in oklab, var(--sunk) 45%, transparent); }
+.layout-compare tbody td:first-child { font-weight: 600; color: var(--ink); }
+.layout-compare th.pick { background: color-mix(in oklab, var(--brand) 14%, var(--sunk)); border-top: 3px solid var(--brand); color: var(--brand); }
+.layout-compare td.pick { background: color-mix(in oklab, var(--brand) 7%, transparent) !important; }
+.layout-compare .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+/* ── brief：單頁摘要 ─────────────────────────────────────── */
+.layout-brief > header { padding-bottom: var(--sp-6); }
+.layout-brief > header h1 { font-size: var(--step-5); line-height: 1.2; margin-top: var(--sp-2); }
+.layout-brief > header .lead { font-family: var(--f-display); font-size: var(--step-2); line-height: 1.6; max-width: 40em; }
+.panels { align-items: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); margin-top: var(--sp-6); }
+.panel { padding: var(--sp-5); background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); min-width: 0; }
+.panel > h2 { margin-top: 0; font-size: var(--step-2); }
+.panel > h2 + * { margin-top: var(--sp-3); }
+.panel > :last-child { margin-bottom: 0; }
+.panel .tablewrap { margin-top: var(--sp-3); }
+@media (max-width: 860px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+
+@media print {
+  .panel, .stat, .step-nav a { break-inside: avoid; }
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc > h2.step-h { break-after: avoid; }
+}

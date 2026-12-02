@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Comms Docs — 由 .md 原稿產生每一頁 .html 和 index.html。
 
-用法：  python3 tools/build.py            # 產生全部
+用法：  python3 tools/build.py            # 產生全部（含 index.html）
         python3 tools/build.py vcci-automation   # 只產生一頁
+        python3 tools/build.py --check    # 只檢查（emoji、版型、圖示），不寫檔
 需要：  pip install markdown-it-py mdit-py-plugins beautifulsoup4 lxml
+版型：  在 .md 開頭的 front matter 寫 layout: doc|article|guide|compare|brief（預設 doc），
+        說明見 README「版型」。發布新頁請用 tools/publish.py。
 輸出檔名、網址和原本一樣（<name>.html）。改內容請改 <name>.md，再重新跑這支。
 樣式在 assets/doc/doc.css（版面寬度：--content-width）和 assets/doc/site.css（主色等）。
 內容與介面不使用 emoji；需要圖示時用 tools/icons.py 的 Font Awesome Free 內嵌 SVG。
@@ -13,13 +16,16 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 from mdit_py_plugins.tasklists import tasklists_plugin
+from mdit_py_plugins.container import container_plugin
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools.icons import svg, SHORTCODES
+from tools.meta import LAYOUTS, load_pages, groups_in_order, parse_front_matter
+from tools.emoji import find_emoji
 
 SITE = 'Comms Docs'
-PAGES = json.loads((ROOT / 'tools' / 'pages.json').read_text())
+PAGES = load_pages()
 BY_FILE = {p['file']: p for p in PAGES}
 FA_ATTR = ('<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com '
            'License: https://fontawesome.com/license/free '
@@ -32,6 +38,8 @@ MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js'
 
 md = MarkdownIt('commonmark', {'html': False, 'linkify': False}).enable(['table', 'strikethrough'])
 md.use(tasklists_plugin, enabled=True)
+md.use(container_plugin, name='cards')   # ::: cards  （每個 ### 一張卡）
+md.use(container_plugin, name='stats')   # ::: stats  （清單：**數字** 說明）
 
 
 def slug(text, used):          # 和 doc.js 的規則一致
@@ -48,19 +56,13 @@ def norm(s):
     return re.sub(r'[^\w\u4e00-\u9fff]', '', s.lower())
 
 
+LEGACY = json.loads((ROOT / 'tools' / 'legacy-anchors.json').read_text())
+
+
 def old_ids(name):
-    """舊版 HTML 裡的 id → 所屬標題文字（為了讓舊的 #錨點 連結繼續有效）。"""
-    try:
-        old = subprocess.run(['git', 'show', f'main:{name}.html'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    except Exception:
-        return {}
-    soup = BeautifulSoup(old, 'lxml')
-    out = {}
-    for el in soup.find_all(id=True):
-        h = el if el.name in ('h2', 'h3') else el.find(['h2', 'h3'])
-        if h:
-            out[el['id']] = h.get_text(' ', strip=True)
-    return out
+    """舊版（改版前）HTML 的 id → 標題文字，凍結在 tools/legacy-anchors.json，
+    讓舊的 #錨點 連結繼續有效；新頁面沒有紀錄，回傳空的。"""
+    return LEGACY.get(name, {})
 
 
 def parse_meta(lines):
@@ -111,9 +113,65 @@ def expand_shortcodes(root, soup):
 
 
 
-def convert(body_html, name, headings_md):
+STEP_RE = re.compile(r'^(?:(?:步驟|Step|STEP)\s*)?(\d{1,2}|[一二三四五六七八九十]{1,3})\s*[.、:：)）]\s*(.+)$')
+STEP_RE2 = re.compile(r'^(?:步驟|Step|STEP)\s*(\d{1,2}|[一二三四五六七八九十]{1,3})\s+(.+)$')
+
+
+def build_blocks(root, soup):
+    """::: cards  /  ::: stats  → 卡片、數字卡（所有版型都能用）。"""
+    for box in root.find_all('div', class_='cards'):
+        cards, cur = [], None
+        for c in list(box.children):
+            if getattr(c, 'name', None) == 'h3':
+                cur = soup.new_tag('div', **{'class': 'card'})
+                h4 = soup.new_tag('h4')
+                h4.append(BeautifulSoup(md.renderInline(c.get_text()), 'html.parser'))
+                cur.append(h4)
+                cards.append(cur)
+            elif cur is not None and getattr(c, 'name', None):
+                cur.append(c.extract())
+        if not cards:                       # 沒有 ###：清單的每一項當一張卡
+            for li in box.find_all('li'):
+                card = soup.new_tag('div', **{'class': 'card'})
+                st = li.find('strong')
+                if st:
+                    h4 = soup.new_tag('h4')
+                    h4.string = st.get_text()
+                    st.decompose()
+                    card.append(h4)
+                p = soup.new_tag('p')
+                for ch in list(li.children):
+                    p.append(ch.extract())
+                card.append(p)
+                cards.append(card)
+        box.clear()
+        for c in cards:
+            box.append(c)
+    for box in root.find_all('div', class_='stats'):
+        items = []
+        for li in box.find_all('li'):
+            st = li.find('strong')
+            st_el = soup.new_tag('div', **{'class': 'stat'})
+            num = soup.new_tag('span', **{'class': 'num'})
+            num.string = st.get_text() if st else ''
+            if st:
+                st.decompose()
+            lbl = soup.new_tag('span', **{'class': 'lbl'})
+            for ch in list(li.children):
+                lbl.append(ch.extract())
+            st_el.append(num)
+            st_el.append(lbl)
+            items.append(st_el)
+        box.clear()
+        for it in items:
+            box.append(it)
+
+
+def convert(body_html, name, layout='doc', fm=None):
+    fm = fm or {}
     soup = BeautifulSoup(f'<div id="root">{body_html}</div>', 'lxml')
     root = soup.find(id='root')
+    build_blocks(root, soup)
     uid = set()
     olds = old_ids(name)
     # 標題 id
@@ -123,7 +181,8 @@ def convert(body_html, name, headings_md):
         for oid, otext in olds.items():
             if oid not in uid and norm(otext) and (norm(otext) == norm(text) or norm(text).startswith(norm(otext))):
                 uid.add(oid)
-                a = soup.new_tag('a', id=oid); h.insert(0, a)
+                a = soup.new_tag('a', id=oid)
+                h.insert(0, a)
     # hr：後面緊接 h2 的拿掉
     for hr in root.find_all('hr'):
         nxt = hr.find_next_sibling()
@@ -155,9 +214,12 @@ def convert(body_html, name, headings_md):
             if cap:
                 del img['title']
             img['loading'] = 'lazy'
-            p.replace_with(fig); fig.append(img)
+            p.replace_with(fig)
+            fig.append(img)
             if cap:
-                fc = soup.new_tag('figcaption'); fc.string = cap; fig.append(fc)
+                fc = soup.new_tag('figcaption')
+                fc.string = cap
+                fig.append(fc)
     # 引用 → 提示框
     for bq in root.find_all('blockquote'):
         first = bq.find('p')
@@ -196,16 +258,103 @@ def convert(body_html, name, headings_md):
             if inp.has_attr('disabled'):
                 del inp['disabled']
     expand_shortcodes(root, soup)
-    return root, soup
+
+    extra = {'nav': ''}
+    if layout == 'guide':
+        extra['nav'] = guide_steps(root, soup)
+    elif layout == 'compare':
+        mark_recommended(root, fm.get('recommend'))
+    elif layout == 'brief':
+        brief_panels(root, soup)
+    return root, soup, extra
+
+
+def guide_steps(root, soup):
+    """h2「1. xxx」「步驟 2 xxx」→ 編號步驟標題；回傳頁首的步驟一覽（精簡目錄）。"""
+    items = []
+    for h in root.find_all('h2'):
+        text = h.get_text(' ', strip=True)
+        m = STEP_RE.match(text) or STEP_RE2.match(text)
+        anchors = [a.extract() for a in h.find_all('a', recursive=False)]
+        if m:
+            h['class'] = ['step-h']
+            h.clear()
+            for a in anchors:
+                h.append(a)
+            n = soup.new_tag('span', **{'class': 'step-n'})
+            n.string = m.group(1)
+            t = soup.new_tag('span', **{'class': 'step-t'})
+            t.string = m.group(2).strip()
+            h.append(n)
+            h.append(t)
+            items.append((h['id'], m.group(1), m.group(2).strip()))
+        else:
+            for a in anchors:
+                h.insert(0, a)
+            items.append((h['id'], '', text))
+    if len(items) < 3:
+        return ''
+    lis = ''.join(
+        f'<li><a href="#{html.escape(i)}">'
+        + (f'<span class="n">{html.escape(n)}</span>' if n else '<span class="n dot"></span>')
+        + f'<span class="t">{html.escape(t)}</span></a></li>' for i, n, t in items)
+    return f'<nav class="step-nav" aria-label="步驟一覽"><p class="label">步驟一覽</p><ol>{lis}</ol></nav>'
+
+
+def mark_recommended(root, spec):
+    """front matter  recommend: 2  → 每個表格第 2 欄標成推薦欄（多欄用逗號：recommend: 2,3）。"""
+    if spec in (None, '', False):
+        return
+    cols = {int(x) for x in re.findall(r'\d+', str(spec))}
+    for t in root.find_all('table'):
+        for tr in t.find_all('tr'):
+            cells = tr.find_all(['th', 'td'])
+            for k in cols:
+                if 0 < k <= len(cells):
+                    c = cells[k - 1]
+                    c['class'] = (c.get('class') or []) + ['pick']
+
+
+def brief_panels(root, soup):
+    """每個 h2 和它的內容包成一個 section.panel，全部排進 div.panels（兩欄）。"""
+    h2s = root.find_all('h2', recursive=False)
+    if not h2s:
+        return
+    grid = soup.new_tag('div', **{'class': 'panels'})
+    for h in h2s:
+        sec = soup.new_tag('section', **{'class': 'panel'})
+        nodes = [h]
+        for sib in list(h.next_siblings):
+            if getattr(sib, 'name', None) == 'h2':
+                break
+            nodes.append(sib)
+        for n in nodes:
+            sec.append(n.extract())
+        grid.append(sec)
+    root.append(grid)
+
+
+def check_emoji(label, text, errors):
+    for n, ch, line in find_emoji(text):
+        errors.append(f'{label}:{n}: emoji {ch!r}  {line}')
 
 
 def render_page(path: Path):
     name = path.stem
-    src = path.read_text()
+    raw = path.read_text()
+    fm, src = parse_front_matter(raw)
+    info = BY_FILE.get(f'{name}.html', {})
+    layout = str(fm.get('layout') or info.get('layout') or 'doc').strip()
+    if layout not in LAYOUTS or layout == 'html':
+        raise SystemExit(f'{path.name}: layout 必須是 doc/article/guide/compare/brief（目前：{layout}）')
     lines = src.split('\n')
-    # 標題
-    i = next(k for k, l in enumerate(lines) if l.startswith('# '))
-    title = lines[i][2:].strip()
+    # 標題：第一個 "# "（沒有就用 front matter 的 title）
+    i = next((k for k, l in enumerate(lines) if l.startswith('# ')), None)
+    if i is None:
+        title = fm.get('title') or info.get('title') or name
+        i = -1
+    else:
+        title = lines[i][2:].strip()
     j = i + 1
     meta_lines = []
     while j < len(lines) and (lines[j].startswith('>') or not lines[j].strip()):
@@ -215,8 +364,7 @@ def render_page(path: Path):
     meta = parse_meta(meta_lines)
     body_md = '\n'.join(lines[j:])
     body = md.render(body_md)
-    headings = re.findall(r'^##+\s+(.*)$', body_md, flags=re.M)
-    root, soup = convert(body, name, headings)
+    root, soup, extra = convert(body, name, layout, fm)
 
     lead = None
     spec = []
@@ -227,13 +375,23 @@ def render_page(path: Path):
         else:
             spec.append((k, v_html))
     n_h2 = len(root.find_all('h2'))
-    layout = 'doc outline' if n_h2 >= 5 else 'doc'
-    info = BY_FILE.get(f'{name}.html', {})
+    toc = fm.get('toc')
+    if layout == 'doc':
+        use_outline = (n_h2 >= 5) if toc in (None, '', 'auto') else bool(toc)
+    else:
+        use_outline = False
     desc = info.get('desc', '')
     has_mermaid = bool(root.find('pre', class_='mermaid'))
     has_tasks = bool(root.find('ul', class_='tasks'))
+    if layout == 'brief' and (n_h2 > 6 or len(body_md) > 2400):
+        print(f'  ! {name}: brief 版型建議一螢幕：最多 6 個段落、約 2400 字（目前 {n_h2} 段、{len(body_md)} 字）')
 
+    byline = ''
+    if layout in ('article', 'brief') and info.get('date'):
+        byline = f'<p class="byline">{html.escape(info["date"])}' + (f' · {html.escape(info["group"])}' if info.get('group') else '') + '</p>'
     spec_html = ''.join(f'<dt>{html.escape(k)}</dt><dd>{v}</dd>' if k else f'<dt></dt><dd>{v}</dd>' for k, v in spec)
+    doc_cls = f'doc layout-{layout}' + (' outline' if use_outline else '')
+    crumb = LAYOUTS[layout][0] if layout != 'doc' else '文件'
     out = f'''<!DOCTYPE html>
 <html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="{html.escape(name)}">
 <head>
@@ -248,20 +406,23 @@ def render_page(path: Path):
 <link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="assets/doc/doc.css">
 <link rel="stylesheet" href="assets/doc/site.css">
+<link rel="stylesheet" href="assets/doc/layouts.css">
 </head>
-<body>
-<div class="docbar{' outline' if 'outline' in layout else ''}">
+<body class="layout-{layout}">
+<div class="docbar{' outline' if use_outline else ''}">
   <div class="docbar-in">
-    <div class="crumb"><a href="index.html"><b>{SITE}</b></a> · 文件</div>
+    <div class="crumb"><a href="index.html"><b>{SITE}</b></a> · {crumb}</div>
     <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
   </div>
 </div>
-<div class="{layout}">
+<div class="{doc_cls}">
 <header>
   <span class="eyebrow">{SITE}</span>
   <h1>{html.escape(title)}</h1>
   {f'<p class="lead">{lead}</p>' if lead else ''}
+  {byline}
   {f'<dl class="spec">{spec_html}</dl>' if spec_html else ''}
+  {extra['nav']}
 </header>
 {''.join(str(c) for c in root.children)}
 <footer class="source"><p><a href="index.html">← 回到文件列表</a></p></footer>
@@ -273,34 +434,33 @@ def render_page(path: Path):
 </html>
 '''
     (ROOT / f'{name}.html').write_text(re.sub(r'\n{3,}', '\n\n', out))
-    return name, n_h2, layout
+    return name, layout, n_h2, 'outline' if use_outline else ''
 
 
 def render_index():
-    groups = []
-    for p in PAGES:
-        if p['group'] not in groups:
-            groups.append(p['group'])
     sections = []
-    for g in ['AI 顧問與 Agent', '行銷工具操作指南', '工具開發與部署']:
+    for g in groups_in_order(PAGES):
         cards = []
         for p in [x for x in PAGES if x['group'] == g]:
             star = ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
                     + ' 從這開始</span>') if p['start'] else ''
+            lay = p.get('layout', 'doc')
+            meta = ' · '.join(x for x in (p['date'], LAYOUTS[lay][0] if lay != 'doc' else '') if x)
             cards.append(f'''<a class="card-link" href="{p['file']}">
   <span class="ico">{svg(p['icon'])}</span>{star}
   <h3 class="t">{html.escape(p['title'])}</h3>
   <p class="d">{html.escape(p['desc'])}</p>
-  <p class="m">{html.escape(p['date'])}</p>
+  <p class="m">{html.escape(meta)}</p>
 </a>''')
         sections.append(f'<h2 class="group-title">{html.escape(g)}</h2>\n<div class="cards">\n' + '\n'.join(cards) + '\n</div>')
+    group_names = '、'.join(groups_in_order(PAGES))
     out = f'''<!DOCTYPE html>
 <html lang="zh-Hant" class="icons-duotone" data-font="serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{SITE} — 工作溝通文件彙整</title>
-<meta name="description" content="工作溝通文件彙整：AI 顧問與 Agent、行銷工具操作指南、工具開發與部署。">
+<meta name="description" content="工作溝通文件彙整：{html.escape(group_names)}。">
 <meta name="color-scheme" content="light dark">
 {FA_ATTR}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -308,6 +468,7 @@ def render_index():
 <link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="assets/doc/doc.css">
 <link rel="stylesheet" href="assets/doc/site.css">
+<link rel="stylesheet" href="assets/doc/layouts.css">
 </head>
 <body>
 <div class="doc index">
@@ -325,12 +486,28 @@ def render_index():
 
 
 if __name__ == '__main__':
-    only = sys.argv[1:]
-    for f in sorted(ROOT.glob('*.md')):
-        if f'{f.stem}.html' not in BY_FILE:
-            continue
-        if only and f.stem not in only:
-            continue
+    args = sys.argv[1:]
+    check_only = '--check' in args
+    only = [a for a in args if not a.startswith('--')]
+    errors = []
+    mds = [f for f in sorted(ROOT.glob('*.md')) if f'{f.stem}.html' in BY_FILE and (not only or f.stem in only)]
+    for f in mds:
+        check_emoji(f.name, f.read_text(), errors)
+    if not only:                                   # 整站檢查：也掃獨立頁面（layout: html）
+        for p in PAGES:
+            if p.get('layout') == 'html':
+                hp = ROOT / p['file']
+                if hp.exists():
+                    check_emoji(hp.name, hp.read_text(), errors)
+                else:
+                    errors.append(f'{p["file"]}: pages.json 有這一頁，但檔案不存在')
+    if errors:
+        print('不可以有 emoji（改用 tools/icons.py 的 SVG 圖示）：', *errors, sep='\n  ')
+        sys.exit(1)
+    if check_only:
+        print(f'OK：{len(mds)} 份 .md、{sum(1 for p in PAGES if p.get("layout") == "html")} 份獨立頁面，沒有 emoji')
+        sys.exit(0)
+    for f in mds:
         print(*render_page(f))
     if not only:
         render_index()

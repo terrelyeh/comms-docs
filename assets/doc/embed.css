@@ -1,0 +1,12 @@
+/* Comms Docs — 獨立頁面（layout: html）上的小標籤：回到文件列表。
+   只用自己的 class（cd-pill），不影響頁面原本的樣式；列印時隱藏。 */
+.cd-pill {
+  position: fixed; left: 12px; bottom: 12px; z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: 6px 12px; border-radius: 999px;
+  background: #fffdfa; color: #bd4218; border: 1px solid #e4dfd8;
+  font: 600 13px/1.4 "Noto Sans", "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+  text-decoration: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); opacity: .92;
+}
+.cd-pill:hover { opacity: 1; text-decoration: underline; }
+@media print { .cd-pill { display: none !important; } }
