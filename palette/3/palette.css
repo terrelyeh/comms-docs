@@ -1,0 +1,30 @@
+/* 配色範例 3 — 梅紫色。只改 --brand，其餘紙色、線、墨色、雙色圖示都跟著 color-mix 走。 */
+:root { --brand: #6b3654; }
+
+/* 僅供範例切換，不改正式站版型。列高壓低，避免搶掉原本刊頭。 */
+.palette-switch {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  padding: 7px 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.palette-switch a { color: color-mix(in oklab, var(--paper) 78%, transparent); text-decoration: none; }
+.palette-switch a:hover, .palette-switch a[aria-current="page"] { color: var(--paper); }
+.palette-switch a[aria-current="page"] { font-weight: 700; }
+.palette-kicker { margin: 0; letter-spacing: .12em; color: color-mix(in oklab, var(--paper) 55%, transparent); }
+.palette-name { margin: 0 auto 0 0; }
+.palette-name code {
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 11px; font-weight: 500; letter-spacing: 0;
+  margin-left: .4em; opacity: .8;
+}
+.palette-switch ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+.palette-switch li { margin: 0; }
+.palette-switch i {
+  display: inline-block; width: .7em; height: .7em; margin-right: .4em;
+  border-radius: 1px; vertical-align: -.05em;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 25%, transparent);
+}
+.palette-back { margin-left: auto; }
