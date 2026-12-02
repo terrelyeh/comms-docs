@@ -1,6 +1,6 @@
 /* Comms Docs — 站台層樣式（只吃 doc.css 的 token，不重新定義尺寸）
    版面寬度在 doc.css 的 --content-width（整站只改那一行）。 */
-:root { --brand: #bd4218; }   /* 朱紅，同 cancan 手冊 */
+:root { --brand: #2f5c59; }   /* 石板藍綠 */
 
 /* 刊頭下的粗線（cancan 手冊樣式） */
 .doc > header { border-bottom: 2px solid var(--ink); padding-bottom: var(--sp-5); }
@@ -64,7 +64,7 @@ header dl.spec dd { display: block; -webkit-line-clamp: unset; line-clamp: unset
 /* ── 雙色圖示（模擬 Font Awesome Duotone，只用 Free Solid）──────────
    開關：<html class="icons-duotone">。要還原，從 tools/build.py 兩個
    <html> 標籤去掉這個 class，再跑 python3 tools/build.py。
-   做法：主圖示用滿色（品牌朱紅，或狀態綠／黃／紅），底下襯一層同色、
+   做法：主圖示用滿色（品牌色，或狀態綠／黃／紅），底下襯一層同色、
    約 16% 不透明的圓角方底，當作 Duotone 的 secondary layer。
    不用 Pro，也不另外疊 Regular（多數圖示沒有 Regular，會不一致）。
    濃淡可改 --icon-duotone-tint（建議 12–18%）。 */

@@ -2,7 +2,7 @@
 
 個人的工作溝通文件站。原稿是各頁的 `.md`，用 `python3 tools/build.py` 產生對應的 `.html`。發布新頁請用 `tools/publish.py`（見下面「版型與發布」）。
 
-樣式是 [design-guidelines-yoyoyo](https://github.com/terrelyeh/design-guidelines-yoyoyo) 的 doc.css 2.0，搭配 CanCan 手冊的 serif 標題與朱紅主色。版面寬度只改 `assets/doc/doc.css` 裡的 `--content-width`。
+樣式是 [design-guidelines-yoyoyo](https://github.com/terrelyeh/design-guidelines-yoyoyo) 的 doc.css 2.0，搭配 CanCan 手冊的 serif 標題，主色為石板藍綠 `#2f5c59`（在 `assets/doc/site.css` 的 `--brand`；紙色、線條與雙色圖示會跟著 `color-mix` 微調）。版面寬度只改 `assets/doc/doc.css` 裡的 `--content-width`。
 
 ## 網站結構
 
