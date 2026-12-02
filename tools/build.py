@@ -235,7 +235,7 @@ def render_page(path: Path):
 
     spec_html = ''.join(f'<dt>{html.escape(k)}</dt><dd>{v}</dd>' if k else f'<dt></dt><dd>{v}</dd>' for k, v in spec)
     out = f'''<!DOCTYPE html>
-<html lang="zh-Hant" data-font="serif" data-pdf-name="{html.escape(name)}">
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="{html.escape(name)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -295,7 +295,7 @@ def render_index():
 </a>''')
         sections.append(f'<h2 class="group-title">{html.escape(g)}</h2>\n<div class="cards">\n' + '\n'.join(cards) + '\n</div>')
     out = f'''<!DOCTYPE html>
-<html lang="zh-Hant" data-font="serif">
+<html lang="zh-Hant" class="icons-duotone" data-font="serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -14,4 +14,6 @@
 - 提示框（注意／說明／提示／不要）：在 Markdown 用 `> **注意：** …` 這類文字前綴，建置時加上對應圖示。
 - 正文裡的狀態圖示：寫短碼 `:ok:`、`:no:`、`:green:`、`:yellow:`、`:red:`、`:auto:`、`:user:`、`:wait:`，會變成有標示意義的內嵌 SVG。
 
+圖示預設帶雙色效果（`html.icons-duotone`：滿色 Solid 圖示 + 同色約 16% 透明的圓角方底，模擬 Duotone 的兩層，只用 Free 圖示）。要還原單色，從 `tools/build.py` 兩個 `<html>` 標籤去掉 `icons-duotone` 這個 class，再跑一次建置。
+
 改完 `.md` 後重新跑 `python3 tools/build.py`。不要把 emoji 加回原稿或模板。

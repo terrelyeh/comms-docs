@@ -56,3 +56,53 @@ header dl.spec dd { display: block; -webkit-line-clamp: unset; line-clamp: unset
 .icon.yellow { color: var(--st-warn); }
 .icon.red { color: var(--st-bad); }
 .icon.auto, .icon.user, .icon.wait { color: var(--ink-2); }
+
+
+/* 提示框標題已有內嵌 SVG，關掉 doc.css 用字母畫的 ::before 記號。 */
+.callout-t::before { display: none !important; }
+
+/* ── 雙色圖示（模擬 Font Awesome Duotone，只用 Free Solid）──────────
+   開關：<html class="icons-duotone">。要還原，從 tools/build.py 兩個
+   <html> 標籤去掉這個 class，再跑 python3 tools/build.py。
+   做法：主圖示用滿色（品牌朱紅，或狀態綠／黃／紅），底下襯一層同色、
+   約 16% 不透明的圓角方底，當作 Duotone 的 secondary layer。
+   不用 Pro，也不另外疊 Regular（多數圖示沒有 Regular，會不一致）。
+   濃淡可改 --icon-duotone-tint（建議 12–18%）。 */
+html.icons-duotone {
+  --icon-duotone-tint: 16%;
+  --icon-duotone-radius: 0.4em;
+}
+
+/* 首頁卡片：固定尺寸的圓角方底，圖示置中 */
+html.icons-duotone .ico {
+  width: 2.35rem;
+  height: 2.35rem;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--brand) var(--icon-duotone-tint), transparent);
+  border-radius: 0.5rem;
+  color: var(--brand);
+}
+html.icons-duotone .ico .icon { width: 1.15rem; height: 1.15rem; }
+
+/* 提示框、從這開始、正文狀態圖示：底色跟著 currentColor，狀態色自動對上 */
+html.icons-duotone .callout-t .icon,
+html.icons-duotone .star .icon,
+html.icons-duotone .icon.ok,
+html.icons-duotone .icon.no,
+html.icons-duotone .icon.green,
+html.icons-duotone .icon.yellow,
+html.icons-duotone .icon.red,
+html.icons-duotone .icon.auto,
+html.icons-duotone .icon.user,
+html.icons-duotone .icon.wait {
+  padding: 0.22em;
+  background: color-mix(in oklab, currentColor var(--icon-duotone-tint), transparent);
+  border-radius: var(--icon-duotone-radius);
+  vertical-align: -0.3em;
+  box-sizing: content-box;
+}
+html.icons-duotone .callout-t .icon,
+html.icons-duotone .star .icon {
+  vertical-align: 0;
+}
