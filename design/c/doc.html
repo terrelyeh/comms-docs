@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone theme-c" data-theme="light" data-font="serif" data-pdf-name="vcci-automation">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VCCI 日本認證登錄自動化 — 極簡黑白（樣式範例）</title>
+<meta name="description" content="送件 × 狀態同步 × 線上 Dashboard 的完整生命週期工具">
+<meta name="color-scheme" content="light">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/doc/doc.css">
+<link rel="stylesheet" href="../../assets/doc/site.css">
+<link rel="stylesheet" href="../../assets/doc/layouts.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="layout-doc">
+<nav class="ds-switch" aria-label="樣式範例">
+  <p class="ds-kicker">樣式範例</p>
+  <p class="ds-name">極簡黑白</p>
+  <ul>
+    <li><a href="../a/">編輯雜誌風</a></li>
+    <li><a href="../b/">沉穩深藍</a></li>
+    <li><a href="../c/" aria-current="page">極簡黑白</a></li>
+  </ul>
+  <a class="ds-back" href="../../index.html">目前正式樣式</a>
+</nav>
+
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>VCCI 日本認證登錄自動化</h1>
+  
+  
+  <dl class="spec"><dt>建立日期</dt><dd>2026-04-19</dd><dt>更新日期</dt><dd>2026-04-19（加入狀態同步 + 線上 Dashboard 章節）</dd><dt>目的</dt><dd>記錄 VCCI 日本認證登錄的半自動化流程 — 技術痛點、採用的架構、以及其他類似「官方申報網站自動化 + 生命週期追蹤」專案可複用的經驗。</dd></dl>
+  
+</header>
+
+<h2 id="背景">背景</h2>
+<p>EnGenius Networks Japan K.K. 在日本販售網通商品，每一款新產品上市前，必須在 <strong>VCCI（電波障害自主規制協議会）</strong> 官網登錄產品符合性報告。流程雖然不複雜，但重複性高（每月 1–2 款）、欄位細碎、且送錯難撤回，是典型「低頻、高單筆成本、易出錯」的工作。</p>
+<p><strong>而且送出去只是第一步</strong>：VCCI 收到申請後會給一個 <strong>Report No.</strong>，但要等 4–5 個工作日審核完、核發 <strong>Acceptance No.</strong>，產品才能合法貼 VCCI 標、對外販售。送件完還有一段必須追蹤的「等待期」。</p>
+<p>我們把整條生命週期做成兩個半自動化工具：</p>
+<ol>
+<li><strong>送件</strong>：PDF 測試報告 → 自動填表 → 人工確認 → 送出 → 歸檔 → Push GitHub</li>
+<li><strong>狀態同步</strong>：每週自動抓 VCCI 官網最新狀態 → 回填 Acceptance No. → 更新線上 Dashboard → Push GitHub</li>
+</ol>
+<p>兩個工具都做成 Claude Code skill，每次要用只要說「幫我跑 VCCI 登錄」或「查 VCCI 狀態」就能完成。本文記錄過程中的痛點與解法，給其他類似自動化專案參考。</p>
+
+<h2 id="一自動化碰到的痛點">一、自動化碰到的痛點</h2>
+<p>政府/法規類網站有很多反自動化機制，不像一般 SaaS 那樣 API-first。以下是我們實戰發現的主要障礙：</p>
+<h3 id="痛點-1多層驗證HTTP-Basic-Auth--Form-Login">痛點 1：多層驗證（HTTP Basic Auth + Form Login）</h3>
+<p>官方網站常有<strong>兩層以上的驗證</strong>：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>機制</th>
+<th>處理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一層</td>
+<td>HTTP Basic Auth（瀏覽器彈窗）</td>
+<td>Playwright 的 <code>http_credentials</code> 參數</td>
+</tr>
+<tr>
+<td>第二層</td>
+<td>網站內的 Login Form（Email + Password）</td>
+<td>填表 + 點擊，但此處通常卡關</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="痛點-2合成事件-Synthetic-Events-不被信任">痛點 2：合成事件 (Synthetic Events) 不被信任</h3>
+<p>這是<strong>最大的技術障礙</strong>。VCCI 的 CGI 表單會靜默拒絕程式產生的 click 事件：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Click 方式</th>
+<th>等級</th>
+<th>VCCI 反應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>element.click()</code>（JS 呼叫）</td>
+<td>合成事件</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 靜默忽略</td>
+</tr>
+<tr>
+<td><code>page.locator(...).click()</code>（Playwright CDP）</td>
+<td>合成事件</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 靜默忽略</td>
+</tr>
+<tr>
+<td><code>page.keyboard.press('Enter')</code></td>
+<td>合成事件</td>
+<td><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不穩定（偶爾過）</td>
+</tr>
+<tr>
+<td><strong><code>page.mouse.click(x, y)</code>（OS 級滑鼠座標點擊）</strong></td>
+<td><strong>真實事件</strong></td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> <strong>接受</strong></td>
+</tr>
+<tr>
+<td>真人滑鼠點擊</td>
+<td>真實事件</td>
+<td><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 接受</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>關鍵發現</strong>：<code>page.mouse.click()</code> 產生的是 OS-level input event，VCCI 會當成真人點擊接受。但 Playwright 裡 <code>locator.click()</code> 的底層其實也是發這類事件，為什麼它被擋？推測是 Playwright 在 click 時會送額外 metadata（像 <code>automation</code> flag），VCCI 檢測得到。</p>
+<h3 id="痛點-3AJAX-聯動需要真實-blur-事件">痛點 3：AJAX 聯動需要真實 <code>blur</code> 事件</h3>
+<p>表單的「Test Lab Member No.」欄位填完後，應該要 AJAX 自動帶出公司名。但用 Playwright 的 <code>fill()</code>（直接 set value）不會觸發 AJAX — 因為沒發 <code>blur</code> 事件。</p>
+<p><strong>解法</strong>：用 <code>press_sequentially()</code> 模擬打字，再 <code>press("Tab")</code> 觸發 blur：</p>
+<pre><code class="language-python">field.click()
+field.press_sequentially(value, delay=30)
+field.press("Tab")
+page.wait_for_function(
+ "document.querySelector('...CompanyName').value.length &gt; 0",
+ timeout=5000
+)
+</code></pre>
+<h3 id="痛點-4雙語-PDF-解析錯位抓錯值">痛點 4：雙語 PDF 解析（錯位抓錯值）</h3>
+<p>TÜV Rheinland 測試報告是<strong>德英雙語並列</strong>，兩個語言的 label 在文字流裡交替出現。如果用英文 label 當 regex anchor，抓到的值會是<strong>下一個欄位</strong>的內容（因為德文值在英文 label 之後才換行）。</p>
+<p><strong>解法</strong>：改用德文 label 當 anchor，值就在同一行：</p>
+<pre><code class="language-python"># 錯：用英文 label 會抓到下一個欄位的值
+r"Identification / Type no\.:\s*(.+)"
+
+# 對：用德文 label
+r"Bezeichnung / Typ-Nr\.:\s*(.+?)\s*$"
+</code></pre>
+<h3 id="痛點-5CGI-表單--一個-URL-多個狀態">痛點 5：CGI 表單 — 一個 URL 多個狀態</h3>
+<p>VCCI 是老式 CGI 系統，<strong>所有頁面都是同一個 URL</strong>（<code>Manager.pl</code>），伺服器根據 POST 資料決定回哪個頁面。所以：</p>
+<ul>
+<li><svg aria-label="否" class="icon icon-circle-xmark no" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z" fill="currentColor"></path></svg> 不能靠 URL 變化判斷「有沒有進下一頁」</li>
+<li><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 要靠<strong>頁面內容</strong>（出現/消失的按鈕）判斷</li>
+</ul>
+<p><strong>解法</strong>：poll 下一個預期按鈕是否出現：</p>
+<pre><code class="language-python"># 點 Confirm 之後，等 Report 按鈕出現才算成功
+page.wait_for_selector(
+ "input[type='submit'][value='Report']", timeout=30_000
+)
+</code></pre>
+<h3 id="痛點-6自動化特徵被識別反-bot">痛點 6：自動化特徵被識別（反 bot）</h3>
+<p>VCCI 會檢測 Playwright 的預設指紋（<code>navigator.webdriver = true</code> 等）拒絕登入。</p>
+<p><strong>解法組合</strong>：</p>
+<ol>
+<li>用真實 Chrome User-Agent</li>
+<li><code>launch_persistent_context</code> 用真實 profile（cookie + 指紋穩定）</li>
+<li>關鍵：<strong>讓使用者手動登入一次</strong>，之後 cookie 持久化，繞過登入環節的 bot 檢測</li>
+</ol>
+<h3 id="痛點-7非同步核發--Report-No--可販售">痛點 7：非同步核發 — Report No. ≠ 可販售</h3>
+<p>這是<strong>商業面</strong>的痛點：VCCI 送件後 <strong>不是立刻就能賣</strong>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>核發時機</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Report No.</strong></td>
+<td>送件當下</td>
+<td>只代表「我送出去了」</td>
+</tr>
+<tr>
+<td><strong>Acceptance No.</strong></td>
+<td>4–5 個工作日後</td>
+<td>真正能貼 VCCI 標、合法販售</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果沒做狀態追蹤，很容易發生「以為送了就能賣 → 實際上還在審核」的商業風險。所以這類認證自動化專案，<strong>追蹤循環和送件本身一樣重要</strong>。</p>
+
+<h2 id="二架構與技術選型">二、架構與技術選型</h2>
+<h3 id="整體架構兩個循環">整體架構（兩個循環）</h3>
+<pre><code>送件循環（每月 1–2 次） 狀態同步循環（每週 1 次）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━━━━━━━━━━━━
+┌──────┐ ┌──────────┐ ┌──────────────────────┐
+│ PDF │ → │ YAML │ │ VCCI Top 頁 │
+│ 報告 │ │ (草稿) │ │ Recent Reporting │
+└──────┘ └──────────┘ │ Status 表 │
+ │ └──────────┬───────────┘
+ ▼ │
+ ┌──────────┐ ▼
+ │Playwright│ ┌──────────┐
+ │ 自動化 │ ◄────── 順手抓 ──────── │ parse + │
+ └──────────┘ │ snapshot │
+ │ └──────────┘
+ ▼ │
+ ┌──────────┐ ┌──────────┐ ┌──────────┐ ▼
+ │ XLSX │ │ 截圖 │ │ 歸檔 │ ┌──────────┐
+ │ 追蹤表 │ │ 存證 │ │ yaml+pdf │ │ Acceptance
+ └──────────┘ └──────────┘ └──────────┘ │ No. 回填│
+ │ └──────────┘
+ ▼ │
+ ┌────────────────────────────────────────────────┐
+ │ 靜態 Dashboard (index.html + submissions/) │
+ │ ← 每次送件 / sync 都會重生、git push │
+ └────────────────────────────────────────────────┘
+ │
+ ▼
+ ┌────────────────────┐
+ │ Vercel + 密碼登入 │
+ │ 團隊可分享的網址 │
+ └────────────────────┘
+</code></pre>
+<h3 id="技術選型與理由">技術選型與理由</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>選擇</th>
+<th>為什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 環境</td>
+<td><strong>uv</strong></td>
+<td>比 pip 快、lockfile 清楚、標準化專案結構</td>
+</tr>
+<tr>
+<td>PDF 萃取</td>
+<td><strong>pdfplumber</strong></td>
+<td>純 Python、無需外部依賴、文字抽取品質好</td>
+</tr>
+<tr>
+<td>瀏覽器自動化</td>
+<td><strong>Playwright</strong></td>
+<td>比 Selenium 新、API 乾淨、內建等待機制</td>
+</tr>
+<tr>
+<td>Chromium 啟動模式</td>
+<td><strong><code>launch_persistent_context</code></strong></td>
+<td>Cookie 持久化、指紋穩定、避免每次登入</td>
+</tr>
+<tr>
+<td>Excel 處理</td>
+<td><strong>openpyxl</strong></td>
+<td>純 Python、能讀寫 xlsx、格式控制精準</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td><strong>靜態 HTML</strong>（無前端框架）</td>
+<td>送件才重生、讀取快、易部署</td>
+</tr>
+<tr>
+<td>部署</td>
+<td><strong>Vercel + Edge Middleware</strong></td>
+<td>自動部署、自訂密碼登入頁、HttpOnly cookie</td>
+</tr>
+<tr>
+<td>歸檔</td>
+<td><strong>GitHub Private repo</strong></td>
+<td>版本控管、異地備份、送件稽核可追溯</td>
+</tr>
+<tr>
+<td>編排</td>
+<td><strong>Claude Code Skill × 2</strong></td>
+<td>送件與狀態同步分開成兩個 skill，職責清楚</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="專案結構">專案結構</h3>
+<pre><code>VCCI Automation/
+├── pyproject.toml # uv 管理
+├── .env # VCCI 帳密（gitignore）
+├── .playwright-profile/ # Chromium profile（cookie 留這）
+├── reports/ # 原始測試報告 PDF
+├── products/ # 產生的 YAML 草稿（gitignore）
+├── archive/ # 每次送件的存證
+│ ├── &lt;YYYYMMDD-HHMMSS&gt;-&lt;Model&gt;/ # 每筆送件
+│ │ ├── 01_form_filled.png + .html
+│ │ ├── 02_confirmation.png + .html
+│ │ ├── 03_success.png + .html
+│ │ ├── 04_top_recent_status.png + .html
+│ │ ├── &lt;Model&gt;.yaml
+│ │ └── &lt;報告&gt;.pdf
+│ └── status-snapshots/ # 每次狀態同步的快照
+│ └── &lt;YYYYMMDD-HHMMSS&gt;/
+│ ├── top_recent_status.png
+│ ├── top_recent_status.html
+│ └── models.json # 這張快照涵蓋哪些型號
+├── tracking.xlsx # 滾動送件紀錄表
+├── index.html # Dashboard 首頁（生成）
+├── submissions/ # 每筆送件的 detail 頁（生成）
+├── middleware.ts # Vercel 密碼登入頁 + cookie
+├── vercel.json # 靜態部署設定
+└── src/vcci_automation/
+ ├── classification.py # 官方分類代碼表 + 關鍵字判斷
+ ├── extract.py # PDF → YAML
+ ├── submit.py # YAML → Playwright → 送件 + 順手 sync
+ ├── status_sync.py # Top 頁 parser + 回填 tracking.xlsx
+ ├── update.py # 獨立 vcci-update CLI
+ ├── dashboard.py # archive + xlsx → HTML
+ └── tracking.py # Excel 追蹤表維護
+</code></pre>
+
+<h2 id="三送件流程單次">三、送件流程（單次）</h2>
+<p>從丟 PDF 到 GitHub 有紀錄，共 11 個階段。其中自動佔主體、人工只在「關鍵決策點」介入。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>做什麼</th>
+<th>自動化程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 準備</td>
+<td>把測試報告 PDF 丟進 <code>reports/</code></td>
+<td><svg aria-label="人工" class="icon icon-user user" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" fill="currentColor"></path></svg> 人工</td>
+</tr>
+<tr>
+<td>B. 萃取</td>
+<td><code>vcci-extract</code>：PDF → YAML，自動帶分類代碼、N/A 理由</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動</td>
+</tr>
+<tr>
+<td>C. Review</td>
+<td>肉眼掃 YAML 對不對</td>
+<td><svg aria-label="人工" class="icon icon-user user" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" fill="currentColor"></path></svg> 人工</td>
+</tr>
+<tr>
+<td>D. 登入</td>
+<td>Playwright 開 Chromium；有 cookie 就跳過、沒有就讓使用者手動登入一次</td>
+<td><svg aria-label="黃" class="icon icon-circle yellow" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z" fill="currentColor"></path></svg> 半自動</td>
+</tr>
+<tr>
+<td>E. 填表</td>
+<td><code>vcci-submit</code>：用欄位 <code>name</code> 定位填完 13 個欄位，觸發 AJAX</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動</td>
+</tr>
+<tr>
+<td>F. Confirm</td>
+<td><code>page.mouse.click()</code> 自動按 Confirm；偵測 Report 按鈕出現</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動</td>
+</tr>
+<tr>
+<td>G. 最終確認</td>
+<td><code>AskUserQuestion</code> 問：確認頁資料對嗎？要送嗎？</td>
+<td><svg aria-label="人工" class="icon icon-user user" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" fill="currentColor"></path></svg> 人工</td>
+</tr>
+<tr>
+<td>H. Report + 歸檔</td>
+<td>按 Report → 成功頁 → 去 Top 頁抓 Report No. → 截圖 → tracking.xlsx</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動</td>
+</tr>
+<tr>
+<td><strong>I. Piggyback sync</strong></td>
+<td><strong>順手把 Top 頁上所有其他 pending 型號的 Acceptance No. 回填</strong></td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動（新增）</td>
+</tr>
+<tr>
+<td>J. Dashboard 重生</td>
+<td><code>vcci-dashboard</code>：從 tracking.xlsx + archive 重建靜態 HTML</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動</td>
+</tr>
+<tr>
+<td>K. Push</td>
+<td><code>git commit + push</code> → Vercel 自動部署</td>
+<td><svg aria-label="自動" class="icon icon-robot auto" role="img" viewbox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M320 0c17.7 0 32 14.3 32 32l0 64 120 0c39.8 0 72 32.2 72 72l0 272c0 39.8-32.2 72-72 72l-304 0c-39.8 0-72-32.2-72-72l0-272c0-39.8 32.2-72 72-72l120 0 0-64c0-17.7 14.3-32 32-32zM208 384c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zm96 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l32 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-32 0zM264 256a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm152 40a40 40 0 1 0 0-80 40 40 0 1 0 0 80zM48 224l16 0 0 192-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm544 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0 0-192 16 0z" fill="currentColor"></path></svg> 全自動（<code>--push</code> flag）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout tip"><p class="callout-t"><svg aria-label="提示" class="icon icon-circle-check" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 提示</p>
+<p><strong></strong> Piggyback sync：送新品時 Playwright 本來就會去 Top 頁抓自己的 Report No.，順手把<strong>所有其他 pending 型號</strong>的狀態也一併同步。等於「上架一款新品，自動幫你檢查一次所有在審的舊品」，零額外成本。</p>
+</div>
+
+<h2 id="四狀態同步循環每週">四、狀態同步循環（每週）</h2>
+<p>VCCI 4–5 個工作日才核發 Acceptance No.。這段等待期需要自動追蹤，不能靠人工記得定期登入查狀態。</p>
+<h3 id="為什麼要獨立成一個-skill">為什麼要獨立成一個 skill</h3>
+<p>送件 skill 負責「送新的」，狀態同步 skill 負責「看已送的」— 職責分開，Claude 觸發也準確：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>vcci-submit</code></th>
+<th><code>vcci-status-sync</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>觸發語</strong></td>
+<td>「幫我 VCCI 登錄 ECW230」</td>
+<td>「查 VCCI 狀態 / 批下來了沒」</td>
+</tr>
+<tr>
+<td><strong>輸入</strong></td>
+<td>PDF + model no.</td>
+<td>無</td>
+</tr>
+<tr>
+<td><strong>動作</strong></td>
+<td>送件 + 順手 sync + push</td>
+<td>純 sync + dashboard 重生</td>
+</tr>
+<tr>
+<td><strong>頻率</strong></td>
+<td>每月 1–2 次</td>
+<td>每週 1 次</td>
+</tr>
+<tr>
+<td><strong>人工介入</strong></td>
+<td>最終確認送出</td>
+<td>基本不用（只需確認要不要 push）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="同步流程">同步流程</h3>
+<pre><code class="language-bash">uv run vcci-update --push
+</code></pre>
+<p>背後執行：</p>
+<ol>
+<li><strong>開 Chromium + 持久化 profile</strong> — cookie 還有效就直接進，否則手動登入一次</li>
+<li><strong>造訪 VCCI Top 頁</strong> (ME02)，parse Recent reporting status 表格</li>
+<li><strong>存 snapshot</strong> 到 <code>archive/status-snapshots/&lt;timestamp&gt;/</code></li>
+</ol>
+<ul>
+<li><code>top_recent_status.png</code>：完整頁面截圖</li>
+<li><code>top_recent_status.html</code>：原始 HTML 備份</li>
+<li><code>models.json</code>：這張快照涵蓋哪些型號（dashboard 要用）</li>
+</ul>
+<ol start="4">
+<li><strong>比對 tracking.xlsx</strong>：任何 pending 列，portal 有 Acceptance No. 就回填、Status 改成 <code>Accepted</code></li>
+<li><strong>重生 Dashboard</strong>，新狀態立刻反映到每個型號的 detail page</li>
+<li><strong>Git commit + push</strong> → Vercel 自動重新部署</li>
+</ol>
+<h3 id="謹慎原則status-只寫-terminal-狀態">謹慎原則：status 只寫 terminal 狀態</h3>
+<p>Portal 的 <code>in progress</code> 和 tracking.xlsx 的 <code>Submitted</code> 是同義詞，不該互相覆蓋。同步邏輯只在<strong>真正變成 Accepted / Rejected</strong> 時才寫 Status cell，避免每週 sync 都製造 diff noise。</p>
+<h3 id="Snapshot-累積但頁面長度不變">Snapshot 累積，但頁面長度不變</h3>
+<p>每次同步都產生一個新的 snapshot 資料夾（完整 audit trail），但 dashboard 每個型號的 detail page <strong>只顯示一張</strong>「最新一張含該型號」的 snapshot：</p>
+<ul>
+<li>還 pending 的型號 → 永遠指向最新的 snapshot</li>
+<li>被 Accept 的型號 → 從 Recent 列表消失後，自動 freeze 在消失前最後那張</li>
+</ul>
+<p>所以不管累積 5 週還是 50 週的 snapshot，每個 detail page 都只有 1 張 Top 頁截圖，頁面長度恆定。</p>
+
+<h2 id="五Dashboard從-Excel-到線上分享">五、Dashboard：從 Excel 到線上分享</h2>
+<p>有了 <code>tracking.xlsx</code> 後，內部想知道狀態還得開 Excel — 對非開發同事、外部合作方都不友善。所以做了一個簡單的線上 Dashboard。</p>
+<h3 id="功能">功能</h3>
+<ul>
+<li><strong>首頁</strong>：所有送件的 rolling table（Model / Report No. / Acceptance No. / 狀態 / 送件日）、客戶端搜尋、統計 KPI</li>
+<li><strong>每個型號的 detail page</strong>：狀態 banner（Ready to Ship / Pending / Rejected）、送件資訊、<strong>PDF 萃取出來用於填表的 YAML 資料</strong>、4 張送件截圖（01~04，04 會自動更新到最新 sync 的 Top 頁 snapshot）、原始 PDF + YAML 下載</li>
+<li><strong>密碼保護</strong>：自訂 HTML 登入頁（純密碼、無 username 欄），cookie 記 30 天</li>
+<li><strong>部署</strong>：Vercel 自動部署，每次 push 後 ~1 分鐘生效</li>
+</ul>
+<h3 id="生命週期視角每個型號的履歷表">生命週期視角：每個型號的「履歷表」</h3>
+<p>每個型號的 detail page 從送件當下開始累積：</p>
+<ol>
+<li><strong>送件當天</strong>：看得到完整表單截圖、確認頁、成功頁、送件當下的 Top 頁狀態</li>
+<li><strong>週期 sync 期間</strong>：04 截圖會自動更新到最新 Top 頁 snapshot，看得到目前狀態（in progress / Acceptance No. 已發）</li>
+<li><strong>Accept 後</strong>：04 截圖 freeze 在「Accept 前最後一張快照」，整頁變成永久 audit 紀錄</li>
+</ol>
+<p>這是把「靜態送件紀錄」升級成「產品的認證履歷表」。</p>
+<h3 id="技術細節">技術細節</h3>
+<ul>
+<li><strong>生成</strong>：<code>uv run vcci-dashboard</code>，讀 <code>tracking.xlsx</code> + <code>archive/</code>，產出 <code>index.html</code> + <code>submissions/*.html</code> + <code>assets/style.css</code></li>
+<li><strong>登入</strong>：<code>middleware.ts</code> 是 Vercel Edge Middleware，攔截所有 request；POST <code>/__auth</code> 驗密碼後 Set-Cookie</li>
+<li><strong>密碼</strong>：存於 Vercel env var <code>DASHBOARD_PASSWORD</code>，設定時要用 <code>printf</code>（不能用 <code>echo</code>，會多塞 <code>\n</code>）</li>
+</ul>
+
+<h2 id="六可複用的學習給其他自動化專案">六、可複用的學習（給其他自動化專案）</h2>
+<h3 id="教訓-1先確認真人怎麼做再想怎麼自動化">教訓 1：先確認「真人怎麼做」，再想「怎麼自動化」</h3>
+<p>剛開始我以為 form login 可以直接 <code>page.fill()</code> + <code>page.click()</code>。搞了 2 小時才發現 VCCI 根本不接受合成 click。<strong>一定要先用 Claude in Chrome 或 devtools 手動走一次流程、錄下真實 HTTP request，再設計自動化。</strong></p>
+<h3 id="教訓-2-pagemouseclick-是-Playwright-的隱藏武器">教訓 2：<code>page.mouse.click()</code> 是 Playwright 的隱藏武器</h3>
+<p>大多數教學只講 <code>locator.click()</code>。但當遇到「合成事件被擋」的老舊 CGI 時，<code>page.mouse.click(x, y)</code> 才是真正產生 OS 級事件的方法：</p>
+<pre><code class="language-python">btn = page.locator("input[type='submit'][value='Confirm']")
+btn.scroll_into_view_if_needed()
+box = btn.bounding_box()
+page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+page.mouse.down()
+page.mouse.up()
+</code></pre>
+<h3 id="教訓-3Cookie-持久化比每次登入更穩">教訓 3：Cookie 持久化比「每次登入」更穩</h3>
+<p><code>launch_persistent_context</code> + 固定 <code>user_data_dir</code> 讓 cookie 跨執行保留。好處：</p>
+<ul>
+<li>只要手動登入一次（繞過登入環節的 bot 偵測）</li>
+<li>後續 run 全自動、不用輸入帳密</li>
+<li>Profile 有真實瀏覽指紋，比 fresh context 更不像機器人</li>
+</ul>
+<h3 id="教訓-4半自動--全自動對高成本低頻的操作">教訓 4：半自動 &gt; 全自動（對高成本、低頻的操作）</h3>
+<p><strong>全自動化不是終點，正確的操作才是。</strong> 這類「送錯不能撤回」的場景，保留 1–2 個人工 checkpoint 反而降低整體風險：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>決策</th>
+<th>自動 or 人工</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>填表</td>
+<td>自動</td>
+<td>重複、機械、值來自 PDF</td>
+</tr>
+<tr>
+<td>最終送出前</td>
+<td><svg aria-label="人工" class="icon icon-user user" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" fill="currentColor"></path></svg> 人工</td>
+<td>錯了要重新申請，成本高</td>
+</tr>
+<tr>
+<td>Git push</td>
+<td><svg aria-label="人工" class="icon icon-user user" role="img" viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" fill="currentColor"></path></svg> 人工</td>
+<td>送錯的紀錄不要推上去</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="教訓-5存證--快速">教訓 5：存證 &gt; 快速</h3>
+<p>每次送件都留 4 張截圖 + HTML + YAML + PDF，<strong>總共約 1–2 MB</strong>，但日後稽核（VCCI 回報問題、內部 PM 想知道當時填了什麼）就有得追。用 Git + GitHub private repo 歸檔，是「版本控管 + 異地備份 + 追溯性」一次解決的最便宜方案。</p>
+<h3 id="教訓-6生命週期--單次操作">教訓 6：生命週期 &gt; 單次操作</h3>
+<p>第一版只做送件，結果送完後不知道哪款已 Accept、哪款還在審、什麼時候能賣。<strong>補上「狀態同步循環」才完整</strong>。對任何「送出 ≠ 生效」的申報系統，永遠要再問：</p>
+<ul>
+<li>送完後怎麼知道狀態？</li>
+<li>狀態改變了我要不要做什麼？</li>
+<li>有沒有辦法把這個週期也自動化？</li>
+</ul>
+<p>把「單次操作」擴大到「生命週期追蹤」，工具的價值會翻倍。</p>
+<h3 id="教訓-7Piggyback--零成本的附加動作">教訓 7：Piggyback — 零成本的附加動作</h3>
+<p>需要的資料「正好在你已經打開的頁面上」時，<strong>順手做是最划算的</strong>：送件流程本來就會去 Top 頁抓 Report No.，這張頁面就有所有 pending 送件的狀態。多一個 parse 呼叫，零額外 HTTP request，就等於每次送新品都順便幫所有舊品做一次狀態同步。設計任何 workflow 時都可以問一次：「我這趟還在這裡，還能順手抓什麼？」</p>
+
+<h2 id="七跟-AI-Agent-協作的新工作模式">七、跟 AI Agent 協作的新工作模式</h2>
+<p>這整套工具（送件 + 狀態同步 + dashboard）從無到有建置約花 <strong>3 個工作日</strong>，全程用 Claude Code（對話式開發）。觀察到幾個值得推廣的做法：</p>
+<h3 id="ok-讓-AI-直接執行不要只給建議"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 讓 AI 直接執行、不要只給建議</h3>
+<p>以前用 ChatGPT 要複製貼上程式碼。現在 Claude Code 可以直接執行 <code>uv run</code>、<code>git commit</code>、開瀏覽器測試。<strong>迭代速度快 10x</strong>：一個 bug 從發現到修好通常 &lt; 2 分鐘。</p>
+<h3 id="ok-用-Skill-封裝重複性任務"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 用 Skill 封裝重複性任務</h3>
+<p><code>~/.claude/skills/vcci-submit/SKILL.md</code> 和 <code>~/.claude/skills/vcci-status-sync/SKILL.md</code> 寫好一次，之後每次要送件只要說「幫我跑 VCCI」、要查狀態只要說「查 VCCI 狀態」就會執行完整 pipeline。這等於把「資深員工的操作知識」文件化 + 可執行化。</p>
+<h3 id="ok-一個專案多個-skill職責分離"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 一個專案、多個 skill（職責分離）</h3>
+<p>送件跟查狀態是<strong>不同使用情境</strong>，混成一個 skill 會讓 Claude 誤判。拆成兩個 skill，共用同一個 Python 專案的底層工具（兩邊都用 <code>status_sync.py</code>），各自的 SKILL.md 寫清楚觸發條件。</p>
+<h3 id="ok-Private-repo-作為協作介面"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> Private repo 作為協作介面</h3>
+<p>跟 Claude 的對話不會自動變成團隊資產。但：</p>
+<ul>
+<li>讓 Claude 把完成的工具放 GitHub private repo</li>
+<li>每次送件 / sync 自動 commit + push</li>
+<li>生成的 Dashboard 經 Vercel 上線、密碼分享給團隊</li>
+</ul>
+<p>→ 變成<strong>團隊隨時可以看、可以接手</strong>的實作成果。</p>
+<h3 id="ok-人工-checkpoint-就像-code-review"><svg aria-label="是" class="icon icon-circle-check ok" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 人工 checkpoint 就像 code review</h3>
+<p>半自動的「最終確認」步驟，等同於真人對 AI 做的 code review。保留這個步驟讓我們對工具有信心 — 知道最壞情況人還能擋下來。</p>
+
+<h2 id="八延伸應用">八、延伸應用</h2>
+<p>這套架構可以搬到其他類似情境：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>潛在應用</th>
+<th>類似點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>其他國家/地區的產品認證送件（FCC, CE, KC）</td>
+<td>官方表單自動化 + 審核週期追蹤</td>
+</tr>
+<tr>
+<td>政府補助/申報系統填表</td>
+<td>反自動化機制、老舊 CGI、送件後要等通過</td>
+</tr>
+<tr>
+<td>供應商入口網站的訂單輸入</td>
+<td>多層驗證 + 表單 + 訂單狀態追蹤</td>
+</tr>
+<tr>
+<td>內部 ERP 批次操作</td>
+<td>無 API、只能 UI 自動化</td>
+</tr>
+<tr>
+<td>商標 / 專利送件追蹤</td>
+<td>送件 + 長週期審核 + Dashboard 可視化</td>
+</tr>
+</tbody>
+</table></div>
+<p>核心能力可以直接重用：</p>
+<ul>
+<li>PDF 萃取模組</li>
+<li>Playwright persistent context 架構</li>
+<li>Excel 追蹤表 + 靜態 Dashboard</li>
+<li>狀態同步循環 + snapshot 機制</li>
+<li>Git 歸檔 + skill 編排</li>
+</ul>
+
+<h2 id="總結">總結</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>收穫</th>
+<th>成果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單款產品送件時間</td>
+<td>從 20–30 分鐘 → <strong>5 分鐘</strong>（含人工確認）</td>
+</tr>
+<tr>
+<td>狀態追蹤</td>
+<td>從「每週自己登入查」→ <strong>每週一鍵同步，自動更新 dashboard</strong></td>
+</tr>
+<tr>
+<td>送錯風險</td>
+<td>低（YAML review + 確認頁 + 截圖存證）</td>
+</tr>
+<tr>
+<td>團隊可見度</td>
+<td>Excel 自用 → <strong>密碼保護的線上 Dashboard，團隊任何人都能查</strong></td>
+</tr>
+<tr>
+<td>知識資產化</td>
+<td>公司 VCCI 流程有完整程式碼 + 送件紀錄 + 每週狀態快照</td>
+</tr>
+<tr>
+<td>可複製性</td>
+<td>架構可套用到其他法規申報系統</td>
+</tr>
+</tbody>
+</table></div>
+<p>更重要的是，這個專案證明了 <strong>AI + 半自動化 + 生命週期視角</strong> 是處理這類「低頻、長週期、高精確度需求」業務的好方法 — 不要求 100% 自動，但把 80% 機械性工作交給機器、保留關鍵決策給人，並且<strong>把「送件」擴大到「追蹤到結案」的完整循環</strong>。</p>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../../assets/doc/doc.js" defer></script>
+
+</body>
+</html>

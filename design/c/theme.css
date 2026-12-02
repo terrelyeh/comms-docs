@@ -1,0 +1,208 @@
+/* 樣式範例 C — 極簡黑白
+   大量留白、黑與白、單一亮藍作為唯一強調色。 */
+html.theme-c {
+  color-scheme: light;
+  --brand: #1558ff;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --sunk: #f5f5f5;
+  --ink: #111111;
+  --ink-2: #444444;
+  --muted: #8a8a8a;
+  --hair: #ececec;
+  --wash: #f7f7f7;
+  --radius: 0;
+  --content-width: 1040px;
+  --gutter: 40px;
+  --sp-4: 18px;
+  --sp-5: 28px;
+  --sp-6: 48px;
+  --sp-7: 80px;
+  --sp-8: 104px;
+  --step--2: 11px;
+  --step--1: 13px;
+  --step-0: 17px;
+  --step-1: 18px;
+  --step-2: 22px;
+  --step-3: 28px;
+  --step-4: clamp(44px, 6vw, 72px);
+  --step-5: clamp(48px, 7vw, 84px);
+  --lh-body: 1.75;
+  --lh-head: 1.15;
+  --latin-display: "Inter";
+  --latin-body: "Inter";
+  --latin-mono: "JetBrains Mono";
+  --cjk: "Noto Sans TC";
+  --cjk-serif: "Noto Sans TC";
+  --cjk-display: "Noto Sans TC";
+  --f-display: "Inter", "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+  --f-body: "Inter", "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+html.theme-c[data-font="serif"],
+html.theme-c[data-font="serif"] [lang],
+html.theme-c [lang] {
+  --cjk-display: "Noto Sans TC";
+  --f-display: "Inter", "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+  --f-body: "Inter", "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
+}
+
+html.theme-c body { background: #fff; }
+
+html.theme-c .docbar {
+  background: #fff;
+  border-bottom: none;
+}
+html.theme-c .docbar-in { padding-top: 18px; padding-bottom: 18px; }
+html.theme-c .crumb { color: var(--muted); }
+html.theme-c .crumb a { color: var(--ink); text-decoration: none; }
+html.theme-c .crumb a:hover { color: var(--brand); }
+html.theme-c .crumb b { font-weight: 500; }
+html.theme-c .print-btn {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html.theme-c .print-btn:hover,
+html.theme-c .print-btn:focus-visible {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+html.theme-c .doc { padding-top: var(--sp-7); }
+html.theme-c .doc > header {
+  border-bottom: none;
+  padding-bottom: var(--sp-6);
+}
+html.theme-c .eyebrow {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  color: var(--muted);
+  margin-bottom: var(--sp-5);
+}
+html.theme-c h1 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+html.theme-c .doc.index h1 { font-size: var(--step-5); }
+/* 標題下的短強調線：唯一的彩色裝飾 */
+html.theme-c .doc > header h1::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: var(--sp-5);
+  background: var(--brand);
+}
+html.theme-c .lead {
+  margin-top: var(--sp-5);
+  font-size: var(--step-1);
+  font-weight: 400;
+  color: var(--ink-2);
+  max-width: 28em;
+}
+
+/* 卡片：無框，只靠排版與底部分隔線 */
+html.theme-c .project-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin-top: var(--sp-6);
+  border-top: 1px solid var(--ink);
+}
+html.theme-c .project-cards .card-link {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: start;
+  align-content: start;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--sp-6) var(--sp-6) var(--sp-6) 0;
+  min-height: 0;
+}
+html.theme-c .project-cards .card-link:nth-child(odd) { padding-right: var(--sp-6); }
+html.theme-c .project-cards .card-link:nth-child(even) { padding-left: var(--sp-6); }
+html.theme-c .project-cards .card-link:hover {
+  box-shadow: none;
+  border-color: var(--ink);
+}
+html.theme-c .project-cards .ico,
+html.theme-c.icons-duotone .project-cards .ico {
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+html.theme-c .project-cards .ico .icon { width: 1.1rem; height: 1.1rem; }
+html.theme-c .project-cards .t {
+  font-weight: 500;
+  font-size: var(--step-2);
+  letter-spacing: -0.02em;
+}
+html.theme-c .project-cards .card-link:hover .t { color: var(--brand); }
+html.theme-c .project-cards .d { font-size: 14px; }
+html.theme-c .project-cards .m { font-size: 12px; color: var(--muted); }
+
+html.theme-c h2 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+html.theme-c header dl.spec {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--hair);
+}
+html.theme-c header dl.spec dt { font-weight: 500; color: var(--muted); font-size: 12px; }
+html.theme-c .toc > ol { border-left: 1px solid var(--hair); }
+html.theme-c .toc a[aria-current="true"] {
+  border-left-color: var(--brand);
+  background: transparent;
+  color: var(--brand);
+}
+html.theme-c .callout,
+html.theme-c .note,
+html.theme-c .card { border-radius: 0; background: #fff; }
+html.theme-c.icons-duotone .ico { background: none; border-radius: 0; }
+html.theme-c.icons-duotone .callout-t .icon,
+html.theme-c.icons-duotone .icon.ok,
+html.theme-c.icons-duotone .icon.no {
+  background: none;
+  padding: 0;
+}
+
+html.theme-c .ds-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: 14px 40px;
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--hair);
+  font-size: 12px;
+}
+html.theme-c .ds-switch a { color: var(--muted); text-decoration: none; }
+html.theme-c .ds-switch a:hover { color: var(--ink); }
+html.theme-c .ds-switch a[aria-current="page"] { color: var(--brand); font-weight: 500; }
+html.theme-c .ds-kicker { margin: 0; color: var(--muted); letter-spacing: .16em; font-size: 11px; }
+html.theme-c .ds-name { margin: 0 auto 0 0; font-weight: 500; }
+html.theme-c .ds-switch ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; }
+html.theme-c .ds-switch li { margin: 0; }
+html.theme-c .ds-back { margin-left: auto; color: var(--ink) !important; }
+
+@media (max-width: 800px) {
+  html.theme-c .project-cards { grid-template-columns: 1fr; }
+  html.theme-c .project-cards .card-link:nth-child(odd),
+  html.theme-c .project-cards .card-link:nth-child(even) { padding-left: 0; padding-right: 0; }
+}

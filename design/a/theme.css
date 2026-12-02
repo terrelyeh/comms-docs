@@ -1,0 +1,244 @@
+/* 樣式範例 A — 編輯雜誌風
+   暖色米紙底、墨綠色點綴、大號襯線標題、刊名式橫線與目錄排法。 */
+html.theme-a {
+  color-scheme: light;
+  --brand: #1a3d32;
+  --brand-soft: #2c5c4d;
+  --paper: #f3eee4;
+  --surface: #faf6ee;
+  --sunk: #e8e1d4;
+  --ink: #1c1a16;
+  --ink-2: #433f37;
+  --muted: #7a7366;
+  --hair: #d6cec0;
+  --wash: #e7efe9;
+  --radius: 0;
+  --content-width: 1080px;
+  --gutter: 32px;
+  --sp-5: 28px;
+  --sp-6: 40px;
+  --sp-7: 64px;
+  --sp-8: 88px;
+  --step--2: 11px;
+  --step--1: 14px;
+  --step-0: 18px;
+  --step-1: 20px;
+  --step-2: 24px;
+  --step-3: 32px;
+  --step-4: clamp(52px, 7.2vw, 88px);
+  --step-5: clamp(56px, 8vw, 104px);
+  --lh-body: 1.72;
+  --lh-head: 1.18;
+  --latin-display: "Fraunces";
+  --latin-body: "Source Serif 4";
+  --latin-mono: "JetBrains Mono";
+  --cjk: "Noto Serif TC";
+  --cjk-serif: "Noto Serif TC";
+  --cjk-display: "Noto Serif TC";
+  --f-display: "Fraunces", "Noto Serif TC", Georgia, "Songti TC", serif;
+  --f-body: "Source Serif 4", "Noto Serif TC", Georgia, "Songti TC", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --bar-h: 64px;
+}
+html.theme-a[data-font="serif"],
+html.theme-a[data-font="serif"] [lang],
+html.theme-a [lang] {
+  --cjk-display: "Noto Serif TC";
+  --f-display: "Fraunces", "Noto Serif TC", Georgia, "Songti TC", serif;
+  --f-body: "Source Serif 4", "Noto Serif TC", Georgia, "Songti TC", serif;
+}
+
+html.theme-a body { background: var(--paper); }
+
+/* 刊頭：雙線名牌 */
+html.theme-a .doc > header {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+html.theme-a .doc > header::after {
+  content: "";
+  display: block;
+  margin-top: var(--sp-6);
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  height: 7px;
+  box-sizing: border-box;
+}
+html.theme-a .eyebrow {
+  color: var(--brand);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  margin-bottom: var(--sp-4);
+}
+html.theme-a h1 {
+  font-weight: 500;
+  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 1;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+html.theme-a:lang(zh) h1,
+html.theme-a h1:lang(zh) { line-height: 1.2; font-weight: 600; }
+html.theme-a .doc.index h1 { font-size: var(--step-5); max-width: 8em; }
+html.theme-a .lead {
+  margin-top: var(--sp-5);
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 22em;
+}
+html.theme-a .doc.index > header .lead { font-size: clamp(20px, 2.2vw, 26px); max-width: 28em; font-style: italic; }
+
+/* 專案目錄：兩欄、無框、頂部細線、編號 */
+html.theme-a .project-cards {
+  counter-reset: item;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--sp-7);
+  margin-top: var(--sp-3);
+  border-bottom: 1px solid var(--ink);
+}
+html.theme-a .project-cards .card-link {
+  counter-increment: item;
+  position: relative;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--sp-5) 0 var(--sp-6) 3.6rem;
+  transition: background .15s ease;
+}
+html.theme-a .project-cards .card-link:hover {
+  border-color: var(--ink);
+  box-shadow: none;
+  background: color-mix(in oklab, var(--brand) 5%, transparent);
+}
+html.theme-a .project-cards .card-link::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: 0; top: calc(var(--sp-5) + 0.35em);
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--step-1);
+  color: var(--brand);
+  letter-spacing: 0;
+}
+html.theme-a .project-cards .ico,
+html.theme-a.icons-duotone .project-cards .ico { display: none; }
+html.theme-a .project-cards .t {
+  font-size: var(--step-3);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+html.theme-a .project-cards .d {
+  font-size: var(--step-0);
+  line-height: 1.55;
+  margin-top: .35em;
+}
+html.theme-a .project-cards .m {
+  margin-top: var(--sp-3);
+  font-family: var(--f-body);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: var(--brand-soft);
+}
+
+/* 文件刊頭與層級 */
+html.theme-a .doc:not(.index) > header { padding-bottom: 0; }
+html.theme-a .doc:not(.index) h1 { font-size: clamp(36px, 4.8vw, 58px); }
+html.theme-a header dl.spec {
+  margin-top: var(--sp-6);
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  gap: var(--sp-3) var(--sp-6);
+}
+html.theme-a header dl.spec dt {
+  font-family: var(--f-body);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--brand);
+}
+html.theme-a h2 {
+  font-weight: 600;
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--hair);
+}
+html.theme-a .doc.outline > h2:first-of-type { border-top: none; padding-top: 0; }
+
+/* 導覽列：紙色、底線如欄位線 */
+html.theme-a .docbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+html.theme-a .crumb { font-family: var(--f-body); letter-spacing: 0; }
+html.theme-a .crumb b { font-family: var(--f-display); font-weight: 600; font-style: italic; }
+html.theme-a .print-btn {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  font-family: var(--f-body);
+  letter-spacing: .08em;
+}
+html.theme-a .print-btn:hover,
+html.theme-a .print-btn:focus-visible {
+  background: var(--brand);
+  color: var(--paper);
+  border-color: var(--brand);
+}
+
+/* 目錄、提示框、卡片去圓角，改用線條 */
+html.theme-a .toc > ol { border-left-color: var(--ink); }
+html.theme-a .toc a[aria-current="true"] {
+  background: color-mix(in oklab, var(--brand) 8%, transparent);
+}
+html.theme-a .callout,
+html.theme-a .note,
+html.theme-a .card,
+html.theme-a .tablewrap {
+  border-radius: 0;
+}
+html.theme-a.icons-duotone .ico {
+  border-radius: 0;
+  background: color-mix(in oklab, var(--brand) 12%, transparent);
+}
+
+/* 樣式切換列 */
+html.theme-a .ds-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 28px;
+  padding: 10px 32px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.4;
+}
+html.theme-a .ds-switch a { color: color-mix(in oklab, var(--paper) 75%, transparent); text-decoration: none; }
+html.theme-a .ds-switch a:hover,
+html.theme-a .ds-switch a[aria-current="page"] { color: var(--paper); }
+html.theme-a .ds-switch a[aria-current="page"] { font-style: italic; }
+html.theme-a .ds-kicker {
+  margin: 0;
+  font-style: italic;
+  letter-spacing: .12em;
+  color: color-mix(in oklab, var(--paper) 60%, transparent);
+}
+html.theme-a .ds-name { margin: 0 auto 0 0; font-family: var(--f-display); font-weight: 500; }
+html.theme-a .ds-switch ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; }
+html.theme-a .ds-switch li { margin: 0; }
+html.theme-a .ds-back { margin-left: auto; }
+
+@media (max-width: 800px) {
+  html.theme-a .project-cards { grid-template-columns: 1fr; }
+}
