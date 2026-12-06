@@ -10,13 +10,10 @@
 
 /* 內文圖 */
 figure img { border: 1px solid var(--hair); border-radius: var(--radius); }
-/* Authored diagrams (~880px viewBox) stay at design size in the 1100px content column */
-figure.diagram-fit { max-width: 880px; }
+/* Authored SVG diagrams fill the content column */
 figure.diagram-fit img,
-figure.diagram-fit svg { width: auto; max-width: 100%; height: auto; }
-figure:has(img[src*="webrtc-stun-turn-rtsp.svg"]),
-img[src*="webrtc-stun-turn-rtsp.svg"] { max-width: 880px; }
-img[src*="webrtc-stun-turn-rtsp.svg"] { width: auto; height: auto; }
+figure.diagram-fit svg,
+img[src$=".svg"] { width: 100%; max-width: 100%; height: auto; }
 
 figcaption { margin-top: var(--sp-2); font-size: var(--step--1); color: var(--muted); }
 
