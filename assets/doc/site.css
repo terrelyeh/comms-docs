@@ -44,6 +44,81 @@ pre { overflow-x: auto; }
 .card-link .star { font-size: var(--step--2); font-weight: 700; color: var(--brand); letter-spacing: .04em; }
 .group-title { margin-top: var(--sp-7); }
 
+/* 專案文件列表（projects.json：index_layout: list） */
+.page-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-3) 0 0;
+  border-top: 1px solid var(--hair);
+}
+.page-list li { margin: 0; }
+.page-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3) var(--sp-5);
+  padding: 0.7em 0.15em;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.page-row:hover { background: color-mix(in oklab, var(--brand) 5%, transparent); }
+.page-row:hover .t { color: var(--brand); }
+.page-row:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.page-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+.page-row .t {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: var(--step-1);
+  line-height: 1.4;
+  margin: 0;
+}
+.page-row .t .star {
+  margin-left: 0.55em;
+  padding: 0.12em 0.55em;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--brand) 10%, var(--surface));
+  font-family: var(--f-body);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--brand);
+  vertical-align: 0.12em;
+  white-space: nowrap;
+}
+.page-row .d {
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin: 0;
+}
+.page-row .m {
+  flex: none;
+  margin: 0;
+  font-size: var(--step--2);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .page-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2em;
+    padding: 0.85em 0;
+  }
+  .page-row .m { order: 1; }
+}
+
+
 /* 刊頭資訊（建立日期、目的…）不截斷：這些文件的「目的」「更新紀錄」常常超過兩行，全部要看得到 */
 header dl.spec dd { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 

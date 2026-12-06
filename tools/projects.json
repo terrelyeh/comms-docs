@@ -33,6 +33,7 @@
     "id": "notes",
     "title": "學習筆記",
     "desc": "個人的學習、方法與工具筆記。",
-    "icon": "lightbulb"
+    "icon": "lightbulb",
+    "index_layout": "list"
   }
 ]

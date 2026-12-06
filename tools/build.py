@@ -659,28 +659,60 @@ def render_gallery(proj):
     dest.write_text(out)
 
 
+def _page_start_tag(p):
+    if not p.get('start'):
+        return ''
+    return ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
+            + ' 從這開始</span>')
+
+
+def _page_meta_line(p):
+    lay = p.get('layout', 'doc')
+    return ' · '.join(x for x in (p['date'], LAYOUTS[lay][0] if lay != 'doc' else '') if x)
+
+
 def render_project_index(proj):
     """一個專案的文件列表（或尚無文件的空狀態）。"""
     pid = proj['id']
     shown = listed_pages(PAGES, project=pid)
     page_file = f'{pid}/index.html'
     root_href = href(page_file, 'index.html')
+    use_list = proj.get('index_layout') == 'list'
     sections = []
     for g in groups_in_order(PAGES, project=pid):
-        cards = []
+        items = []
         for p in [x for x in shown if x['group'] == g]:
-            star = ('<span class="star">' + svg('flag', css='star-icon', label='推薦')
-                    + ' 從這開始</span>') if p['start'] else ''
-            lay = p.get('layout', 'doc')
-            meta = ' · '.join(x for x in (p['date'], LAYOUTS[lay][0] if lay != 'doc' else '') if x)
+            star = _page_start_tag(p)
+            meta = _page_meta_line(p)
             link = Path(p['file']).name  # same folder
-            cards.append(f'''<a class="card-link" href="{html.escape(link)}">
+            if use_list:
+                items.append(f'''<li>
+  <a class="page-row" href="{html.escape(link)}">
+    <span class="page-row-text">
+      <h3 class="t">{html.escape(p['title'])}{star}</h3>
+      <p class="d">{html.escape(p['desc'])}</p>
+    </span>
+    <p class="m">{html.escape(meta)}</p>
+  </a>
+</li>''')
+            else:
+                items.append(f'''<a class="card-link" href="{html.escape(link)}">
   <span class="ico">{svg(p['icon'])}</span>{star}
   <h3 class="t">{html.escape(p['title'])}</h3>
   <p class="d">{html.escape(p['desc'])}</p>
   <p class="m">{html.escape(meta)}</p>
 </a>''')
-        sections.append(f'<h2 class="group-title">{html.escape(g)}</h2>\n<div class="cards">\n' + '\n'.join(cards) + '\n</div>')
+        if use_list:
+            sections.append(
+                f'<h2 class="group-title">{html.escape(g)}</h2>\n'
+                f'<ul class="page-list">\n' + '\n'.join(items) + '\n</ul>'
+            )
+        else:
+            sections.append(
+                f'<h2 class="group-title">{html.escape(g)}</h2>\n'
+                f'<div class="cards">\n' + '\n'.join(items) + '\n</div>'
+            )
+
     if shown:
         body = chr(10).join(sections)
         lead = f'{html.escape(proj["desc"])}共 {len(shown)} 份。' if proj.get('desc') else f'共 {len(shown)} 份。'
@@ -696,13 +728,14 @@ def render_project_index(proj):
     out = page_chrome(page_file, title=f'{proj["title"]} — {SITE}',
                       desc=proj.get('desc') or f'{proj["title"]}的溝通文件。')
     nav = gallery_nav(page_file, proj)
+    index_class = 'doc index' + (' index-list' if use_list else '')
     out += f'''<div class="docbar">
   <div class="docbar-in">
     <div class="crumb"><a href="{root_href}"><b>{SITE}</b></a> · {html.escape(proj['title'])}</div>
     {nav}
   </div>
 </div>
-<div class="doc index">
+<div class="{index_class}">
 <header>
   <span class="eyebrow">{SITE}</span>
   <h1>{html.escape(proj['title'])}</h1>

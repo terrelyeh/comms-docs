@@ -1,7 +1,9 @@
 """Page registry + front matter for Comms Docs.
 
 Source of truth:
-  * tools/projects.json   ordered project list (id, title, desc, icon)
+  * tools/projects.json   ordered project list (id, title, desc, icon;
+                          optional index_layout: "list" for a compact article
+                          list on the project index, default is the card grid)
   * tools/pages.json      ordered list of pages (html-only pages live here)
   * <project>/<name>.md   front matter overrides the pages.json entry;
                           a .md with front matter and no pages.json entry is listed automatically

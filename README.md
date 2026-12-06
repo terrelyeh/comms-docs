@@ -17,7 +17,7 @@
 | `/misc/` | 其他 | 不屬於以上專案的文件 |
 | `/notes/` | 學習筆記 | 個人的學習、方法與工具筆記 |
 
-每個專案有自己的 `index.html`（列出該專案的分類與文件；沒有文件時顯示空狀態），以及圖庫頁 `/<project>/gallery.html`（從專案頁右上角「圖庫」進去）。頁面檔案放在對應資料夾，例如 `/notes/vcci-automation.html`。
+每個專案有自己的 `index.html`（列出該專案的分類與文件；沒有文件時顯示空狀態），以及圖庫頁 `/<project>/gallery.html`（從專案頁右上角「圖庫」進去）。頁面檔案放在對應資料夾，例如 `/notes/vcci-automation.html`。專案目錄預設是卡片網格；若 `tools/projects.json` 加上 `"index_layout": "list"`，該專案改成一行一篇的列表（標題、摘要、日期），適合篇數較多的專案。目前只有學習筆記用列表。
 
 舊網址（例如 `/vcci-automation.html`）會轉向到新路徑：`vercel.json` 在 Vercel 上做 308 轉向；根目錄也留了 HTML 轉向頁，給 GitHub Pages 和本機預覽用。全站 slug 不可重複，以免轉向衝突。
 
