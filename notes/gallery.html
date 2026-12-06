@@ -18,20 +18,28 @@
 <div class="docbar">
   <div class="docbar-in">
     <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 圖庫</div>
-    <span class="gallery-nav" aria-current="page"><svg class="icon icon-images" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M160 32c-35.3 0-64 28.7-64 64l0 224c0 35.3 28.7 64 64 64l352 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L160 32zM396 138.7l96 144c4.9 7.4 5.4 16.8 1.2 24.6S480.9 320 472 320l-144 0-48 0-80 0c-9.2 0-17.6-5.3-21.6-13.6s-2.9-18.2 2.9-25.4l64-80c4.6-5.7 11.4-9 18.7-9s14.2 3.3 18.7 9l17.3 21.6 56-84C360.5 132 368 128 376 128s15.5 4 20 10.7zM192 128a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM48 120c0-13.3-10.7-24-24-24S0 106.7 0 120L0 344c0 75.1 60.9 136 136 136l320 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-320 0c-48.6 0-88-39.4-88-88l0-224z"/></svg> 圖庫</span>
+    <span class="gallery-nav" aria-current="page"><svg class="icon icon-images" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M160 32c-35.3 0-64 28.7-64 64l0 224c0 35.3 28.7 64 64 64l352 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L160 32zM396 138.7l96 144c4.9 7.4 5.4 16.8 1.2 24.6S480.9 320 472 320l-144 0-48 0-80 0c-9.2 0-17.6-5.3-21.6-13.6s-2.9-18.2 2.9-25.4l64-80c4.6-5.7 11.4-9 18.7-9s14.2 3.3 18.7 9l17.3 21.6 56-84C360.5 132 368 128 376 128s15.5 4 20 10.7zM192 128a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM48 120c0-13.3-10.7-24-24-24S0 106.7 0 120L0 344c0 75.1 60.9 136 136 136l320 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-320 0c-48.6 0-88-39.4-88-88l0-224z"/></svg> 圖庫（1）</span>
   </div>
 </div>
 <div class="doc gallery">
 <header>
   <span class="eyebrow">學習筆記</span>
   <h1>圖庫</h1>
-  <p class="lead">個人的學習、方法與工具筆記。圖庫目前沒有圖片。</p>
+  <p class="lead">個人的學習、方法與工具筆記。圖庫共 1 張，每張都有編號。</p>
 </header>
-<div class="empty">
-  <p>目前還沒有圖片。</p>
-  <p class="hint">把圖交給 bot，說明專案、標籤和一句說明，就會編號上架。</p>
+<div class="gallery-filters" role="group" aria-label="依標籤篩選">
+<button type="button" data-tag="" aria-pressed="true">全部</button>
+<button type="button" data-tag="示意圖">示意圖</button>
 </div>
+<div class="gallery-group">
+<div class="gallery-wall">
+<a class="gallery-card" href="#NT-001" id="NT-001" data-id="NT-001" data-src="../assets/gallery/notes/NT-001.png" data-kind="image" data-title="WebRTC、STUN、TURN 與 RTSP 關係圖" data-date="2026-12-04" data-note="WebRTC 優先走 P2P 直連，失敗才經 TURN 中繼；RTSP 攝影機需先轉換才能在瀏覽器播放。" data-tags="示意圖" data-filename="NT-001.png"><span class="thumb"><img src="../assets/gallery/notes/NT-001.thumb.jpg" alt=""></span><div class="meta"><span class="id">NT-001</span><h3 class="t">WebRTC、STUN、TURN 與 RTSP 關係圖</h3><p class="d">2026-12-04</p><p class="n">WebRTC 優先走 P2P 直連，失敗才經 TURN 中繼；RTSP 攝影機需先轉換才能在瀏覽器播放。</p></div></a>
+</div>
+</div>
+<p class="gallery-empty-filter">這個標籤目前沒有圖片。</p>
 <footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
 </div>
+<dialog class="gallery-lb" id="gallery-lightbox" aria-labelledby="gallery-lb-title"><div class="gallery-lb-in"><button type="button" class="gallery-lb-close" data-lb="close"><svg class="icon icon-xmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" role="img" aria-label="關閉"><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg></button><div class="gallery-lb-stage"><button type="button" class="gallery-lb-nav gallery-lb-prev" data-lb="prev" aria-label="上一張">&#8592;</button><img src="" alt=""><iframe data-lb="frame" title="PDF" hidden></iframe><button type="button" class="gallery-lb-nav gallery-lb-next" data-lb="next" aria-label="下一張">&#8594;</button></div><div class="gallery-lb-info"><p class="id" data-lb="id"></p><h2 class="t" id="gallery-lb-title" data-lb="title"></h2><p class="d" data-lb="date"></p><p class="tags" data-lb="tags"></p><p class="n" data-lb="note"></p><div class="gallery-lb-actions"><a data-lb="open-tab" class="gallery-open-tab" href="#" target="_blank" rel="noopener"><svg class="icon icon-link" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" aria-hidden="true"><path fill="currentColor" d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg> 新分頁開啟</a><a data-lb="download" href="#"><svg class="icon icon-download" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 242.7-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7 288 32zM64 352c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-101.5 0-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352 64 352zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg> 下載原檔</a></div></div></div></dialog>
+<script src="../assets/doc/gallery.js" defer></script>
 </body>
 </html>

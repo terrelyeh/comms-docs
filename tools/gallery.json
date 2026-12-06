@@ -1,6 +1,7 @@
 {
   "next": {
-    "engenius": 9
+    "engenius": 9,
+    "notes": 2
   },
   "retired": [],
   "items": [
@@ -109,6 +110,20 @@
       "source": "banner-assets/src2/Camera-ECC100.png",
       "file": "assets/gallery/engenius/EG-008.png",
       "thumb": "assets/gallery/engenius/EG-008.thumb.jpg"
+    },
+    {
+      "id": "NT-001",
+      "project": "notes",
+      "title": "WebRTC、STUN、TURN 與 RTSP 關係圖",
+      "date": "2026-12-04",
+      "tags": [
+        "示意圖"
+      ],
+      "note": "WebRTC 優先走 P2P 直連，失敗才經 TURN 中繼；RTSP 攝影機需先轉換才能在瀏覽器播放。",
+      "source": "webrtc-stun-turn-rtsp.png",
+      "file": "assets/gallery/notes/NT-001.png",
+      "thumb": "assets/gallery/notes/NT-001.thumb.jpg",
+      "kind": "image"
     }
   ]
 }

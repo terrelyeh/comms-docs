@@ -379,6 +379,26 @@
       "source": "/access-control-options/",
       "destination": "/notes/access-control-options.html",
       "permanent": true
+    },
+    {
+      "source": "/webrtc-stun-turn-rtsp.html",
+      "destination": "/notes/webrtc-stun-turn-rtsp.html",
+      "permanent": true
+    },
+    {
+      "source": "/webrtc-stun-turn-rtsp.md",
+      "destination": "/notes/webrtc-stun-turn-rtsp.md",
+      "permanent": true
+    },
+    {
+      "source": "/webrtc-stun-turn-rtsp",
+      "destination": "/notes/webrtc-stun-turn-rtsp.html",
+      "permanent": true
+    },
+    {
+      "source": "/webrtc-stun-turn-rtsp/",
+      "destination": "/notes/webrtc-stun-turn-rtsp.html",
+      "permanent": true
     }
   ]
 }
