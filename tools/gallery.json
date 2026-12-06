@@ -120,7 +120,7 @@
         "示意圖"
       ],
       "note": "WebRTC 優先走 P2P 直連，失敗才經 TURN 中繼；RTSP 攝影機需先轉換才能在瀏覽器播放。",
-      "source": "webrtc-stun-turn-rtsp.png",
+      "source": "webrtc-stun-turn-rtsp-v3.svg",
       "file": "assets/gallery/notes/NT-001.png",
       "thumb": "assets/gallery/notes/NT-001.thumb.jpg",
       "kind": "image"

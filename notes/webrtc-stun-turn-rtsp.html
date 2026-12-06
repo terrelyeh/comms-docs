@@ -32,7 +32,7 @@
 </header>
 <p>這三個詞是同一條線上的：怎麼把即時影音從 A 送到 B。RTSP 常見於監視攝影機，WebRTC 是瀏覽器用的，STUN／TURN 則幫 WebRTC 穿過網路的阻隔。相關概念：WebGPU（同為瀏覽器底層 API，負責畫圖與計算）。</p>
 <h2 id="關係圖">關係圖</h2>
-<figure><img alt="WebRTC、STUN、TURN 與 RTSP 的關係" loading="lazy" src="../assets/pages/notes/webrtc-stun-turn-rtsp/webrtc-stun-turn-rtsp.png"/></figure>
+<figure><img alt="WebRTC、STUN、TURN 與 RTSP 的關係" loading="lazy" src="../assets/pages/notes/webrtc-stun-turn-rtsp/webrtc-stun-turn-rtsp.svg"/></figure>
 <ul>
 <li><strong>RTSP</strong> 只負責攝影機到轉換伺服器這一段，瀏覽器看不懂，所以中間要轉成 WebRTC。</li>
 <li><strong>WebRTC</strong> 負責到瀏覽器的那一段，連線前先透過信令伺服器交換資訊。</li>

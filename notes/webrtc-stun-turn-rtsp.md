@@ -14,7 +14,7 @@ layout: doc
 
 ## 關係圖
 
-![WebRTC、STUN、TURN 與 RTSP 的關係](assets/pages/notes/webrtc-stun-turn-rtsp/webrtc-stun-turn-rtsp.png)
+![WebRTC、STUN、TURN 與 RTSP 的關係](assets/pages/notes/webrtc-stun-turn-rtsp/webrtc-stun-turn-rtsp.svg)
 
 - **RTSP** 只負責攝影機到轉換伺服器這一段，瀏覽器看不懂，所以中間要轉成 WebRTC。
 - **WebRTC** 負責到瀏覽器的那一段，連線前先透過信令伺服器交換資訊。

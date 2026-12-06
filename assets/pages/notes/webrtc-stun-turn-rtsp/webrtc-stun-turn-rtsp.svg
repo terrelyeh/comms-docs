@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 880 576" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="webrtc-stun-turn-rtsp-v3-title webrtc-stun-turn-rtsp-v3-desc" id="webrtc-stun-turn-rtsp-v3-root">
+<title id="webrtc-stun-turn-rtsp-v3-title">WebRTC、STUN、TURN 與 RTSP 的關係</title><desc id="webrtc-stun-turn-rtsp-v3-desc">IP 攝影機以 RTSP 連接轉換伺服器，透過信令及 STUN 建立瀏覽器 WebRTC 直連，必要時使用 TURN 中繼。</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #webrtc-stun-turn-rtsp-v3-root { --color-paper:#f6f7f5;--color-ink:#242623;--color-muted:#696660;--color-soft:#706c66;--color-accent:#2f5c59;--color-accent-tint:rgba(47,92,89,.10);--color-rule:#d7d5cf;--font-sans:'Noto Sans','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;--font-serif:'Source Serif 4','Noto Serif TC',Georgia,serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace }
+      #webrtc-stun-turn-rtsp-v3-root { color: var(--color-ink); font-family: var(--font-sans); }
+      #webrtc-stun-turn-rtsp-v3-root .diagram-container { width:100%;overflow-x:auto }
+      @media print {
+#webrtc-stun-turn-rtsp-v3-root .diagram-container { overflow-x:visible }
+}</style><!-- Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com — License: https://fontawesome.com/license/free (Icons: CC BY 4.0) -->
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-video" viewBox="0 0 576 512"><path d="M0 128C0 92.7 28.7 64 64 64l256 0c35.3 0 64 28.7 64 64l0 256c0 35.3-28.7 64-64 64L64 448c-35.3 0-64-28.7-64-64L0 128zM559.1 99.8c10.4 5.6 16.9 16.4 16.9 28.2l0 256c0 11.8-6.5 22.6-16.9 28.2s-23 5-32.9-1.6l-96-64L416 337.1l0-17.1 0-128 0-17.1 14.2-9.5 96-64c9.8-6.5 22.4-7.2 32.9-1.6z"/></symbol>
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-server" viewBox="0 0 512 512"><path d="M64 32C28.7 32 0 60.7 0 96l0 64c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 32zm280 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm48 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zM64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 288zm280 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></symbol>
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-display" viewBox="0 0 576 512"><path d="M64 0C28.7 0 0 28.7 0 64L0 352c0 35.3 28.7 64 64 64l176 0-10.7 32L160 448c-17.7 0-32 14.3-32 32s14.3 32 32 32l256 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-69.3 0L336 416l176 0c35.3 0 64-28.7 64-64l0-288c0-35.3-28.7-64-64-64L64 0zM512 64l0 288L64 352 64 64l448 0z"/></symbol>
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-comments" viewBox="0 0 640 512"><path d="M208 352c114.9 0 208-78.8 208-176S322.9 0 208 0S0 78.8 0 176c0 38.6 14.7 74.3 39.6 103.4c-3.5 9.4-8.7 17.7-14.2 24.7c-4.8 6.2-9.7 11-13.3 14.3c-1.8 1.6-3.3 2.9-4.3 3.7c-.5 .4-.9 .7-1.1 .8l-.2 .2s0 0 0 0s0 0 0 0C1 327.2-1.4 334.4 .8 340.9S9.1 352 16 352c21.8 0 43.8-5.6 62.1-12.5c9.2-3.5 17.8-7.4 25.2-11.4C134.1 343.3 169.8 352 208 352zM448 176c0 112.3-99.1 196.9-216.5 207C255.8 457.4 336.4 512 432 512c38.2 0 73.9-8.7 104.7-23.9c7.5 4 16 7.9 25.2 11.4c18.3 6.9 40.3 12.5 62.1 12.5c6.9 0 13.1-4.5 15.2-11.1c2.1-6.6-.2-13.8-5.8-17.9c0 0 0 0 0 0s0 0 0 0l-.2-.2c-.2-.2-.6-.4-1.1-.8c-1-.8-2.5-2-4.3-3.7c-3.6-3.3-8.5-8.1-13.3-14.3c-5.5-7-10.7-15.4-14.2-24.7c24.9-29 39.6-64.7 39.6-103.4c0-92.8-84.9-168.9-192.6-175.5c.4 5.1 .6 10.3 .6 15.5z"/></symbol>
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-location-dot" viewBox="0 0 384 512"><path d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></symbol>
+<symbol id="webrtc-stun-turn-rtsp-v3-ico-route" viewBox="0 0 512 512"><path d="M512 96c0 50.2-59.1 125.1-84.6 155c-3.8 4.4-9.4 6.1-14.5 5L320 256c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c53 0 96 43 96 96s-43 96-96 96l-276.4 0c8.7-9.9 19.3-22.6 30-36.8c6.3-8.4 12.8-17.6 19-27.2L416 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0c-53 0-96-43-96-96s43-96 96-96l39.8 0c-21-31.5-39.8-67.7-39.8-96c0-53 43-96 96-96s96 43 96 96zM117.1 489.1c-3.8 4.3-7.2 8.1-10.1 11.3l-1.8 2-.2-.2c-6 4.6-14.6 4-20-1.8C59.8 473 0 402.5 0 352c0-53 43-96 96-96s96 43 96 96c0 30-21.1 67-43.5 97.9c-10.7 14.7-21.7 28-30.8 38.5l-.6 .7zM128 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM416 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></symbol>
+<marker id="webrtc-stun-turn-rtsp-v3-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#696660"/></marker><marker id="webrtc-stun-turn-rtsp-v3-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f5c59"/></marker><marker id="webrtc-stun-turn-rtsp-v3-arrow-warn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8a5a00"/></marker>
+</defs><rect width="880" height="576" fill="#f6f7f5"/>
+<!-- Connections: orthogonal, drawn before nodes -->
+<g fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M172 236 H240" stroke="#696660" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-muted)"/>
+<path d="M400 76 H328 Q320,76 320,84 V192" stroke="#696660" stroke-dasharray="5 4" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-muted)"/>
+<path d="M560 76 H752 Q760,76 760,84 V192" stroke="#696660" stroke-dasharray="5 4" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-muted)"/>
+<path d="M432 236 H704" stroke="#2f5c59" stroke-width="1.2" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-accent)"/>
+<path d="M392 280 V352 Q392,360 400,360 H500" stroke="#696660" stroke-dasharray="5 4" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-muted)"/>
+<path d="M744 280 V352 Q744,360 736,360 H620" stroke="#696660" stroke-dasharray="5 4" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-muted)"/>
+<path d="M280 280 V464 Q280,472 288,472 H500" stroke="#8a5a00" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-warn)"/>
+<path d="M620 472 H800 Q808,472 808,464 V280" stroke="#8a5a00" marker-end="url(#webrtc-stun-turn-rtsp-v3-arrow-warn)"/>
+</g>
+<!-- Labels and opaque paper masks -->
+<g font-family="'Noto Sans','Noto Sans TC',sans-serif" font-size="12" font-weight="500" fill="#242623">
+<rect x="180" y="212" width="44" height="16" fill="#f6f7f5"/><text x="202" y="224" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10">RTSP</text>
+<text x="32" y="316" fill="#a63a2b">瀏覽器不能直接播 RTSP</text>
+<rect x="332" y="112" width="100" height="16" fill="#f6f7f5"/><text x="382" y="124" text-anchor="middle">交換連線資訊</text>
+<rect x="644" y="112" width="100" height="16" fill="#f6f7f5"/><text x="694" y="124" text-anchor="middle">交換連線資訊</text>
+<rect x="456" y="208" width="224" height="16" fill="#f6f7f5"/><text x="568" y="220" text-anchor="middle" fill="#2f5c59">方案一：P2P 直連（優先）</text>
+<rect x="404" y="336" width="72" height="16" fill="#f6f7f5"/><text x="440" y="348" text-anchor="middle">問對外地址</text>
+<rect x="644" y="336" width="72" height="16" fill="#f6f7f5"/><text x="680" y="348" text-anchor="middle">問對外地址</text>
+<text x="560" y="412" text-anchor="middle">只在開頭幫忙，影音不經過</text>
+<text x="440" y="508" text-anchor="middle" fill="#8a5a00">方案二：TURN 中繼轉送（直連失敗時的備援，頻寬成本高）</text>
+</g>
+<!-- Nodes -->
+<g font-family="'Noto Sans','Noto Sans TC',sans-serif" font-size="12" font-weight="600" fill="#242623">
+<rect x="32" y="192" width="140" height="88" rx="6" fill="#f0f1ef" stroke="#706c66"/><use href="#webrtc-stun-turn-rtsp-v3-ico-video" x="48" y="228" width="16" height="16" fill="#2f5c59"/><text x="68" y="241">IP 攝影機</text>
+<rect x="240" y="192" width="192" height="88" rx="6" fill="#e2e9e7" stroke="#2f5c59" stroke-width="1.2"/><use href="#webrtc-stun-turn-rtsp-v3-ico-server" x="256" y="208" width="16" height="16" fill="#2f5c59"/><text x="276" y="221">轉換伺服器</text><text x="256" y="241" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="400" fill="#696660">go2rtc / MediaMTX</text><rect x="256" y="248" width="112" height="20" rx="4" fill="#f6f7f5" stroke="#2f5c59" stroke-width=".8"/><text x="312" y="262" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="500">RTSP → WebRTC</text>
+<rect x="704" y="192" width="140" height="88" rx="6" fill="#fff" stroke="#242623"/><use href="#webrtc-stun-turn-rtsp-v3-ico-display" x="720" y="216" width="16" height="16" fill="#2f5c59"/><text x="740" y="229">瀏覽器</text><text x="720" y="254" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="400" fill="#696660">WebRTC</text>
+<rect x="400" y="44" width="160" height="64" rx="6" fill="#f1f2f0" stroke="#696660" stroke-dasharray="4 3"/><use href="#webrtc-stun-turn-rtsp-v3-ico-comments" x="416" y="56" width="16" height="16" fill="#2f5c59"/><text x="436" y="69">信令伺服器</text><text x="416" y="92" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="400" fill="#696660">Signaling</text>
+<rect x="500" y="336" width="120" height="48" rx="6" fill="#ebedeb" stroke="#696660"/><use href="#webrtc-stun-turn-rtsp-v3-ico-location-dot" x="516" y="352" width="16" height="16" fill="#2f5c59"/><text x="536" y="365">STUN</text>
+<rect x="500" y="448" width="120" height="48" rx="6" fill="#f6f7f5" stroke="#8a5a00"/><use href="#webrtc-stun-turn-rtsp-v3-ico-route" x="516" y="464" width="16" height="16" fill="#2f5c59"/><text x="536" y="477" fill="#8a5a00">TURN</text>
+<rect x="500" y="528" width="344" height="24" rx="8" fill="#e2e9e7" stroke="#2f5c59"/><text x="672" y="544" text-anchor="middle" font-weight="500">ICE = 自動先試直連、失敗才走 TURN</text>
+</g></svg>
