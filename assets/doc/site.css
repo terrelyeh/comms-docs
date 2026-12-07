@@ -118,6 +118,112 @@ pre { overflow-x: auto; }
   .page-row .m { order: 1; }
 }
 
+/* 列表版分類區塊：標題用品牌色加短豎線，文章列略內縮。只影響 .index-list。 */
+.index-list .group-title {
+  color: var(--brand);
+  position: relative;
+  padding-left: 0.75em;
+}
+.index-list .group-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 3px;
+  height: 0.85em;
+  background: var(--brand);
+  border-radius: 1px;
+}
+.index-list .page-list { margin-left: 24px; }
+@media (max-width: 640px) {
+  .index-list .group-title { padding-left: 0.65em; }
+  .index-list .page-list { margin-left: 12px; }
+}
+.index-list .index-toolbar + .page-group > .group-title { margin-top: var(--sp-5); }
+
+/* 列表版工具列：搜尋 + 分類篩選 */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.index-toolbar {
+  margin-top: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.index-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.index-search-ico {
+  position: absolute;
+  left: 0.85em;
+  display: inline-flex;
+  color: var(--brand);
+  pointer-events: none;
+}
+.index-search-ico .icon { width: 0.95em; height: 0.95em; }
+.index-search input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--step--1);
+  padding: 0.55em 0.9em 0.55em 2.35em;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+}
+.index-search input[type="search"]:hover { border-color: var(--brand); }
+.index-search input[type="search"]:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+  border-color: var(--brand);
+}
+.index-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45em .5em;
+}
+.index-filters button {
+  font: inherit; font-size: var(--step--1); font-weight: 600;
+  letter-spacing: .02em;
+  padding: .28em .8em;
+  border: 1px solid var(--hair); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2);
+  cursor: pointer;
+}
+.index-filters button:hover { border-color: var(--brand); color: var(--brand); }
+.index-filters button[aria-pressed="true"] {
+  border-color: var(--brand); color: var(--brand);
+  background: color-mix(in oklab, var(--brand) 10%, var(--surface));
+}
+.index-filters .count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  opacity: .7;
+  margin-left: .2em;
+}
+.index-filter-empty {
+  margin-top: var(--sp-6);
+  padding: var(--sp-6);
+  border: 1px dashed var(--hair);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  color: var(--ink-2);
+}
+@media (max-width: 640px) {
+  .index-filters { flex-wrap: wrap; }
+}
+
 
 /* 刊頭資訊（建立日期、目的…）不截斷：這些文件的「目的」「更新紀錄」常常超過兩行，全部要看得到 */
 header dl.spec dd { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }

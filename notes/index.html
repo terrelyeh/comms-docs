@@ -27,6 +27,21 @@
   <h1>學習筆記</h1>
   <p class="lead">個人的學習、方法與工具筆記。共 20 份。</p>
 </header>
+<div class="index-toolbar">
+  <div class="index-search" role="search">
+    <label class="visually-hidden" for="index-q">搜尋筆記</label>
+    <span class="index-search-ico" aria-hidden="true"><svg class="icon icon-magnifying-glass" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span>
+    <input type="search" id="index-q" name="q" placeholder="搜尋標題或摘要" autocomplete="off">
+  </div>
+  <div class="index-filters" role="group" aria-label="依分類篩選">
+    <button type="button" data-group="" aria-pressed="true">全部 <span class="count">20</span></button>
+    <button type="button" data-group="AI 顧問與 Agent" aria-pressed="false">AI 顧問與 Agent <span class="count">7</span></button>
+    <button type="button" data-group="行銷工具操作指南" aria-pressed="false">行銷工具操作指南 <span class="count">4</span></button>
+    <button type="button" data-group="工具開發與部署" aria-pressed="false">工具開發與部署 <span class="count">8</span></button>
+    <button type="button" data-group="網路與串流技術" aria-pressed="false">網路與串流技術 <span class="count">1</span></button>
+  </div>
+</div>
+<section class="page-group" data-group="AI 顧問與 Agent">
 <h2 class="group-title">AI 顧問與 Agent</h2>
 <ul class="page-list">
 <li>
@@ -93,6 +108,8 @@
   </a>
 </li>
 </ul>
+</section>
+<section class="page-group" data-group="行銷工具操作指南">
 <h2 class="group-title">行銷工具操作指南</h2>
 <ul class="page-list">
 <li>
@@ -132,6 +149,8 @@
   </a>
 </li>
 </ul>
+</section>
+<section class="page-group" data-group="工具開發與部署">
 <h2 class="group-title">工具開發與部署</h2>
 <ul class="page-list">
 <li>
@@ -207,6 +226,8 @@
   </a>
 </li>
 </ul>
+</section>
+<section class="page-group" data-group="網路與串流技術">
 <h2 class="group-title">網路與串流技術</h2>
 <ul class="page-list">
 <li>
@@ -219,7 +240,10 @@
   </a>
 </li>
 </ul>
+</section>
+<p class="index-filter-empty" hidden role="status">沒有符合的筆記</p>
 <footer class="source"><p><a href="../index.html">← 回到專案列表</a></p></footer>
 </div>
+<script src="../assets/doc/index-list.js" defer></script>
 </body>
 </html>

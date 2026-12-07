@@ -671,6 +671,37 @@ def _page_meta_line(p):
     return ' · '.join(x for x in (p['date'], LAYOUTS[lay][0] if lay != 'doc' else '') if x)
 
 
+
+def _index_list_chrome(page_file, group_counts, total):
+    """Toolbar (search + category chips) and empty state for list-layout indexes."""
+    chips = [
+        f'<button type="button" data-group="" aria-pressed="true">全部 '
+        f'<span class="count">{total}</span></button>'
+    ]
+    for name, n in group_counts:
+        chips.append(
+            f'<button type="button" data-group="{html.escape(name, quote=True)}" '
+            f'aria-pressed="false">{html.escape(name)} '
+            f'<span class="count">{n}</span></button>'
+        )
+    toolbar = (
+        '<div class="index-toolbar">\n'
+        '  <div class="index-search" role="search">\n'
+        '    <label class="visually-hidden" for="index-q">搜尋筆記</label>\n'
+        f'    <span class="index-search-ico" aria-hidden="true">{svg("magnifying-glass")}</span>\n'
+        '    <input type="search" id="index-q" name="q" placeholder="搜尋標題或摘要" autocomplete="off">\n'
+        '  </div>\n'
+        '  <div class="index-filters" role="group" aria-label="依分類篩選">\n'
+        + '    ' + '\n    '.join(chips) + '\n'
+        '  </div>\n'
+        '</div>\n'
+    )
+    empty = '<p class="index-filter-empty" hidden role="status">沒有符合的筆記</p>'
+    js = href(page_file, 'assets/doc/index-list.js')
+    script = f'<script src="{html.escape(js, quote=True)}" defer></script>\n'
+    return toolbar, empty, script
+
+
 def render_project_index(proj):
     """一個專案的文件列表（或尚無文件的空狀態）。"""
     pid = proj['id']
@@ -679,9 +710,11 @@ def render_project_index(proj):
     root_href = href(page_file, 'index.html')
     use_list = proj.get('index_layout') == 'list'
     sections = []
+    group_counts = []
     for g in groups_in_order(PAGES, project=pid):
         items = []
-        for p in [x for x in shown if x['group'] == g]:
+        pages_in_g = [x for x in shown if x['group'] == g]
+        for p in pages_in_g:
             star = _page_start_tag(p)
             meta = _page_meta_line(p)
             link = Path(p['file']).name  # same folder
@@ -703,9 +736,12 @@ def render_project_index(proj):
   <p class="m">{html.escape(meta)}</p>
 </a>''')
         if use_list:
+            group_counts.append((g, len(pages_in_g)))
             sections.append(
+                f'<section class="page-group" data-group="{html.escape(g, quote=True)}">\n'
                 f'<h2 class="group-title">{html.escape(g)}</h2>\n'
-                f'<ul class="page-list">\n' + '\n'.join(items) + '\n</ul>'
+                f'<ul class="page-list">\n' + '\n'.join(items) + '\n</ul>\n'
+                f'</section>'
             )
         else:
             sections.append(
@@ -713,12 +749,16 @@ def render_project_index(proj):
                 f'<div class="cards">\n' + '\n'.join(items) + '\n</div>'
             )
 
+    list_js = ''
     if shown:
         body = chr(10).join(sections)
         lead = f'{html.escape(proj["desc"])}共 {len(shown)} 份。' if proj.get('desc') else f'共 {len(shown)} 份。'
         # desc already ends with 。
         desc = proj.get('desc') or ''
         lead = (html.escape(desc) + ('' if desc.endswith('。') else '。') + f'共 {len(shown)} 份。') if desc else f'共 {len(shown)} 份。'
+        if use_list:
+            toolbar, empty, list_js = _index_list_chrome(page_file, group_counts, len(shown))
+            body = toolbar + body + '\n' + empty
     else:
         body = '''<div class="empty">
   <p>目前還沒有文件。</p>
@@ -744,7 +784,7 @@ def render_project_index(proj):
 {body}
 <footer class="source"><p><a href="{root_href}">← 回到專案列表</a></p></footer>
 </div>
-</body>
+{list_js}</body>
 </html>
 '''
     dest = ROOT / page_file
@@ -834,7 +874,7 @@ if __name__ == '__main__':
                 else:
                     errors.append(f'{p["file"]}: pages.json 有這一頁，但檔案不存在')
         check_manifest(errors)
-        for extra in ['assets/doc/gallery.js', 'tools/gallery.py']:
+        for extra in ['assets/doc/gallery.js', 'assets/doc/index-list.js', 'tools/gallery.py']:
             ep = ROOT / extra
             if ep.exists():
                 check_emoji(extra, ep.read_text(), errors)
