@@ -37,7 +37,7 @@ layout: doc
 
 - **原理**：開一台虛擬機、Docker 或雲端桌面，AI 在那台機器上用第 1 或第 2 種方式操作。
 - **特點**：完全不影響你的滑鼠，也比較安全；但那台機器沒有你本機的登入狀態和檔案。
-- **代表**：ChatGPT agent（前身是 Operator）、Manus、Anthropic 官方的 Docker 範例、E2B Desktop、Cua。Grok Bot 自己用來做事的電腦也屬於這種。
+- **代表**：ChatGPT agent（前身是 Operator）、Manus、Anthropic 官方的 Docker 範例、E2B Desktop、Cua。對話中提到，阿工自己用來做事的電腦也屬於這種。
 
 ### 4. 腳本層：其實不算「看畫面」
 
