@@ -265,5 +265,16 @@
     "project": "notes",
     "group": "網路與串流技術",
     "layout": "doc"
+  },
+  {
+    "file": "notes/ai-computer-use-browser-paths.html",
+    "icon": "display",
+    "title": "AI computer use 與瀏覽器自動化的技術路徑",
+    "desc": "computer use 為什麼會鎖住滑鼠、四種技術路徑，以及瀏覽器自動化的五種路徑與雲端瀏覽器：用「怎麼看、在哪動手、用誰的身分」三個問題分類。",
+    "date": "2026-12-08",
+    "start": false,
+    "project": "notes",
+    "group": "AI 顧問與 Agent",
+    "layout": "doc"
   }
 ]

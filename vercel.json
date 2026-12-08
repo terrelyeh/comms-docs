@@ -399,6 +399,26 @@
       "source": "/webrtc-stun-turn-rtsp/",
       "destination": "/notes/webrtc-stun-turn-rtsp.html",
       "permanent": true
+    },
+    {
+      "source": "/ai-computer-use-browser-paths.html",
+      "destination": "/notes/ai-computer-use-browser-paths.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai-computer-use-browser-paths.md",
+      "destination": "/notes/ai-computer-use-browser-paths.md",
+      "permanent": true
+    },
+    {
+      "source": "/ai-computer-use-browser-paths",
+      "destination": "/notes/ai-computer-use-browser-paths.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai-computer-use-browser-paths/",
+      "destination": "/notes/ai-computer-use-browser-paths.html",
+      "permanent": true
     }
   ]
 }
