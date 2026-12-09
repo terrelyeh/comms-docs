@@ -399,6 +399,26 @@
       "source": "/webrtc-stun-turn-rtsp/",
       "destination": "/notes/webrtc-stun-turn-rtsp.html",
       "permanent": true
+    },
+    {
+      "source": "/craft-ai-metaphor-guide.html",
+      "destination": "/engenius/craft-ai-metaphor-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/craft-ai-metaphor-guide.md",
+      "destination": "/engenius/craft-ai-metaphor-guide.md",
+      "permanent": true
+    },
+    {
+      "source": "/craft-ai-metaphor-guide",
+      "destination": "/engenius/craft-ai-metaphor-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/craft-ai-metaphor-guide/",
+      "destination": "/engenius/craft-ai-metaphor-guide.html",
+      "permanent": true
     }
   ]
 }
