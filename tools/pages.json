@@ -265,5 +265,16 @@
     "project": "notes",
     "group": "網路與串流技術",
     "layout": "doc"
+  },
+  {
+    "file": "notes/webhook-sender-receiver.html",
+    "icon": "arrow-right-arrow-left",
+    "title": "Webhook：誰是傳送端、誰是接收端",
+    "desc": "網址是接收端的，填在傳送端。用 LINE 通知當例子，分清 Webhook 和一般 API 呼叫的方向。",
+    "date": "2026-12-15",
+    "start": false,
+    "project": "notes",
+    "group": "工具開發與部署",
+    "layout": "doc"
   }
 ]

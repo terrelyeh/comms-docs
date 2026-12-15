@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="webhook-sender-receiver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhook：誰是傳送端、誰是接收端 — Comms Docs</title>
+<meta name="description" content="網址是接收端的，填在傳送端。用 LINE 通知當例子，分清 Webhook 和一般 API 呼叫的方向。">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>Webhook：誰是傳送端、誰是接收端</h1>
+  
+  
+  
+  
+</header>
+<p>建立日期：2026-12-15。目的：釐清 Webhook 的方向，避免把「網址是誰的」和「網址填在哪」搞反。用 cancan 團購系統的 LINE 通知當例子。</p>
+<div class="callout note"><p class="callout-t"><svg aria-label="說明" class="icon icon-circle-info" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z" fill="currentColor"></path></svg> 說明</p>
+<p><strong></strong> 一句話記住：<strong>地址留給寄件人。</strong> 你在購物網站填收件地址，地址是你家的，但填在購物網站上。Webhook 一樣：網址是接收端的，填在傳送端的後台。</p>
+</div>
+<h2 id="一般-API-呼叫和-Webhook-差在哪">一般 API 呼叫和 Webhook 差在哪</h2>
+<p>兩者都是「一方去打另一方的網址」，差別在誰主動、網址是誰的。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>一般 API 呼叫（push）</th>
+<th>Webhook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰主動送</td>
+<td>我們</td>
+<td>對方平台</td>
+</tr>
+<tr>
+<td>網址是誰的</td>
+<td>對方平台的</td>
+<td>我們的</td>
+</tr>
+<tr>
+<td>網址寫在哪</td>
+<td>我們的程式碼</td>
+<td>對方平台的後台</td>
+</tr>
+<tr>
+<td>什麼時候發生</td>
+<td>我們想送就送</td>
+<td>對方有事件才送</td>
+</tr>
+<tr>
+<td>憑證</td>
+<td>我們要帶對方給的 token</td>
+<td>不用帶 token，但要驗證是不是真的對方送來</td>
+</tr>
+<tr>
+<td>cancan 的例子</td>
+<td>Apps Script 推訊息到 LINE 群組</td>
+<td>LINE 把群組事件送到 Apps Script 的 <code>doPost</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="mermaid">flowchart LR
+  subgraph API["一般 API 呼叫"]
+    A1["我們的程式"] --&gt;|我們主動送| B1["對方的 API 網址"]
+  end
+  subgraph WH["Webhook"]
+    B2["對方平台"] --&gt;|有事件才送| A2["我們的網址"]
+  end
+</pre>
+<h2 id="設定-Webhook-的順序">設定 Webhook 的順序</h2>
+<p>順序一定是「接收端先、傳送端後」。接收端還沒有網址，傳送端就沒有東西可填。</p>
+<ol>
+<li>在接收端寫好處理程式，例如 Apps Script 的 <code>doPost(e)</code>。</li>
+<li>把接收端部署出去，拿到一個外部連得到的網址。</li>
+<li>到傳送端的後台，把這個網址填進「Webhook URL」。</li>
+<li>在傳送端打開 Webhook 開關，按「Verify」測試一次。</li>
+<li>事件發生時，傳送端用 POST 把資料送到這個網址。</li>
+<li>接收端收到後盡快回 200，告訴傳送端「收到了」。</li>
+</ol>
+<h2 id="容易搞混的地方">容易搞混的地方</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>容易這樣想</th>
+<th>實際上</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>傳送端產生網址給接收端</td>
+<td>接收端產生網址，交給傳送端</td>
+</tr>
+<tr>
+<td>「Webhook URL」是傳送端自己的網址</td>
+<td>是接收端的網址，只是填在傳送端</td>
+</tr>
+<tr>
+<td>接收端要設定「誰會送來」</td>
+<td>接收端不用知道誰送來，只要在網址等著</td>
+</tr>
+<tr>
+<td>要推訊息出去，就要開 Webhook</td>
+<td>推訊息是一般 API 呼叫，跟 Webhook 無關</td>
+</tr>
+<tr>
+<td>兩邊各有一個 Webhook 開關</td>
+<td>開關只在傳送端；接收端只有網址</td>
+</tr>
+<tr>
+<td>網址只要我自己打得開就好</td>
+<td>傳送端的伺服器要連得到，通常要公開存取</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="實例cancan-的-LINE-通知">實例：cancan 的 LINE 通知</h2>
+<p>抓群組 ID 那一次用的是 Webhook；每天的通知用的是一般 API 呼叫。</p>
+<pre class="mermaid">sequenceDiagram
+  participant L as LINE 平台
+  participant G as Apps Script 臨時部署
+  participant P as Script Properties
+  Note over G,L: 設定：接收端先準備網址
+  G--&gt;&gt;L: 部署後拿到網址，貼進 LINE Developers 的 Webhook URL
+  Note over L,G: Webhook：LINE 是傳送端
+  L-&gt;&gt;G: 群組有人講話，POST 事件（含群組 ID）
+  G-&gt;&gt;P: doPost 存下群組 ID
+  G--&gt;&gt;L: 回 200
+  Note over G,L: 日常推播：我們是傳送端（不是 Webhook）
+  G-&gt;&gt;L: notify_() 帶 token 呼叫 push API
+</pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>Webhook（抓群組 ID）</th>
+<th>日常推播</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>傳送端</td>
+<td>LINE 平台</td>
+<td>Apps Script</td>
+</tr>
+<tr>
+<td>接收端</td>
+<td>Apps Script 的 <code>doPost</code></td>
+<td>LINE 平台</td>
+</tr>
+<tr>
+<td>網址是誰的</td>
+<td>我們的（臨時部署網址）</td>
+<td>LINE 的（<code>/v2/bot/message/push</code>）</td>
+</tr>
+<tr>
+<td>網址填在哪</td>
+<td>LINE Developers 後台</td>
+<td>Code.gs</td>
+</tr>
+</tbody>
+</table></div>
+<p>LINE 官方帳號後台和 LINE Developers 都看得到 Webhook 開關，兩邊是<strong>同一個開關</strong>，都在傳送端（LINE）這一側。</p>
+<h2 id="用-Webhook-要注意的事">用 Webhook 要注意的事</h2>
+<ul>
+<li><strong>網址要公開：</strong> 傳送端伺服器沒辦法登入你的帳號。cancan 的臨時部署因此要開「所有人」存取。</li>
+<li><strong>網址公開就有風險：</strong> 任何人拿到網址都能打。cancan 那個部署同時開得到出貨單，裡面有客人個資，所以抓完 ID 就封存。</li>
+<li><strong>確認真的是對方送來：</strong> 正式用途的 Webhook 要檢查簽章。LINE 在標頭帶 <code>x-line-signature</code>，用 Channel secret 驗證。cancan 只用一次就關，所以沒做。</li>
+<li><strong>用完就關：</strong> 開著的話，每個事件都會打你的網址，白白執行程式。</li>
+<li><strong>回應要快：</strong> 傳送端等不到回應會當作失敗。有些平台會重送，同一件事可能收到兩次。</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</body>
+</html>
