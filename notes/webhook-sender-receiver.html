@@ -77,14 +77,7 @@
 </tr>
 </tbody>
 </table></div>
-<pre class="mermaid">flowchart LR
-  subgraph API["一般 API 呼叫"]
-    A1["我們的程式"] --&gt;|我們主動送| B1["對方的 API 網址"]
-  end
-  subgraph WH["Webhook"]
-    B2["對方平台"] --&gt;|有事件才送| A2["我們的網址"]
-  end
-</pre>
+<figure><img alt="一般 API 呼叫和 Webhook：網址是誰的" loading="lazy" src="../assets/pages/notes/webhook-sender-receiver/api-vs-webhook.svg"/></figure>
 <h2 id="設定-Webhook-的順序">設定 Webhook 的順序</h2>
 <p>順序一定是「接收端先、傳送端後」。接收端還沒有網址，傳送端就沒有東西可填。</p>
 <ol>
@@ -132,19 +125,7 @@
 </table></div>
 <h2 id="實例cancan-的-LINE-通知">實例：cancan 的 LINE 通知</h2>
 <p>抓群組 ID 那一次用的是 Webhook；每天的通知用的是一般 API 呼叫。</p>
-<pre class="mermaid">sequenceDiagram
-  participant L as LINE 平台
-  participant G as Apps Script 臨時部署
-  participant P as Script Properties
-  Note over G,L: 設定：接收端先準備網址
-  G--&gt;&gt;L: 部署後拿到網址，貼進 LINE Developers 的 Webhook URL
-  Note over L,G: Webhook：LINE 是傳送端
-  L-&gt;&gt;G: 群組有人講話，POST 事件（含群組 ID）
-  G-&gt;&gt;P: doPost 存下群組 ID
-  G--&gt;&gt;L: 回 200
-  Note over G,L: 日常推播：我們是傳送端（不是 Webhook）
-  G-&gt;&gt;L: notify_() 帶 token 呼叫 push API
-</pre>
+<figure><img alt="cancan LINE 通知：Webhook 和日常推播" loading="lazy" src="../assets/pages/notes/webhook-sender-receiver/line-webhook-sequence.svg"/></figure>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -190,6 +171,5 @@
 </div>
 <script src="../assets/doc/doc.js" defer></script>
 
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
 </body>
 </html>

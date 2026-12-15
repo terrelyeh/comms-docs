@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一般 API 呼叫和 Webhook：網址是誰的</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Noto Sans','Noto Sans TC','PingFang TC',sans-serif; background: #f6f7f5; color: #242623; display: flex; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 880px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="api-vs-webhook-title api-vs-webhook-desc">
+        <title id="api-vs-webhook-title">一般 API 呼叫和 Webhook：網址是誰的</title>
+        <desc id="api-vs-webhook-desc">一般 API 呼叫是我們主動打對方的網址；Webhook 是對方有事件時打我們的網址，這個網址填在對方的後台。</desc>
+        <defs>
+          <marker id="awh-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#696660"/></marker>
+          <marker id="awh-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2f5c59"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f6f7f5"/>
+
+        <text x="24" y="44" fill="#242623" font-size="22" font-family="'Source Serif 4','Noto Serif TC',serif">一般 API 呼叫和 Webhook：網址是誰的</text>
+
+        <!-- Zones -->
+        <rect x="24" y="72" width="832" height="120" rx="8" fill="rgba(36,38,35,0.02)" stroke="rgba(36,38,35,0.12)" stroke-width="0.8"/>
+        <rect x="36" y="80" width="208" height="16" rx="2" fill="#f6f7f5"/>
+        <text x="44" y="92" fill="#706c66" font-size="12" font-weight="500" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">一般 API 呼叫：我們主動送</text>
+
+        <rect x="24" y="216" width="832" height="120" rx="8" fill="rgba(36,38,35,0.02)" stroke="rgba(36,38,35,0.12)" stroke-width="0.8"/>
+        <rect x="36" y="224" width="220" height="16" rx="2" fill="#f6f7f5"/>
+        <text x="44" y="236" fill="#706c66" font-size="12" font-weight="500" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">Webhook：對方有事件才送</text>
+
+        <!-- Arrows -->
+        <line x1="216" y1="140" x2="296" y2="140" stroke="#696660" stroke-width="1.2" marker-end="url(#awh-arrow)"/>
+        <line x1="216" y1="284" x2="296" y2="284" stroke="#2f5c59" stroke-width="1.4" marker-end="url(#awh-arrow-accent)"/>
+
+        <rect x="228" y="116" width="56" height="16" rx="2" fill="#f6f7f5"/>
+        <text x="256" y="128" fill="#696660" font-size="12" font-weight="500" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">想送就送</text>
+        <rect x="228" y="260" width="56" height="16" rx="2" fill="#f6f7f5"/>
+        <text x="256" y="272" fill="#2f5c59" font-size="12" font-weight="500" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">POST 事件</text>
+
+        <!-- Row 1 nodes -->
+        <rect x="40" y="112" width="176" height="56" rx="6" fill="#f6f7f5"/>
+        <rect x="40" y="112" width="176" height="56" rx="6" fill="#ffffff" stroke="#242623" stroke-width="1"/>
+        <text x="128" y="136" fill="#242623" font-size="12" font-weight="600" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">我們的程式（傳送端）</text>
+        <text x="128" y="154" fill="#696660" font-size="9" text-anchor="middle" font-family="'IBM Plex Mono',monospace">Apps Script · notify_()</text>
+
+        <rect x="296" y="112" width="240" height="56" rx="6" fill="#f6f7f5"/>
+        <rect x="296" y="112" width="240" height="56" rx="6" fill="rgba(36,38,35,0.03)" stroke="rgba(36,38,35,0.30)" stroke-width="1"/>
+        <text x="416" y="136" fill="#242623" font-size="12" font-weight="600" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">對方的 API 網址（接收端）</text>
+        <text x="416" y="154" fill="#696660" font-size="9" text-anchor="middle" font-family="'IBM Plex Mono',monospace">/v2/bot/message/push</text>
+
+        <!-- Row 2 nodes -->
+        <rect x="40" y="256" width="176" height="56" rx="6" fill="#f6f7f5"/>
+        <rect x="40" y="256" width="176" height="56" rx="6" fill="rgba(36,38,35,0.03)" stroke="rgba(36,38,35,0.30)" stroke-width="1"/>
+        <text x="128" y="280" fill="#242623" font-size="12" font-weight="600" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">對方平台（傳送端）</text>
+        <text x="128" y="298" fill="#696660" font-size="9" text-anchor="middle" font-family="'IBM Plex Mono',monospace">LINE Platform</text>
+
+        <rect x="296" y="256" width="240" height="56" rx="6" fill="#f6f7f5"/>
+        <rect x="296" y="256" width="240" height="56" rx="6" fill="rgba(47,92,89,0.10)" stroke="#2f5c59" stroke-width="1.4"/>
+        <text x="416" y="280" fill="#242623" font-size="12" font-weight="600" text-anchor="middle" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">我們的網址（接收端）</text>
+        <text x="416" y="298" fill="#696660" font-size="9" text-anchor="middle" font-family="'IBM Plex Mono',monospace">doPost(e) · Webhook URL</text>
+
+        <!-- Right column: who owns the URL, where it is written -->
+        <text x="576" y="134" fill="#242623" font-size="13" font-weight="600" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">網址是對方的</text>
+        <text x="576" y="156" fill="#696660" font-size="13" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">寫在我們的程式碼裡，要帶 token</text>
+
+        <text x="576" y="278" fill="#2f5c59" font-size="13" font-weight="600" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">網址是我們的</text>
+        <text x="576" y="300" fill="#696660" font-size="13" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">填在對方的後台（Webhook URL）</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="356" x2="856" y2="356" stroke="#d7d5cf" stroke-width="1"/>
+        <rect x="40" y="370" width="20" height="14" rx="3" fill="rgba(47,92,89,0.10)" stroke="#2f5c59" stroke-width="1.4"/>
+        <text x="70" y="382" fill="#696660" font-size="12" font-family="'Noto Sans','Noto Sans TC','PingFang TC',sans-serif">容易搞混的那個網址：接收端先準備好，再交給傳送端填（地址留給寄件人）</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

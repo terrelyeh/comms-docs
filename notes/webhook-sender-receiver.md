@@ -27,15 +27,7 @@ layout: doc
 | 憑證 | 我們要帶對方給的 token | 不用帶 token，但要驗證是不是真的對方送來 |
 | cancan 的例子 | Apps Script 推訊息到 LINE 群組 | LINE 把群組事件送到 Apps Script 的 `doPost` |
 
-```mermaid
-flowchart LR
-  subgraph API["一般 API 呼叫"]
-    A1["我們的程式"] -->|我們主動送| B1["對方的 API 網址"]
-  end
-  subgraph WH["Webhook"]
-    B2["對方平台"] -->|有事件才送| A2["我們的網址"]
-  end
-```
+![一般 API 呼叫和 Webhook：網址是誰的](assets/pages/notes/webhook-sender-receiver/api-vs-webhook.svg)
 
 ## 設定 Webhook 的順序
 
@@ -63,20 +55,7 @@ flowchart LR
 
 抓群組 ID 那一次用的是 Webhook；每天的通知用的是一般 API 呼叫。
 
-```mermaid
-sequenceDiagram
-  participant L as LINE 平台
-  participant G as Apps Script 臨時部署
-  participant P as Script Properties
-  Note over G,L: 設定：接收端先準備網址
-  G-->>L: 部署後拿到網址，貼進 LINE Developers 的 Webhook URL
-  Note over L,G: Webhook：LINE 是傳送端
-  L->>G: 群組有人講話，POST 事件（含群組 ID）
-  G->>P: doPost 存下群組 ID
-  G-->>L: 回 200
-  Note over G,L: 日常推播：我們是傳送端（不是 Webhook）
-  G->>L: notify_() 帶 token 呼叫 push API
-```
+![cancan LINE 通知：Webhook 和日常推播](assets/pages/notes/webhook-sender-receiver/line-webhook-sequence.svg)
 
 | 角色 | Webhook（抓群組 ID） | 日常推播 |
 |---|---|---|
