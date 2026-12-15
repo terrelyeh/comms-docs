@@ -705,17 +705,14 @@ def _index_list_chrome(page_file, group_counts, total):
 def render_project_index(proj):
     """一個專案的文件列表（或尚無文件的空狀態）。"""
     pid = proj['id']
-    # 新的在最上面：頁面依日期由新到舊；分類依該分類最新一篇的日期由新到舊。沒有日期的排最後。
+    # 分類照 groups.json 手動排；分類裡的頁面依日期由新到舊，沒有日期的排最後。
     shown = sorted(listed_pages(PAGES, project=pid), key=lambda x: x.get('date') or '', reverse=True)
     page_file = f'{pid}/index.html'
     root_href = href(page_file, 'index.html')
     use_list = proj.get('index_layout') == 'list'
     sections = []
     group_counts = []
-    group_names = groups_in_order(PAGES, project=pid)
-    newest = {g: max((x.get('date') or '' for x in shown if x['group'] == g), default='') for g in group_names}
-    group_names = sorted(group_names, key=lambda g: newest[g], reverse=True)
-    for g in group_names:
+    for g in groups_in_order(PAGES, project=pid):
         items = []
         pages_in_g = [x for x in shown if x['group'] == g]
         for p in pages_in_g:
