@@ -419,6 +419,26 @@
       "source": "/webhook-sender-receiver/",
       "destination": "/notes/webhook-sender-receiver.html",
       "permanent": true
+    },
+    {
+      "source": "/cloudflare-line-ai-bot.html",
+      "destination": "/notes/cloudflare-line-ai-bot.html",
+      "permanent": true
+    },
+    {
+      "source": "/cloudflare-line-ai-bot.md",
+      "destination": "/notes/cloudflare-line-ai-bot.md",
+      "permanent": true
+    },
+    {
+      "source": "/cloudflare-line-ai-bot",
+      "destination": "/notes/cloudflare-line-ai-bot.html",
+      "permanent": true
+    },
+    {
+      "source": "/cloudflare-line-ai-bot/",
+      "destination": "/notes/cloudflare-line-ai-bot.html",
+      "permanent": true
     }
   ]
 }

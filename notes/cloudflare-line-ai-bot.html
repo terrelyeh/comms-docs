@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="icons-duotone" data-font="serif" data-pdf-name="cloudflare-line-ai-bot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Cloudflare 架設 LINE Bot × AI 溝通平台 — Comms Docs</title>
+<meta name="description" content="從 LINE Messaging API 計費規則出發，拆解 Cloudflare Workers、D1 記憶分層、問答紀錄飛輪與知識庫三級選型的架構設計指南。">
+<meta name="color-scheme" content="light dark">
+<!-- Icons: Font Awesome Free 6.7.2 by @fontawesome — https://fontawesome.com License: https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT) Copyright 2024 Fonticons, Inc. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/doc/doc.css">
+<link rel="stylesheet" href="../assets/doc/site.css">
+<link rel="stylesheet" href="../assets/doc/layouts.css">
+</head>
+<body class="layout-doc">
+<div class="docbar outline">
+  <div class="docbar-in">
+    <div class="crumb"><a href="../index.html"><b>Comms Docs</b></a> · <a href="index.html">學習筆記</a> · 文件</div>
+    <div class="controls"><button class="print-btn" type="button">列印 / 存 PDF</button></div>
+  </div>
+</div>
+<div class="doc layout-doc outline">
+<header>
+  <span class="eyebrow">學習筆記</span>
+  <h1>用 Cloudflare 架設 LINE Bot × AI 溝通平台</h1>
+  
+  
+  
+  
+</header>
+<p>建立日期：2026-12-21。目的：把「在 LINE 上讓 AI 回答問題」這件事，從 LINE 的計費規則一路拆到 Cloudflare Workers、D1 記憶分層、問答紀錄與知識庫選型，理解每一步為什麼這樣設計，之後遇到類似的 AI 應用也能用同樣的方法推導。</p>
+<div class="callout note"><p class="callout-t"><svg aria-label="說明" class="icon icon-circle-info" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z" fill="currentColor"></path></svg> 說明</p>
+<p><strong></strong> 這份是學習指南，不是上線操作手冊。程式碼是用來說明資料怎麼流的核心骨架，實際部署前仍要依官方文件補齊設定。</p>
+</div>
+<h2 id="整體架構總覽">整體架構總覽</h2>
+<p>整套系統以 <strong>Cloudflare Worker</strong> 作為中樞：收到 LINE 送來的 Webhook 後，負責驗證簽章、判斷來源是私訊還是群組、從 D1 取出使用者記憶、查詢知識來源並呼叫 AI 模型，最後趁 <code>replyToken</code> 還沒過期，把答案送回 LINE。</p>
+<pre class="mermaid">flowchart LR
+  U[客人或同仁在 LINE 發問] --&gt; L[LINE 官方帳號&lt;br/&gt;Messaging API]
+  L -- Webhook --&gt; W[Cloudflare Worker&lt;br/&gt;驗簽、分流、組 Prompt]
+  W -- 讀記憶 --&gt; D[(Cloudflare D1&lt;br/&gt;短期對話與長期檔案)]
+  W -- 查 SOP --&gt; K[知識來源&lt;br/&gt;Prompt / File Search / AI Search]
+  D --&gt; AI[AI 模型 API&lt;br/&gt;OpenAI / Claude / Gemini]
+  K --&gt; AI
+  AI --&gt; W
+  W -- Reply API 免費回覆 --&gt; L
+  L --&gt; U
+  W -. ctx.waitUntil 背景寫入 .-&gt; Q[(D1 qa_logs&lt;br/&gt;問答紀錄)]
+</pre>
+<ul>
+<li><strong>前提：一定要有 LINE 官方帳號。</strong> 個人 LINE 帳號沒有官方 API，所有 Webhook 收訊和自動回覆都必須透過 LINE 官方帳號的 Messaging API。無論對外客服或對內團隊助理都一樣。</li>
+<li><strong>Worker 是唯一的入口與出口。</strong> 每一則提問和每一則回答都會經過它，所以驗簽、權限、記憶、紀錄都能集中在這一層處理。</li>
+<li><strong>AI 模型只負責「根據給它的內容回答」。</strong> 要記得什麼、要查哪份文件、要不要記錄，都是 Worker 決定並組進 Prompt 的。</li>
+</ul>
+<div class="cards"><div class="card"><h4 id="入口LINE-官方帳號">入口：LINE 官方帳號</h4><p>接收訊息，透過 Webhook 把事件送到 Worker 的網址，事件裡附上 <code>replyToken</code>。</p></div><div class="card"><h4 id="中樞Cloudflare-Worker">中樞：Cloudflare Worker</h4><p>驗簽、分流、讀記憶、查知識、呼叫模型、回覆、背景記錄。</p></div><div class="card"><h4 id="資料Cloudflare-D1">資料：Cloudflare D1</h4><p>存短期對話、長期使用者檔案與問答紀錄，是 SQLite 形式的關聯式資料庫。</p></div><div class="card"><h4 id="知識依文件量選擇">知識：依文件量選擇</h4><p>少量直接放 Prompt，中量用廠商 File Search，大量用 R2 + Cloudflare AI Search。</p></div></div>
+<h2 id="Reply-API-與-Push-API-的計費原理">Reply API 與 Push API 的計費原理</h2>
+<p>LINE 把訊息送出分成兩種 API，成本差很多。理解這兩者的差別，是決定整個架構成本的關鍵。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>比較項目</th>
+<th>Reply API（回覆）</th>
+<th>Push API（主動推播）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>費用</td>
+<td>免費、無上限</td>
+<td>輕用量免費方案每月 200 則，超過要升級付費方案</td>
+</tr>
+<tr>
+<td>觸發條件</td>
+<td>必須回應使用者剛發來的訊息</td>
+<td>隨時可主動發訊，不需要先被問</td>
+</tr>
+<tr>
+<td>核心限制</td>
+<td>必須帶 <code>replyToken</code>，約一分鐘內過期，而且限用一次</td>
+<td>依方案計算則數</td>
+</tr>
+<tr>
+<td>適用情境</td>
+<td>即時客服、團隊群組問答</td>
+<td>排程通知、長任務完成後補送結果</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>為什麼有的設計會用掉 200 則額度？</strong> 因為它沒能在 <code>replyToken</code> 有效期內回覆，只能改用 Push API 主動送出。</li>
+<li><strong>怎麼全程走免費的 Reply API？</strong> 讓 AI 在約一分鐘內回完答案，而且前面不要先用掉 token 回一句「收到」。</li>
+<li><strong>如果先回「收到」呢？</strong> <code>replyToken</code> 只能用一次，用掉之後真正的答案就只能走 Push API。</li>
+</ul>
+<h3 id="兩條路線比較">兩條路線比較</h3>
+<p>依照「AI 要花多久回答」和「AI 背後是誰」，可以分成兩條路線。</p>
+<pre class="mermaid">sequenceDiagram
+  participant U as 使用者
+  participant L as LINE 官方帳號
+  participant W as Cloudflare Worker
+  participant M as AI API
+  U-&gt;&gt;L: 在私訊或群組發問
+  L-&gt;&gt;W: Webhook（附 replyToken）
+  W-&gt;&gt;M: 帶記憶與文件呼叫模型
+  M--&gt;&gt;W: 幾秒內回傳答案
+  W-&gt;&gt;L: 用 Reply API 免費回覆
+  L--&gt;&gt;U: 看到解答
+</pre>
+<pre class="mermaid">sequenceDiagram
+  participant U as 使用者
+  participant L as LINE 官方帳號
+  participant W as Cloudflare Worker
+  participant B as Grok Bot 等個人助理
+  U-&gt;&gt;L: 在群組 @Bot 派工
+  L-&gt;&gt;W: Webhook（附 replyToken）
+  W-&gt;&gt;B: 轉發並觸發背景任務
+  Note over W,B: 長任務可能數十秒到數分鐘
+  B--&gt;&gt;W: 任務完成
+  W-&gt;&gt;L: replyToken 過期，改走 Push API（扣額度）
+  L--&gt;&gt;U: 收到任務結果
+</pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>比較項目</th>
+<th>路線二：Worker 直連 AI API</th>
+<th>路線一：串接個人助理（如 Grok Bot）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回覆速度</td>
+<td>幾秒內</td>
+<td>長任務可能超過一分鐘</td>
+</tr>
+<tr>
+<td>計費</td>
+<td>穩定走免費 Reply API</td>
+<td>長任務容易過期，改走 Push API 消耗 200 則額度</td>
+</tr>
+<tr>
+<td>需要的金鑰</td>
+<td>一把 AI API key（存 Workers Secrets），或直接用 Cloudflare Workers AI</td>
+<td>另外需要和個人助理溝通的管道</td>
+</tr>
+<tr>
+<td>能力範圍</td>
+<td>純問答，不做跨系統操作</td>
+<td>能串接外部工具、查資料、跑複雜工作流</td>
+</tr>
+<tr>
+<td>權限邊界</td>
+<td>只讀指定知識庫，乾淨</td>
+<td>放進同事群組時，必須另開一支獨立、低權限的專屬 Bot，避免洩漏個人資料</td>
+</tr>
+<tr>
+<td>適合情境</td>
+<td>企業客服、內部 SOP 問答</td>
+<td>個人助理、多工具協作的長任務</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout tip"><p class="callout-t"><svg aria-label="提示" class="icon icon-circle-check" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" fill="currentColor"></path></svg> 提示</p>
+<p><strong></strong> 路線一如果任務在一分鐘內完成、而且沒有先消耗 <code>replyToken</code>，仍然可以優先嘗試 Reply API，失敗再降級成 Push API。</p>
+</div>
+<p><strong>結論：</strong> 企業客服和內部 SOP 問答適合路線二。回應快、費用低、架構單純，也不會和個人助理的權限混在一起。</p>
+<h2 id="私訊與團隊群組共用同一支-Bot">私訊與團隊群組共用同一支 Bot</h2>
+<p>對外客服通常是客人加官方帳號好友後 1 對 1 私訊；內部使用則可以把官方帳號拉進團隊群組，設定成被 <code>@Bot</code> 叫到才回答。兩種都是同一個應用場景的不同入口，可以共用同一支官方帳號和同一個 Worker。</p>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>使用場景</th>
+<th>LINE 來源類型</th>
+<th>建議觸發條件</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>對外 1 對 1 客服（客人要先加好友）</td>
+<td><code>source.type === 'user'</code></td>
+<td>每則訊息都回覆</td>
+<td>客人查商品、問營業時間與退換貨</td>
+</tr>
+<tr>
+<td>對內個人查詢</td>
+<td><code>source.type === 'user'</code></td>
+<td>每則訊息都回覆</td>
+<td>同仁私下詢問敏感流程</td>
+</tr>
+<tr>
+<td>團隊共享群組</td>
+<td><code>source.type === 'group'</code></td>
+<td>只在被 <code>@Bot</code> 標註時回覆</td>
+<td>一人發問、全隊看到答案，新人順便學習</td>
+</tr>
+</tbody>
+</table></div>
+<p>背後的判斷很單純：LINE Webhook 會帶 <code>source.type</code> 欄位，標示訊息來自 <code>user</code>（私訊）還是 <code>group</code>（群組）。Worker 看這個欄位，就能決定「私訊全回、群組只回 <code>@Bot</code>」。</p>
+<h3 id="Cloudflare-Worker-核心骨架TypeScript">Cloudflare Worker 核心骨架（TypeScript）</h3>
+<pre><code class="language-typescript">interface Env {
+  LINE_CHANNEL_SECRET: string;
+  LINE_CHANNEL_ACCESS_TOKEN: string;
+  AI_API_KEY: string;
+  ALLOWED_GROUP_IDS: string; // 以逗號分隔的 groupId 白名單
+  DB: D1Database;
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise&lt;Response&gt; {
+    const rawBody = await req.text();
+    const signature = req.headers.get("x-line-signature") ?? "";
+
+    // 1. 用 Channel Secret 驗證 x-line-signature，拒絕偽造請求
+    if (!(await verifyLineSignature(rawBody, signature, env.LINE_CHANNEL_SECRET))) {
+      return new Response("Invalid signature", { status: 401 });
+    }
+
+    const { events } = JSON.parse(rawBody);
+    for (const event of events) {
+      if (event.type !== "message" || event.message.type !== "text") continue;
+
+      const isGroup = event.source.type === "group";
+      if (isGroup) {
+        // 2. 群組白名單：不在名單內的群組一律不處理
+        const allowed = env.ALLOWED_GROUP_IDS.split(",").map((s) =&gt; s.trim());
+        if (!allowed.includes(event.source.groupId)) continue;
+
+        // 3. 群組只在被 @Bot 時回答
+        const isMentioned = Boolean(
+          event.message.mention?.mentionees?.some((m: { isSelf?: boolean }) =&gt; m.isSelf)
+        );
+        if (!isMentioned) continue;
+      }
+
+      // 4. 私訊（user）全回；群組通過上面的過濾才會走到這裡
+      const answer = await askAI(env, event, event.message.text);
+      await replyLine(env.LINE_CHANNEL_ACCESS_TOKEN, event.replyToken, answer);
+
+      // 5. 背景寫入問答紀錄與長期摘要，不拖慢回覆
+      ctx.waitUntil(logAndSummarize(env.DB, event, answer));
+    }
+    return new Response("OK");
+  },
+};
+
+// LINE 簽章 = 以 Channel Secret 對原始 body 做 HMAC-SHA256，再 base64 編碼
+async function verifyLineSignature(body: string, signature: string, secret: string) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  const expected = btoa(String.fromCharCode(...new Uint8Array(mac)));
+  return expected === signature;
+}
+
+async function replyLine(token: string, replyToken: string, text: string) {
+  await fetch("https://api.line.me/v2/bot/message/reply", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ replyToken, messages: [{ type: "text", text }] }),
+  });
+}
+
+// askAI 與 logAndSummarize 依後面章節的記憶、知識庫與紀錄設計實作
+declare function askAI(env: Env, event: any, text: string): Promise&lt;string&gt;;
+declare function logAndSummarize(db: D1Database, event: any, answer: string): Promise&lt;void&gt;;
+</code></pre>
+<ul>
+<li><strong>驗簽一定要用原始 body 字串。</strong> 先 <code>req.text()</code> 拿原文驗簽，再 <code>JSON.parse</code>，順序反了簽章會對不上。</li>
+<li><strong><code>ctx.waitUntil()</code> 讓背景工作在回應送出後繼續跑。</strong> 寫紀錄不必讓使用者多等。</li>
+</ul>
+<h2 id="記憶分層短期滑動視窗與長期滾動摘要">記憶分層：短期滑動視窗與長期滾動摘要</h2>
+<p>LINE 每次只會傳來「對方最新這一句」。如果要讓 AI 聽得懂「那運費呢？」這類追問，或記得這個人過去的狀況，就要自己保存對話。但不能把所有歷史對話都塞給模型：context 會變大、費用變高，舊雜訊也會干擾判斷。</p>
+<p>實務上拆成兩層記憶，這和 Grok Bot 自己的記憶運作方式是同一個概念。</p>
+<pre class="mermaid">flowchart LR
+  MSG[最新提問] --&gt; LLM[AI 模型推理]
+  S[(短期記憶&lt;br/&gt;conversation_turns&lt;br/&gt;最近 6 到 10 輪原文)] -- 連貫追問 --&gt; LLM
+  P[(長期檔案&lt;br/&gt;user_profiles&lt;br/&gt;依 userId 濃縮摘要)] -- 穩定事實 --&gt; LLM
+  LLM -. 滿 N 輪觸發 .-&gt; BG[背景摘要任務&lt;br/&gt;便宜小模型]
+  BG -. 更新摘要 .-&gt; P
+</pre>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>D1 資料表</th>
+<th>存什麼</th>
+<th>什麼時候更新</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短期記憶（滑動視窗）</td>
+<td><code>conversation_turns</code></td>
+<td>依 <code>userId</code> 或 <code>groupId</code> 保存最近幾輪原始對話，每次只取最近 6 到 10 輪</td>
+<td>每一輪對話都寫入</td>
+<td>讓 AI 聽懂當下的追問</td>
+</tr>
+<tr>
+<td>長期記憶（滾動摘要）</td>
+<td><code>user_profiles</code></td>
+<td>以 <code>userId</code> 為鍵，存幾句濃縮後的穩定事實</td>
+<td>每滿一定輪數或一段對話結束時，背景用便宜小模型濃縮</td>
+<td>記住較久以前的偏好與身分</td>
+</tr>
+<tr>
+<td>進階：Memory RAG</td>
+<td>摘要的向量索引</td>
+<td>歷次摘要轉成向量</td>
+<td>摘要累積後</td>
+<td>單一使用者互動累積到數百次時，只撈和本次主題相關的過往紀錄</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>長期檔案的例子：</strong> 客人是「熟客、對堅果過敏、常買某款冰」；同仁是「負責日文區、常問出貨流程」。</li>
+<li><strong>下次對方再來時：</strong> Worker 只把「長期檔案 + 最近幾輪對話 + 這一句新問題」交給模型，既記得久，又省 token。</li>
+<li><strong>群組的短期記憶：</strong> 團隊群組可以改用 <code>groupId</code> 當鍵，讓同一群組裡不同人的追問也能接得上。</li>
+</ul>
+<h2 id="知識庫三級選型">知識庫三級選型</h2>
+<p>文件不多時，不一定要架 RAG。依照內部 SOP 或客服文件的數量與更新頻率，選最輕、準確率最高的那一層。</p>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>文件規模</th>
+<th>推薦方案</th>
+<th>運作方式</th>
+<th>最大優勢</th>
+<th>適合情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>極少：全部加起來幾十頁純文字以內</td>
+<td>System Prompt + Prompt Caching</td>
+<td>把全部 SOP 整理成乾淨的 Markdown 放進系統提示詞，搭配模型商的快取降低重複讀取成本</td>
+<td>模型一次看見全文，不會因切塊漏掉跨段規則，準確率最高</td>
+<td>愛嬌門市常見 SOP、小型團隊內部規章、單一產品線 FAQ</td>
+</tr>
+<tr>
+<td>中量：幾十到幾百份 PDF、Word、Markdown</td>
+<td>AI API key + 廠商內建 File Search</td>
+<td>把文件上傳到 OpenAI Vector Store（<code>file_search</code>）或 Gemini File Search Store，呼叫模型時啟用檢索工具</td>
+<td>只要管理一把 API key，不必另外維護向量資料庫或 Cloudflare AI Search</td>
+<td>數十份產品手冊、部門作業規範、偶爾手動更新的文件</td>
+</tr>
+<tr>
+<td>大量，或需要自動同步官網</td>
+<td>Cloudflare R2 + Cloudflare AI Search</td>
+<td>文件放進 R2 或指定官網網址，AI Search 自動切塊、建立索引並追蹤更新，Worker 檢索後再交給模型生成</td>
+<td>檢索層與模型層解耦，換模型不必重新上傳文件</td>
+<td>大型企業官網客服、EnGenius 多產品線技術文件</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap wide"><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>架構元件</th>
+<th>換模型成本</th>
+<th>維護負擔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prompt Caching</td>
+<td>只有 Worker + AI API</td>
+<td>極低</td>
+<td>低（改文字就生效）</td>
+</tr>
+<tr>
+<td>廠商 File Search</td>
+<td>Worker + 單一廠商的 Store</td>
+<td>中（換廠商要重傳檔案）</td>
+<td>低（不必自建管線）</td>
+</tr>
+<tr>
+<td>Cloudflare AI Search</td>
+<td>Worker + R2 + AI Search</td>
+<td>極低（檢索獨立）</td>
+<td>中（要管理資料來源）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout note"><p class="callout-t"><svg aria-label="說明" class="icon icon-circle-info" role="img" viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z" fill="currentColor"></path></svg> 說明</p>
+<p><strong></strong> 所以「文件不多，能不能直接用一把 AI API key 加 File Search」的答案是可以，而且文件少時更省事。如果少到幾十頁以內，連 File Search 都可以不用，直接放進 Prompt。</p>
+</div>
+<h2 id="問答紀錄飛輪找出組織的-SOP-缺口">問答紀錄飛輪：找出組織的 SOP 缺口</h2>
+<p>在團隊內部使用時，每一句提問和回答本來就會經過 Worker。把這些紀錄留下來，AI 就不只是回答工具，還能幫你找出組織裡的知識缺口。</p>
+<pre class="mermaid">flowchart LR
+  A[同仁提問] --&gt; W[Worker 回答並用 Reply API 回 LINE]
+  W -. ctx.waitUntil .-&gt; L[(D1 qa_logs)]
+  L --&gt; C[每週 Cron Trigger 彙整]
+  C --&gt; T[最常被問的 Top 10]
+  C --&gt; N[AI 答不出來的問題]
+  T --&gt; S[找出寫得不清楚的 SOP]
+  N --&gt; M[找出缺少的文件]
+  S --&gt; K[更新知識庫]
+  M --&gt; K
+  K --&gt; A
+</pre>
+<h3 id="建議紀錄欄位">建議紀錄欄位</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timestamp</code></td>
+<td>提問時間</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>提問者，對照同仁姓名</td>
+</tr>
+<tr>
+<td><code>source_type</code></td>
+<td>私訊（<code>user</code>）或群組（<code>group</code>）</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>來自哪個群組，私訊時留空</td>
+</tr>
+<tr>
+<td><code>question</code></td>
+<td>問題內容</td>
+</tr>
+<tr>
+<td><code>answer</code></td>
+<td>AI 的回答</td>
+</tr>
+<tr>
+<td><code>cited_doc</code></td>
+<td>參考了哪份文件</td>
+</tr>
+<tr>
+<td><code>is_unanswered</code></td>
+<td>是否查不到資料、答不出來</td>
+</tr>
+<tr>
+<td><code>latency_ms</code></td>
+<td>回覆花了多少毫秒，用來確認是否穩定在 <code>replyToken</code> 有效期內</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="飛輪怎麼轉">飛輪怎麼轉</h3>
+<ol>
+<li><strong>非同步寫入原始問答。</strong> 先用 Reply API 回 LINE，再用 <code>ctx.waitUntil()</code> 在背景把紀錄寫進 D1 的 <code>qa_logs</code>，不拖慢回覆。</li>
+<li><strong>每週自動彙整盲點。</strong> 用 Cloudflare Cron Trigger 撈出過去七天「最常被問的 Top 10」和「AI 標記查無資料的問題」。</li>
+<li><strong>反哺更新 SOP。</strong> 重複被問代表原文件寫得不清楚；查無資料代表缺文件。補完文件後，之後的回答準確率就會提升。</li>
+</ol>
+<ul>
+<li><strong>主管查閱方式：</strong> 除了在 D1 查詢統計，也可以用 Cron 定期把摘要寫進 Google Sheet 或寄送週報。</li>
+<li><strong>先透明告知：</strong> 啟用問答紀錄前，先讓團隊知道提問會被留存、用來改善 SOP。</li>
+</ul>
+<h2 id="安全與上線前檢核清單">安全與上線前檢核清單</h2>
+<ul class="tasks">
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>驗證 LINE 簽章：</strong> 每個 Webhook 請求都用 Channel Secret 驗證 <code>x-line-signature</code>，拒絕偽造請求。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>群組白名單：</strong> 內部群組用環境變數鎖定允許的 <code>groupId</code>，避免 Bot 被拉進外部群組而洩漏內部 SOP。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>金鑰全放 Workers Secrets：</strong> LINE Channel Secret、Channel Access Token 與 AI API key 一律存進 Workers Secrets，不寫死在程式碼，也不貼在對話裡。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>轉接真人出口：</strong> 在 System Prompt 規定「知識庫查不到就誠實說不知道，並提供轉接真人的窗口」，避免模型硬答而亂說。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>內部使用透明告知：</strong> 啟用問答紀錄前，讓同仁知道提問會留存並用於改善 SOP。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>選用 Cloudflare AI Gateway（加分項）：</strong> 呼叫外部模型 API 時，可多掛一層 AI Gateway，統一監控 token 花費、設定速率上限並啟用快取。</li>
+<li class=""><input class="task-list-item-checkbox" type="checkbox"/> <strong>權限分離：</strong> 如果要串接 Grok Bot 等個人助理並放進同事群組，另開一支獨立、低權限的專屬 Bot。</li>
+</ul>
+<h2 id="核心可遷移觀念總結">核心可遷移觀念總結</h2>
+<ul>
+<li><strong>需求反推架構：</strong> 從「要快、要省、要查自家文件、不能碰到私人資料」這些條件，推導出 LINE 官方帳號 + Workers + 知識來源 + D1 的最小組合，而不是為了用 AI 堆工具。</li>
+<li><strong>平台限制決定成本：</strong> LINE 的 <code>replyToken</code> 約一分鐘過期且只能用一次，決定了一個設計走免費 Reply API 還是消耗 Push 額度。設計任何平台串接時，先找這種「平台限制」。</li>
+<li><strong>記憶分層：</strong> 短期留原始對話，長期留濃縮摘要，兼顧連貫性與成本。這個概念也適用於其他 AI 助理與 Agent 的記憶設計。</li>
+<li><strong>漸進式選工具：</strong> Prompt Caching、託管 File Search、獨立 RAG 三級，資料量決定架構複雜度。文件少時硬上完整 RAG 反而多此一舉。</li>
+<li><strong>檢索層與模型層解耦：</strong> 把「找資料」和「生成回答」分開，之後換模型不必重建知識庫。</li>
+<li><strong>可觀測性變成飛輪：</strong> 把問答紀錄留下來定期分析，就能找出知識缺口，讓系統越用越準。</li>
+<li><strong>權限邊界：</strong> 私人助理和共享問答要分開，群組用白名單限制，避免內部資料外流。</li>
+</ul>
+
+<footer class="source"><p><a href="index.html">← 回到學習筆記</a></p></footer>
+</div>
+<script src="../assets/doc/doc.js" defer></script>
+<script src="../assets/doc/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</body>
+</html>

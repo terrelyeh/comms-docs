@@ -276,5 +276,16 @@
     "project": "notes",
     "group": "工具開發與部署",
     "layout": "doc"
+  },
+  {
+    "file": "notes/cloudflare-line-ai-bot.html",
+    "icon": "robot",
+    "title": "用 Cloudflare 架設 LINE Bot × AI 溝通平台",
+    "desc": "從 LINE Messaging API 計費規則出發，拆解 Cloudflare Workers、D1 記憶分層、問答紀錄飛輪與知識庫三級選型的架構設計指南。",
+    "date": "2026-12-21",
+    "start": false,
+    "project": "notes",
+    "group": "工具開發與部署",
+    "layout": "doc"
   }
 ]
